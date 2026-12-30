@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- © 2026 TEKHYAT N11. All rights reserved. Third-party parts belong to their authors: see Crédits. -->
+
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#10181f">
+<title>تخياط N11</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310181f'/%3E%3Cpath d='M6 25C12 25 9 8 16 8s4 17 10 17' fill='none' stroke='%23e9b44c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" crossorigin href="./assets/index-DsxnDef8.css">
+  <link rel="stylesheet" href="./web.css">
+  <script type="module" src="./labels.js"></script>
+  <script type="module" src="./language.js"></script>
+  <script type="module" src="./loading.js"></script>
+  <link rel="modulepreload" href="./assets/index-BKADp_PW.js">
+  <script>
+    // Start the one-time import alongside asset downloads, before the wallet
+    // and settings are constructed. Never replace progress on the new origin.
+    const restoreSave = (async () => {
+      if (parent === self || !navigator.onLine ||
+          localStorage.getItem('tekhyat.imported') || localStorage.getItem('tekhyat.purse')) return;
+      const { port1, port2 } = new MessageChannel();
+      const entries = await new Promise(resolve => {
+        const timeout = setTimeout(() => resolve(null), 2200);
+        port1.onmessage = event => { clearTimeout(timeout); resolve(event.data); };
+        parent.postMessage({ type: 'n11:import-save' }, location.origin, [port2]);
+      });
+      port1.close();
+      if (!Array.isArray(entries)) return;
+      for (const [key, value] of entries) {
+        if (/^tekhyat(?:\.|-n11-best)/.test(key) && typeof value === 'string' &&
+            localStorage.getItem(key) === null) localStorage.setItem(key, value);
+      }
+      localStorage.setItem('tekhyat.imported', '1');
+    })().catch(() => {}); // Browser storage can be disabled.
+  </script>
+  <link rel="modulepreload" href="./web.js">
+  <link rel="preload" as="fetch" href="./models/cars/golf75r.glb" crossorigin>
+  <link rel="preload" as="fetch" href="./draco/draco_wasm_wrapper.js" crossorigin>
+  <link rel="preload" as="fetch" href="./draco/draco_decoder.wasm" crossorigin>
+  <link rel="preload" as="fetch" href="./models/traffic-base.bin" crossorigin media="(pointer: coarse)">
+  <link rel="preload" as="font" href="./fonts/space-grotesk.woff2" crossorigin>
+  <link rel="preload" as="font" href="./fonts/plus-jakarta-sans.woff2" crossorigin>
+  <link rel="preload" as="font" href="./assets/cairo-latin-800-normal-BBdTpBXf.woff2" crossorigin>
+  <meta name="description" content="قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TEKHYAT N11 | تخياط N11">
+  <meta property="og:description" content="قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟">
+  <meta property="og:site_name" content="TEKHYAT N11">
+  <meta property="og:locale" content="ar_DZ">
+  <meta name="twitter:title" content="TEKHYAT N11 | تخياط N11">
+  <meta name="twitter:description" content="قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+<div id="boot" style="position:fixed;inset:0;background:#10181f;display:grid;place-content:center;justify-items:center;z-index:110;font:700 30px 'Space Grotesk',system-ui;color:white">
+  <strong>TEKHYAT <span style="color:#efb84c">N11</span></strong>
+  <progress aria-label="جارٍ التحميل" style="accent-color:#efb84c;width:190px;height:6px;margin-top:16px"></progress>
+  <span role="status" dir="auto" style="font-size:16px;margin:16px;text-align:center"></span>
+  <button hidden onclick="location.reload()" style="padding:12px 20px;font-size:16px">إعادة المحاولة</button>
+</div>
+<canvas id="view" aria-label="TEKHYAT N11"></canvas><div id="ui"></div>
+<script type="module">
+  const boot = document.querySelector('#boot');
+  const retry = boot.querySelector('button');
+  const status = boot.querySelector('[role=status]');
+  let english = false;
+  try { english = localStorage.getItem('tekhyat.language') === 'en'; } catch {}
+  if (english) retry.textContent = 'Retry';
+
+  const slow = setTimeout(() => {
+    status.textContent = english ? 'Still loading. You can wait or retry.' : 'التحميل بطيء. يمكنك الانتظار أو إعادة المحاولة.';
+    retry.hidden = false;
+  }, 20000);
+
+  try {
+    await restoreSave;
+    await import('./assets/index-BKADp_PW.js');
+    await import('./web.js');
+    boot.remove();
+  } catch (error) {
+    console.error('Game startup failed', error);
+    boot.querySelector('progress').remove();
+    status.textContent = english ? 'Could not start the game. Check your connection and retry.' : 'تعذّر تشغيل اللعبة. تحقّق من اتصالك وأعد المحاولة.';
+    retry.hidden = false;
+  } finally {
+    clearTimeout(slow);
+  }
+</script>
+</body>
+</html>

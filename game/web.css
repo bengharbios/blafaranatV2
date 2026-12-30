@@ -1,0 +1,428 @@
+.web-tools {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.languages {
+  display: flex;
+  background: #10181fe6;
+  border-radius: 10px;
+  padding: 3px;
+}
+.languages button, .install {
+  padding: 5px 13px;
+  min-height: 36px;
+  border-radius: 8px;
+}
+.languages button {
+  background: transparent;
+  border: 0;
+}
+.languages [aria-pressed=true], .steering-arrows button.in {
+  color: #10181f;
+  background: var(--gold);
+}
+.install { background: #10181fe6; color: var(--gold); }
+.install-help {
+  background: #10181f;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  max-width: min(86vw, 380px);
+  padding: 22px;
+  margin: auto;
+  font: 500 16px/1.5 var(--body);
+  pointer-events: auto;
+}
+.install-help::backdrop { background: #080d12aa; }
+.install-help h2 { margin: 0; font-size: 21px; }
+.install-help [role=status] { color: var(--gold); }
+#ui:has(.panel:not(.hide)) .web-tools { visibility: hidden; }
+.phone .web-tools {
+  left: 53%;
+  top: max(6px, env(safe-area-inset-top));
+  gap: 4px;
+  font-size: 12px;
+}
+.phone .web-tools button { padding: 3px 9px; min-height: 34px; }
+
+
+.phone .steer, .phone .pedals, .steering-arrows {
+  transform: scale(var(--control-size));
+  transform-origin: bottom left;
+}
+.phone .pedals {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom right;
+  pointer-events: none;
+}
+.pedals > * { pointer-events: auto; touch-action: none; }
+.steering-arrows {
+  position: absolute;
+  display: flex;
+  gap: 10px;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+.steering-arrows button {
+  width: clamp(60px, 12vw, 100px);
+  height: clamp(68px, 22vh, 100px);
+  background: #10181fb3;
+  border: 2px solid #ffffff52;
+  border-radius: 18px;
+  font-size: 26px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.mobile-option b { line-height: 1.25; }
+.mobile-option .chips { direction: ltr; }
+.phone .setrows { touch-action: pan-y; }
+@media (max-width: 700px) and (orientation: landscape) {
+  .phone :is(.pedals, .steer, .steering-arrows) { transform: scale(calc(var(--control-size) * .85)); }
+}
+
+/* Preserve the physical order of pedals, navigation arrows and numeric readouts. */
+:lang(ar) .install-help, html[lang=ar] :is(.panel, .opts, .duels, .skyhint) {
+  direction: rtl;
+}
+html[lang=ar] :is(.setrow b, .setrow p, .setrows) { text-align: right; }
+html[lang=ar] :is(.wgrid, .num, #vol, .yr, .kpanel kbd) { direction: ltr; }
+html[lang=en] :is(.setrow:not(.mobile-option), .kmain, .kmore, .maps, .hour, .when, .ped, #bcous, .sky, #shfilm, .panel > h2) [lang=ar],
+html[lang=en] .panel > h2 { direction: ltr; }
+#ui :is(.maps button > span, .setrow small, .kmain small, .kmore small, #opening .fr,
+  #bday small, #ccard small, .sky .go small, #lgo small, #sets > .sub, #keys > .sub,
+  #pause > .sub, #look .cap > span, .tipk > span, .skyhint small, #keys > button span,
+  #pause .more small, #hints small, #opening > small span, #bquit span, #pquit span) {
+  display: none;
+}
+html[lang=en] .phone .sell::after { content: "Buy"; }
+html[lang=ar] .phone .sell::after { content: "شراء"; }
+html[lang=en] .phone .crew.ask::after { content: "Race"; }
+html[lang=ar] .phone .crew.ask::after { content: "سباق"; }
+/* Keep the garage tools in one touch row, clear of the route picker. */
+.web-tools { z-index: 3; padding: 3px; background: #10181ff0; border-radius: 13px; }
+.web-tools button { line-height: 1.2; }
+.web-tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+.web-tools :is(.fullscreen, #audio-toggle) { padding: 0; width: 36px; display: grid; place-items: center; border: none; background: transparent; }
+.web-tools :is(.muted, [aria-expanded=true], [aria-pressed=true]) { color: var(--gold); }
+.web-tools .languages [aria-pressed=true] { color: #10181f; }
+.speaker:not(.muted) .cross, .speaker.muted .waves { display: none; }
+#audio-panel:not([hidden]) {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center;
+  position: absolute; top: calc(100% + 6px); right: 0; width: min(260px, 80vw);
+  padding: 12px; background: #10181f; border: 1px solid #ffffff35;
+  font-size: 14px; border-radius: 14px; box-shadow: 0 5px 18px #0004;
+}
+#audio-panel output { text-align: right; color: var(--gold); }
+#audio-panel input { grid-column: 1 / -1; }
+#ui input[type=range] { pointer-events: auto; accent-color: var(--gold); touch-action: none; }
+#audio-panel input, .zoom-range input { width: 100%; min-width: 0; height: 30px; }
+.zoom-range { display: flex; align-items: center; gap: 8px; direction: ltr; }
+.zoom-range output { min-width: 26px; text-align: end; color: var(--gold); }
+.setrow .languages { justify-self: start; direction: ltr; }
+.phone .mobile-option .chips { flex-wrap: wrap; }
+.phone .mobile-option .chips button { padding-inline: 9px; }
+.phone .tr button, .phone .mini { background-color: #0d171ed9; border-radius: 12px; }
+.phone .tr #bmute { display: grid !important; }
+#hazard[aria-pressed=true], .more [aria-pressed=true] { background: #ac342c; color: white; }
+#ui[data-effects=high] #drive::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, #15233035 100%);
+}
+.phone .steer { height: 55vh; }
+@media (orientation: portrait) {
+  .phone { --edge: max(10px, env(safe-area-inset-top)); --foot: max(12px, env(safe-area-inset-bottom)); }
+  .phone .show .brand { top: calc(var(--edge) + 9px); left: 12px; }
+  .phone .show .brand b { font-size: 15px; }
+  .phone .web-tools { left: auto; transform: none; top: var(--edge); right: 10px; }
+  .phone .web-tools button { padding-inline: 7px; }
+  .phone .show .right {
+    width: min(94vw, 550px); top: calc(var(--edge) + 54px); right: 50%; left: auto;
+    transform: translateX(50%); display: grid; gap: 5px;
+  }
+  .phone .right .maps, .phone .right .duels { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .phone .maps button { min-width: 0; text-align: center; padding: 5px 3px; border-radius: 10px; }
+  .phone .maps b { font-size: 12px; font-weight: 700; white-space: normal; line-height: 1.3; }
+  .phone .duels > button { min-height: 31px; }
+  .phone .maps button, .phone .duels > button { background-color: #10181fea; }
+  .phone .maps button[aria-pressed=true] { background: #392e1eef; box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); }
+  .phone .vehicle-details {
+    position: absolute; bottom: calc(var(--foot) + 57px); width: min(94vw, 550px); left: 50%;
+    transform: translateX(-50%); display: grid; gap: 5px;
+  }
+  .phone .show .side {
+    position: static; width: 100%;
+    background: #0d171eeb; border: 1px solid #ffffff29; border-radius: 16px; padding: 10px 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px;
+    max-height: min(33vh, 282px); overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  .phone .side :is(p, .spec) { display: none; }
+  .phone .side h2 { font-size: 16px; }
+  .phone .side .paints { flex-wrap: wrap; justify-content: end; margin: 0; gap: 6px; }
+  .phone .side .paints button { width: clamp(20px, 6.2vw, 30px); height: clamp(20px, 6.2vw, 30px); }
+  .phone .side .hour { margin: 0; grid-row: 2; grid-column: 1; gap: 4px; padding: 4px 7px; }
+  .phone .hour svg { display: none; }
+  .phone .wallet { margin: 0; grid-column: 2; grid-row: 2; padding: 4px 8px; }
+  .phone .wallet b { font-size: 14px; font-weight: 800; }
+  .phone .wallet span { display: none; }
+  .phone .side .opts { grid-column: 1 / -1; gap: 5px; }
+  .phone .opts button { flex: 1 0 auto; font-size: 12px; padding: 4px 9px; min-height: 34px; }
+  .phone .show .nav { left: 3%; right: 3%; bottom: var(--foot); justify-content: center; }
+  .phone .nav .primary { width: min(46vw,230px); }
+  .phone .show .count {
+    display: block; position: static; justify-self: end;
+    padding: 2px 9px; border-radius: 12px; background: #10181fc9; direction: ltr;
+  }
+  .phone .sky .when { bottom: calc(var(--foot) + 60px); }
+  .phone .sky .back, .phone .sky .go { bottom: var(--foot); }
+  .phone .skyhint { width: max-content; max-width: 88vw; }
+  .phone .right .maps button { text-align: center; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+  .phone .right .maps button b { white-space: normal; text-align: center; }
+  .phone .panel .row { flex-wrap: wrap; }
+  .phone #drive .bubble { max-width: min(48vw, 210px); }
+  .phone .setrow { grid-template-columns: 28% 1fr; column-gap: 8px; }
+  .phone .setrow b { font-size: 14px; }
+  .phone .setrow .chips { gap: 4px; flex-wrap: wrap; }
+  .phone .panel { padding-inline: 12px; }
+  .phone .panel .chips button { padding-inline: 7px; }
+  .phone .tl { top: var(--edge); left: 10px; }
+  .phone .tr { top: var(--edge); gap: 4px; right: 8px; }
+  .phone .tr button { width: clamp(32px,9.4vw,42px); }
+  .phone .mini { top: var(--edge); left: 26%; }
+  .phone .mini canvas { width: min(17vw,78px); height: min(17vw,78px); }
+  .phone .cousin { top: calc(var(--edge) + 80px); left: 10px; width: 100px; }
+  .phone .bubble { max-width: 46vw; }
+  .phone .purse { top: calc(var(--edge) + 42px); }
+  .phone .combo { top: calc(var(--edge) + 44px); left: 10px; }
+  .phone :is(.toast,.cops,.job,.call:not(.static),.crew:not(.ask),.hurry,.onair,.board,.district) {
+    top: calc(var(--edge) + 91px) !important; margin-left: 0; max-width: 82vw;
+  }
+  .phone .steer { width: 49vw; height: 34vh; }
+  .phone .whl { width: min(38vw,192px); height: min(38vw,192px); left: 3vw; bottom: var(--foot); }
+  .phone .steering-arrows { gap: 2vw; left: 3vw; bottom: var(--foot); }
+  .phone .steering-arrows button { width: min(18vw,88px); height: min(25vw,112px); }
+  .phone .pedals { bottom: var(--foot); }
+  .phone .ped { bottom: 0; width: min(18vw,84px); }
+  .phone .gas { height: min(32vw,154px); right: 3vw; }
+  .phone .brk { height: min(25vw,112px); right: min(24vw,108px); }
+  .phone .pedals .rnd { width: min(12vw,55px); height: min(12vw,55px); bottom: min(35vw,169px); }
+  .phone .hrn { right: 3vw; }
+  .phone .lgt { right: min(17vw,70px); }
+  .phone .tun { right: min(31vw,130px); }
+  .phone .pedals .hnd { bottom: min(50vw,230px); right: 3vw; }
+  .phone .steer,.phone .steering-arrows { transform-origin: left calc(100% - var(--foot)); }
+  .phone #drive .dial { inset: auto auto calc(var(--foot) + min(47vw,235px)) 4vw !important; margin: 0; width: 112px; }
+  .phone #drive .limit { bottom: calc(var(--foot) + min(47vw,235px)) !important; margin: 0; left: calc(4vw + 124px); }
+}
+@media (max-width: 740px) and (orientation: landscape) {
+  .phone .show .brand { display: none; }
+  .phone .web-tools { top: 4px; left: 58%; transform: translateX(-50%) scale(.89); transform-origin: top; }
+  .phone .side { max-height: calc(100vh - 20px); }
+  .phone .show .side { width: 35vw; }
+  .phone .show .web-tools { left: 55%; }
+  .phone .show .side .spec { display: none; }
+  .phone .tr { gap: 4px; }
+  .phone .side .paints { flex-wrap: wrap; }
+  .phone .side .paints button { width: 23px; height: 23px; }
+  .phone .side .opts button { flex: 1 0 auto; }
+  .phone .side .hour { padding-inline: 5px; gap: 4px; }
+  .phone .side .hour svg { display: none; }
+}
+@media (orientation: landscape) and (max-width: 620px) {
+  .phone .show .web-tools { left: 54%; transform: translateX(-50%) scale(.8); }
+  .phone .show .right { width: 28vw; }
+  #ui.phone .show .right .maps b { white-space: normal; font-size: 11px; }
+  .phone .show .side { width: 34vw; padding-inline: 8px; }
+  .phone .show .wallet span { display: none; }
+  .phone .show .wallet { justify-content: center; }
+  .phone .show .opts button { padding-inline: 5px; }
+  .phone .show .paints { gap: 5px; }
+  .phone .show .side h2 { font-size: 14px; }
+  .phone .tr button { width: 34px; }
+  .phone .tr { right: 6px; }
+  .phone .cousin { left: 176px; }
+  .phone .mini { left: 95px; }
+  .phone .show .web-tools button { padding-inline: 5px; }
+  .phone #audio-panel { right: -28px; }
+}
+
+#ui .hurry > span { display: none; }
+html[lang=en] :is(#bubble, #rbubble, .hurry b) { direction: ltr; }
+@media (orientation: portrait) and (min-height: 740px) {
+  .phone .show .side .spec {
+    grid-row: 2; grid-column: 1 / -1; display: flex; justify-content: space-between;
+    color: var(--dim); font-size: clamp(10px, 2.8vw, 13px); margin: 2px 0;
+  }
+  .phone .side .spec span { display: none; }
+  .phone .side :is(.hour,.wallet) { grid-row: 3; }
+}
+@media (orientation: landscape) and (max-width: 740px) {
+  .phone :is(.toast,.cops,.job,.call:not(.static),.crew:not(.ask),.hurry,.onair,.board,.district) {
+    top: 60px !important; margin-left: 10px; max-width: 40vw;
+  }
+}
+
+/* Local subsets keep the same type available offline. Cairo is still used for road textures. */
+@font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url(./fonts/space-grotesk.woff2) format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; font-display: swap; src: url(./fonts/plus-jakarta-sans.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url(./fonts/ibm-plex-sans-arabic-400.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url(./fonts/ibm-plex-sans-arabic-600.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 700; font-display: swap; src: url(./fonts/ibm-plex-sans-arabic-700.woff2) format("woff2"); }
+:root {
+  --display: "Space Grotesk", "IBM Plex Sans Arabic", Cairo, sans-serif;
+  --body: "Plus Jakarta Sans", "IBM Plex Sans Arabic", Cairo, sans-serif;
+  font-family: var(--body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.sky text, .setrow b, .maps small.num, .wallet span { font-family: var(--body); }
+.num, h1, h2, .brand b, .nav .primary, .kpanel kbd, .sell kbd, output { font-family: var(--display); }
+html[lang=en] #ui :is([dir=rtl], [lang=ar]) { direction: ltr; }
+html[lang=en] #ui:not(.phone) :is(.maps b, .chips, .opts, .setrows) { text-align: left; }
+#ui .setrow p { line-height: 1.45; }
+#ui .side h2 { letter-spacing: -.025em; line-height: 1.15; font-weight: 700; }
+#ui .opts button { line-height: 1.2; }
+#ui .brand div { letter-spacing: .02em; line-height: 1.35; }
+#ui .brand b { line-height: 1.1; letter-spacing: -.02em; font-weight: 700; }
+#ui .count { direction: ltr; letter-spacing: .02em; }
+#ui .count b {
+  display: inline-block; background: #efc952; color: #15191e; text-shadow: none;
+  letter-spacing: .06em; border-radius: 4px; margin-left: 8px; padding: 2px 7px;
+  font: 700 12px/1.25 var(--display); box-shadow: inset 0 0 0 1px #0005;
+}
+#ui .languages { gap: 3px; border-radius: 24px; }
+#ui .languages button { border-radius: 20px; letter-spacing: .02em; }
+#ui .web-tools { border-radius: 24px; }
+#ui .web-tools .languages button { font-size: 11px; }
+#ui .web-tools .install { border-radius: 18px; }
+.phone .brand div { font-size: 11px; }
+.phone .side p { font: 400 12px/1.4 var(--body); }
+.phone .side .spec { line-height: 1.4; }
+.phone .side .hour b { font-size: 13px; font-weight: 700; }
+.phone .side .hour .num { font-size: 12px; }
+.phone .nav .primary { font-size: 16px; }
+.phone .count { font-size: 11px; }
+.desktop-volume {
+  display: flex; align-items: center; gap: 6px; pointer-events: auto; direction: ltr;
+  background: #101c2cc9; border: 1px solid #fff3; box-shadow: 0 5px 14px #0002;
+  border-radius: 28px; padding: 3px 12px 3px 4px; height: 42px;
+}
+#garage .desktop-volume { position: absolute; top: 19px; left: 210px; }
+.desktop-volume input { width: clamp(74px,8vw,112px); height: 28px; margin: 0; cursor: pointer; }
+.desktop-volume output { min-width: 36px; font-size: 12px; font-weight: 600; text-align: end; }
+#ui .desktop-volume button {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  padding: 0; background: transparent; border: none;
+}
+#ui .desktop-volume button:hover { background: #ffffff20; }
+.desktop-volume svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.desktop-volume button:not(.muted) .cross, .desktop-volume .muted .waves { display: none; }
+#ui:not(.phone) #bmute { display: none; }
+#ui:not(.phone) #audio-toggle { font-size: 19px; }
+#ui:not(.phone) .web-tools { background: #182536cc; gap: 4px; }
+#ui:not(.phone) .web-tools button { min-height: 30px; font-size: 12px; }
+#ui:not(.phone) .web-tools .languages button { min-height: 26px; padding: 3px 10px; }
+#ui:not(.phone) .web-tools .languages { background: transparent; }
+@media (min-width: 760px) and (pointer: fine) {
+  #ui:not(.phone) .show { --panel: #17202caa; --line: #ffffff30; --sea: #a2deec; }
+  .show .brand, .show .side, .show .maps button, .show .duels button, .show .nav, .show .count {
+    border: 1px solid var(--line); box-shadow: inset 0 1px #ffffff14, 0 7px 22px #0003;
+    background-color: var(--panel); backdrop-filter: blur(12px);
+  }
+  .show .brand { top: 18px; left: 22px; border-radius: 35px; padding: 9px 18px; }
+  .show .brand b { font-size: 21px; }
+  .show .brand div { font-size: 10.5px; font-weight: 500; color: #f3f5f8c4; }
+  .show .side { left: 22px; bottom: 22px; width: 352px; border-radius: 22px; max-height: calc(100vh - 112px); overflow: auto; }
+  .show .side h2 { font-size: 22px; }
+  .show .side p { font-size: 12.5px; line-height: 1.4; margin-top: 5px; }
+  .show .spec { font-size: 12px; font-weight: 500; line-height: 1.45; grid-template-columns: 70px 1fr 72px; }
+  .show .spec em { font-weight: 600; }
+  .show .opts { gap: 6px; }
+  .show .opts button { flex: 1 0 auto; min-height: 32px; font-size: 12px; padding: 5px 9px; }
+  .show .opts button, .show .hour { background: #ffffff10; }
+  .show .opts .on { color: #ffe399; background: #ffc34529; }
+  .show .hour b { font-size: 14.5px; font-weight: 700; }
+  .show .hour .num { font-size: 13px; font-weight: 600; }
+  .show .wallet b { font-size: 16px; }
+  .show .wallet span { font-size: 11px; font-weight: 700; }
+  .show .right { top: 18px; right: 22px; width: 248px; }
+  .show .maps button { gap: 4px; border-radius: 16px; }
+  .show .maps button.on { border-color: #f6cb6b9e; }
+  .show .maps b { font-size: 14px; line-height: 1.3; font-weight: 700; }
+  .show .maps small { font-size: 10px; font-weight: 700; line-height: 1.35; }
+  .show .duels button { font-size: 13.5px; font-weight: 700; min-height: 44px; border-radius: 14px; }
+  .show .duels small { font-size: 10.5px; font-weight: 500; }
+  .show #bwb { grid-column: 1 / -1; }
+  .show .nav { gap: 8px; padding: 6px; bottom: 22px; right: 22px; border-radius: 32px; }
+  .show .nav button { height: 44px; border-radius: 24px; }
+  .show .nav .arrow { width: 44px; font-size: 20px; line-height: 1; }
+  .show .nav .primary { padding: 0 27px; font-size: 16.5px; letter-spacing: -.01em; }
+  .show .count { right: 22px; bottom: 85px; padding: 7px 12px; font-size: 13px; border-radius: 20px; }
+}
+@media (max-width: 1080px) {
+  #garage .desktop-volume { top: 80px; left: 22px; z-index: 2; }
+  #ui:not(.phone) .show .side { max-height: calc(100vh - 155px); }
+  #ui:not(.phone) .web-tools { left: 45%; }
+}
+
+#drive .num { font-family: var(--body); }
+html[lang=en] :is(#district small, #mname small, #hints small) { display: none; }
+html[lang=en] .istouch .crew.ask::after { content: "Race"; }
+html[lang=en] :is(.panel, .setrow, .call, .bubble, .onair, .toast) { line-height: 1.45; }
+#keys .tipk + p { font-size: 13px; color: var(--dim); margin: 0 0 14px; }
+#ui { -webkit-font-smoothing: antialiased; }
+#ui.phone .opts button { font-size: 12px; }
+#ui.phone .duels > button { font-size: 10px; line-height: 1.2; font-weight: 700; }
+.phone .tl, .phone .tr { scale: var(--control-size); }
+.phone .dial { scale: min(1.05, var(--control-size)); }
+.phone .tl { transform-origin: top left; }
+.phone .tr { transform-origin: top right; }
+.phone .dial { transform-origin: bottom center; }
+@media (orientation: portrait) {
+  .phone .dial { transform-origin: bottom left; }
+  .phone .tl, .phone .tr { scale: min(1.05, var(--control-size)); }
+}
+
+@media (orientation: portrait) and (max-height: 640px) {
+  .phone .show .side { max-height: 37vh; padding: 8px; gap: 5px; }
+  #ui.phone .show .opts button { padding-inline: 7px; min-height: 30px; }
+  .phone .show .side h2 { line-height: 1.1; }
+  .phone #drive .limit { bottom: calc(var(--foot) + 54vw) !important; }
+  .phone #drive .dial { bottom: calc(var(--foot) + 54vw) !important; }
+}
+@media (orientation: landscape) and (max-width: 740px) {
+  .phone #drive .limit { margin-left: -115px; }
+}
+
+#ui .ad-reward {
+  display: flex; width: 100%; align-items: center; gap: 10px; text-align: start;
+  padding: 9px 12px; margin: 0 0 12px; line-height: 1.35; border-radius: 12px;
+  background: #102e37; color: #dffafd; border: 1px solid #61b4c4;
+}
+#ui .ad-reward:enabled:hover { background: #18444f; }
+#ui .ad-reward span:last-of-type { flex: 1; }
+#ui .ad-reward .reward-video { display: grid; justify-items: center; color: #93e2ee; }
+#ui .ad-reward .reward-video em { font-size: 11px; font-weight: 600; font-style: normal; }
+#ui .ad-reward small { display: block; color: #c1d9df; font-size: 13px; font-weight: 500; }
+#ui .ad-reward bdi { color: #93e2ee; flex-shrink: 0; font-size: 16px; font-weight: 800; }
+#ui .ad-reward:disabled { cursor: default; }
+#ui .ad-reward:disabled .reward-video { display: none; }
+#ui .ad-reward.collected { background: #16392d; border-color: #488676; color: #d6fae2; }
+#ui .ad-reward.collected bdi { color: #8ee3b2; }
+#ui .ad-reward.collected::before { content: '✓'; color: #8ee3b2; font-weight: bold; }
+@media (max-width: 390px), (max-height: 480px) {
+  #ui .ad-reward { gap: 6px; padding: 5px 8px; margin-bottom: 7px; }
+  #ui .ad-reward small { font-size: 12px; }
+  #ui .ad-reward bdi { font-size: 14px; }
+}
+@media (max-height: 480px) {
+  #ui.phone #shop:has(.ad-reward) #items { max-height: max(76px, calc(100dvh - 220px)); }
+}
