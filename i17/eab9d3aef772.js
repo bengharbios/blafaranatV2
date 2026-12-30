@@ -429,7 +429,7 @@
     const player = playerFrame?.closest('.play')
     const gameFrame = playerFrame || document.querySelector('.racepage .circuit')
     const detail = !!gameFrame
-    const gameSlug = playerFrame?.matches('.stage') ? 'tekhyat-n11' :
+    const gameSlug = playerFrame?.matches('.stage') ? 'blafaranat' :
       detail ? location.pathname.split('/').filter(Boolean).pop() : ''
     const onSite = !window._xhhcvq && window.origin === 'https://tekhyat.wiki' &&
       (location.pathname === homePath || detail) && window.self === window.top
@@ -690,15 +690,15 @@
     function shareText(answer) {
       if (!answer) return sheet.dataset.tkInvite
       const question = answer.querySelector('summary').textContent.trim()
-      if (shareEnglish) return question + ' | Tekhyat N11'
-      if (/\bTekhyat\b/i.test(question)) return question
-      if (question.includes('تخياط')) {
-        return question.replace(/تخياط(?:\s+N11)?/, 'تخياط (Tekhyat N11)')
+      if (shareEnglish) return question + ' | BlaFranat'
+      if (/\bBlaFranat\b/i.test(question)) return question
+      if (question.includes('بلا فرانات')) {
+        return question.replace(/بلا فرانات/, 'بلا فرانات (BlaFranat)')
       }
       if (answer.lang === 'fr') {
-        return 'Dans Tekhyat N11, ' + question.charAt(0).toLowerCase() + question.slice(1)
+        return 'Dans BlaFranat, ' + question.charAt(0).toLowerCase() + question.slice(1)
       }
-      return 'في Tekhyat N11، ' + question
+      return 'في BlaFranat، ' + question
     }
     function openShare(event) {
       opener = event.currentTarget
@@ -724,7 +724,7 @@
       }
       for (const button of sheet.querySelectorAll('[data-mm-share]')) {
         button.setAttribute('data-mm-share-url', url)
-        button.setAttribute('data-mm-share-title', 'Tekhyat N11')
+        button.setAttribute('data-mm-share-title', 'BlaFranat')
         button.setAttribute('data-mm-share-text', text)
       }
       if (handle && handle.getAttribute('aria-expanded') === 'true') {
@@ -782,7 +782,7 @@
       const url = sharedURL
       if (button === native) {
         try {
-          await navigator.share({title:'Tekhyat N11', text:caption.textContent, url})
+          await navigator.share({title:'BlaFranat', text:caption.textContent, url})
           trackShare('native')
           return
         } catch (err) {
@@ -871,7 +871,7 @@
   if (!stage || stage.querySelector('.preview-game-link')) return
 
   if (!window._xhhcvq && window.origin === 'https://tekhyat.wiki' && self === top &&
-      ['/play','/en/play','/tekhyat-n11-lite'].includes(location.pathname) &&
+      ['/play','/en/play','/blafaranat-lite'].includes(location.pathname) &&
       Math.random() < .05 && typeof window._nbacp === 'function') {
     let observer, reported = false
     function report(control, duration, phase) {
@@ -956,7 +956,7 @@
     stage.removeAttribute('data-mm-autoload')
     const loader = stage.querySelector('.loader')
     const frame = document.createElement('iframe')
-    frame.title = 'Tekhyat N11'
+    frame.title = 'BlaFranat'
     frame.allow = window.origin === 'null' ? 'fullscreen; gamepad *' : 'fullscreen; gamepad'
     frame.allowFullscreen = true
     const load = () => {

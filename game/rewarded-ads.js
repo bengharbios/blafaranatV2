@@ -24,7 +24,7 @@ function loadAds() {
     queue.push(ready);
     document.head.append(script);
   }).then(async ads => {
-    await ads.init({ gameId: 'tekhyat-n11' });
+    await ads.init({ gameId: 'blafaranat' });
     return ads;
   }).catch(error => {
     sdk = undefined;

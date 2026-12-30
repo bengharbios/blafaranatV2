@@ -200,7 +200,7 @@ export function localize(ui, preferences) {
   function select(language) {
     ar = language === 'ar';
     document.documentElement.lang = language;
-    document.title = ar ? "تخياط N11" : "Tekhyat N11";
+    document.title = ar ? "بلا فرانات" : "BlaFranat";
     for (const button of buttons) {
       button.setAttribute('aria-pressed', button.value === language);
       if (button.value === 'ar') button.setAttribute('aria-label', ar ? 'العربية' : 'Arabic');

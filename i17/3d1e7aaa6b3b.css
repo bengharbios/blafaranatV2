@@ -153,7 +153,7 @@ footer nav{gap:16px}
 .play[data-intro-active]{pointer-events:none}
 .play[data-intro-active] .dock{visibility:hidden}
 .play[data-intro-active] .stage iframe{transform:translateY(200vh)}
-.play[data-intro-active]::after{content:"Tekhyat N11";position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:var(--ink);font-size:26px;font-weight:800}
+.play[data-intro-active]::after{content:"BlaFranat";position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:var(--ink);font-size:26px;font-weight:800}
 .game-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 kbd,.launch>svg{direction:ltr;unicode-bidi:isolate}

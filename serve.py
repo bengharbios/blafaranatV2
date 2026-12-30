@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local static server for the tekhyat.wiki project copy.
+"""Local static server for the BlaFranat (بلا فرانات) project copy.
 
 Run:  python3 serve.py [port]        (default port 8000)
 
@@ -92,7 +92,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    print(f"tekhyat.wiki local copy → http://localhost:{PORT}/  (game: /game/)")
+    print(f"BlaFranat local copy → http://localhost:{PORT}/  (game: /game/)")
     print("Press Ctrl+C to stop.")
     try:
         server.serve_forever()
