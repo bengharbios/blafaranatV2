@@ -1,6 +1,7 @@
 import { localize } from './language.js';
 import { controls } from './controls.js';
 import { enableInstall } from './install.js';
+import { graffitiWall } from './graffiti.js';
 
 const install = enableInstall();
 
@@ -42,3 +43,4 @@ if (ui.classList.contains('phone')) {
 install(tools, window.__tekhyat.ready);
 controls(ui, window.__tekhyat.game, preferences);
 localize(ui, preferences);
+graffitiWall(ui, window.__tekhyat.game);
