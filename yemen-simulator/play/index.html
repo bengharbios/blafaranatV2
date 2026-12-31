@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+(async()=>{try{
+  const cfg=await(await fetch('/config.json')).json();
+  if(!cfg||!cfg.garage||cfg.garage.primary==='wilaya'){
+    location.replace('/garage/'+(location.search||''));
+  }
+}catch{location.replace('/garage/'+(location.search||''));}})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>العب الآن | طرق الولايات · بلا فرانات</title>
 <meta name="description" content="ابدأ محاكي الولايات من متصفحك مجانًا: اختر طريقك، وشوف أسرع السائقين، واعرف التحكم.">

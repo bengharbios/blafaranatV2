@@ -137,7 +137,9 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 .carte{background:linear-gradient(165deg,#1a2632,#101a23);border:1.5px solid var(--gold);border-radius:18px;padding:20px 22px;position:relative;color:var(--txt)}
 .carte h3{margin:0 0 2px;font-size:18px;font-weight:900;color:var(--gold)}
 .carte .sub{margin:0 0 12px;font-size:12px;color:var(--dim)}
-.carte .plate{margin:10px auto 12px;background:#f4f6f7;color:#131a21;border-radius:9px;padding:6px 18px;font-weight:900;font-size:19px;letter-spacing:2px;direction:ltr;text-align:center;width:fit-content;border:2px solid #b8bfc4}
+.carte .plate-edit{margin:10px auto 12px;display:flex;gap:8px;align-items:center;justify-content:center}
+.carte .plate-input{background:#f4f6f7;color:#131a21;border-radius:9px;padding:6px 14px;font-weight:900;font-size:18px;letter-spacing:2px;direction:ltr;text-align:center;width:210px;border:2px solid #b8bfc4;font-family:inherit}
+.carte .plate-save{border:none;background:var(--gold);color:#141c24;font:800 13px Cairo,CairoL,sans-serif;border-radius:9px;padding:8px 14px;cursor:pointer}
 .carte .row{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed rgba(255,255,255,.1);font-size:13.5px}
 .carte .row span{color:var(--dim)}
 .carte .close{display:block;margin:14px auto 0;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);font:800 13.5px Cairo,CairoL,sans-serif;border-radius:20px;padding:7px 26px;cursor:pointer}
@@ -228,7 +230,10 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <div class="carte">
     <h3 id="cName">—</h3>
     <p class="sub">بطاقة المركبة · Carte grise · بلا فرانات</p>
-    <div class="plate" id="cPlate">—</div>
+    <div class="plate-edit">
+      <input class="plate-input" id="cPlateInput" type="text" maxlength="18" />
+      <button class="plate-save" id="cPlateSave">حفظ</button>
+    </div>
     <div class="row"><span>الصنف</span><b id="cKind">—</b></div>
     <div class="row"><span>المحرك</span><b id="cEngine">—</b></div>
     <div class="row"><span>سنة الطراز</span><b id="cYear">—</b></div>
@@ -244,6 +249,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { DRACOLoader } from './vendor/DRACOLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 /* ===== 27 Vehicles Data ===== */
 const DZ = [
@@ -302,6 +308,9 @@ renderer.toneMappingExposure = 1.15;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0c1520);
 scene.fog = new THREE.FogExp2(0x0c1520, 0.032);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(4.6, 2.1, 5.2);
@@ -395,38 +404,54 @@ let paintMaterials = [];
 let roofGroup = null;
 let carTopY = 1.5;
 
-function buildRoofGroup(topY, width, length) {
+function buildRoofGroup(roofY, width, length) {
   const g = new THREE.Group();
-  const rackMat = new THREE.MeshStandardMaterial({ color: 0x181c22, metalness: 0.7, roughness: 0.4 });
-  const rackW = Math.min(1.35, width * 0.72);
-  const rackL = Math.min(2.1, length * 0.48);
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.8, roughness: 0.3 });
+  const rackW = Math.min(1.06, width * 0.56);
+  const rackL = Math.min(1.45, length * 0.34);
 
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(rackW, 0.05, rackL), rackMat);
-  frame.position.y = topY + 0.04;
-  g.add(frame);
+  // Slender tubular side rails & crossbars flush on roof
+  [-rackW / 2, rackW / 2].forEach(x => {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, rackL, 8), railMat);
+    rail.rotation.x = Math.PI / 2;
+    rail.position.set(x, roofY + 0.025, 0.15);
+    g.add(rail);
+  });
+  for (let i = -2; i <= 2; i++) {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, rackW, 8), railMat);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, roofY + 0.025, 0.15 + (i / 2) * (rackL * 0.44));
+    g.add(bar);
+  }
 
-  // Luggage bags
+  // Realistic rounded cargo bag & travel pack
   const bags = new THREE.Group();
   bags.name = 'luggageBags';
-  const bagColors = [0x991b1b, 0x1e40af, 0xb45309, 0x334155, 0x0f766e];
-  for (let i = 0; i < 4; i++) {
-    const bw = 0.38 + (i % 2) * 0.16;
-    const bh = 0.22 + (i % 3) * 0.06;
-    const bl = 0.45 + (i % 2) * 0.2;
-    const bag = new THREE.Mesh(
-      new THREE.BoxGeometry(bw, bh, bl),
-      new THREE.MeshStandardMaterial({ color: bagColors[i], roughness: 0.75 })
-    );
-    bag.position.set((i % 2 === 0 ? -0.28 : 0.28), topY + 0.07 + bh / 2, -rackL * 0.22 + Math.floor(i / 2) * 0.55);
-    bags.add(bag);
-  }
+  const cargo = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.18, rackL * 0.45, 6, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.82 })
+  );
+  cargo.rotation.x = Math.PI / 2;
+  cargo.scale.set(1.85, 1, 0.72);
+  cargo.position.set(0, roofY + 0.15, 0.15);
+  bags.add(cargo);
+
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
+  [-0.28, 0.28].forEach(zOff => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.74, 0.24, 0.04), strapMat);
+    strap.position.set(0, roofY + 0.15, 0.15 + zOff);
+    bags.add(strap);
+  });
+
   g.add(bags);
   return g;
 }
 
+const HAS_BUILTIN_ROOF = new Set(['yem-alpine', 'yem-hiace', 'yem-wagon', 'yem-patrol', 'yem-truck', 'yem-bike']);
+
 function apply3DRoof() {
   if (!roofGroup) return;
-  roofGroup.visible = roof !== 'none' && sel && sel.yid !== 'bike';
+  roofGroup.visible = roof !== 'none' && sel && !HAS_BUILTIN_ROOF.has(sel.id);
   const bags = roofGroup.getObjectByName('luggageBags');
   if (bags) bags.visible = roof === 'luggage';
 }
@@ -492,10 +517,15 @@ async function load3DVehicle(v) {
       }
     });
 
-    carTopY = 0.09 + sSize.y;
+    // Raycast down to find exact flush roof height (ignoring antennas)
+    root.updateMatrixWorld(true);
+    const raycaster = new THREE.Raycaster(new THREE.Vector3(0, 5, 0.15), new THREE.Vector3(0, -1, 0));
+    const hits = raycaster.intersectObject(root, true);
+    const flushRoofY = hits.length > 0 ? hits[0].point.y : (0.09 + sSize.y * 0.92);
+
     const wrapper = new THREE.Group();
     wrapper.add(root);
-    roofGroup = buildRoofGroup(carTopY - 0.04, Math.min(sSize.x, sSize.z), Math.max(sSize.x, sSize.z));
+    roofGroup = buildRoofGroup(flushRoofY, Math.min(sSize.x, sSize.z), Math.max(sSize.x, sSize.z));
     wrapper.add(roofGroup);
 
     currentCarGroup = wrapper;
@@ -639,16 +669,29 @@ function refreshLaunch(){
 
 $('golink').addEventListener('click',()=>{ applySaves(); if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}} });
 $('breset').onclick=()=>{ if(!sel)return; paint=null; roof='luggage'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
+function getCustomPlates(){try{return JSON.parse(localStorage.getItem('blf.plates')||'{}')}catch{return {}}}
+function getPlateFor(v){const p=getCustomPlates();return p[v.id]||v.plate;}
+
 $('bmatricule').onclick=()=>{
   if(!sel)return;
   $('cName').textContent=sel.n+' · '+sel.en;
-  $('cPlate').textContent=sel.plate;
+  $('cPlateInput').value=getPlateFor(sel);
   $('cKind').textContent=sel.cls;
   $('cEngine').textContent=sel.eng;
   $('cYear').textContent=sel.yr;
   $('cMass').textContent=sel.mass+' كغ';
   $('cTop').textContent=sel.top+' كم/س';
   $('matricule').showModal();
+};
+$('cPlateSave').onclick=()=>{
+  if(!sel)return;
+  const val=$('cPlateInput').value.trim();
+  if(!val)return;
+  const plates=getCustomPlates();
+  plates[sel.id]=val;
+  localStorage.setItem('blf.plates',JSON.stringify(plates));
+  $('matricule').close();
+  toast('🪪 تم حفظ الماتريكييل: '+val);
 };
 
 function restore(){
@@ -660,7 +703,9 @@ function restore(){
   if(s&&s.paint!=null) $('paintName').textContent='#'+s.paint.toString(16).padStart(6,'0').toUpperCase();
   $('roofName').textContent=ROOF_LABELS[roof]||roof;
   $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
-  const ix=s&&s.route ? routes.findIndex(r=>String(r.id)===String(s.route)) : 0;
+  const urlRoad = new URLSearchParams(location.search).get('road');
+  const targetRouteId = urlRoad || (s && s.route);
+  const ix=targetRouteId ? routes.findIndex(r=>String(r.id)===String(targetRouteId)) : 0;
   const mapBtns=$('maps').querySelectorAll('.map-tile');
   if(mapBtns.length>0) mapBtns[ix>=0?ix:0].click();
 }
