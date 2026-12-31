@@ -245,8 +245,15 @@ function applySaves(){
     localStorage.setItem(YE_SAVE,JSON.stringify(s));
   }catch{}
 }
-const carImg = v => v.kind==='dz' ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
+const carImg = v => v.i < 19 ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
 const isYeRoute = r => (r.group==='ye') || /yemen-simulator/.test(r.href||'');
+const GAME_GLB_IDS = new Set(['yem-hilux','yem-bike','yem-alpine','yem-hiace']);
+const isCarSupportedOnRoute = (v, r) => {
+  if (!v || !r) return true;
+  if (v.i < 19) return true; // all 19 DZ cars exist in both /game/ and /yemen-simulator/
+  if (isYeRoute(r)) return true; // all 8 YE cars exist in /yemen-simulator/
+  return GAME_GLB_IDS.has(v.id); // only 4 YE .glb models exist in /game/models/cars/
+};
 
 /* ===== الشريط السفلي ===== */
 function renderStrip(){
@@ -318,6 +325,13 @@ function refreshLaunch(){
     combo.innerHTML=`المركبة: <b>${sel?esc(sel.n):'—'}</b> · الخريطة: <b>${route?esc(route.title):'—'}</b>`;
     mode.textContent = !sel&&!route ? 'اختار مركبة من الأسفل وخريطة من البطاقات' : (!sel?'بقات لك المركبة ↓' : 'بقات لك الخريطة ↖');
     return;}
+  if(!isCarSupportedOnRoute(sel, route)){
+    go.setAttribute('aria-disabled','true');
+    go.href='#';
+    combo.innerHTML=`المركبة: <b>${esc(sel.n)}</b> · الخريطة: <b>${esc(route.title)}</b>`;
+    mode.innerHTML='<b style="color:#ff6b6b">⚠️ هذه المركبة لا تملك نموذجاً مكتملاً في خرائط العاصمة/وهران — اختر خريطة ولايات جبلية أو بدّل المركبة</b>';
+    return;
+  }
   let href=route.href||'#';
   if(!isYeRoute(route)) href+=(href.includes('?')?'&':'?')+'car='+sel.i;
   go.removeAttribute('aria-disabled'); go.href=href;

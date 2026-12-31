@@ -170,31 +170,6 @@
         "href": "/play"
       },
       {
-        "label": "🗺️ الخرائط",
-        "labelEn": "🗺️ Maps",
-        "href": "/maps"
-      },
-      {
-        "label": "⛰️ الولايات الجبلية",
-        "labelEn": "⛰️ Wilaya Roads",
-        "href": "/yemen-simulator/"
-      },
-      {
-        "label": "Highway Rush",
-        "labelEn": "Highway Rush",
-        "href": "/highway-rush"
-      },
-      {
-        "label": "Nitro Cars",
-        "labelEn": "Nitro Cars",
-        "href": "/nitro-cars"
-      },
-      {
-        "label": "Traffic Racer 3D",
-        "labelEn": "Traffic Racer 3D",
-        "href": "/traffic-racer-3d"
-      },
-      {
         "label": "النسخة الخفيفة",
         "labelEn": "Lite Version",
         "href": "/blafaranat-lite"
