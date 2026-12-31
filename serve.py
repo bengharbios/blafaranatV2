@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
-"""Local static server for the BlaFranat (بلا فرانات) project copy.
+"""BlaFranat (بلا فرانات) — خادم محلي + واجهات لوحة التحكم /admin/
 
-Run:  python3 serve.py [port]        (default port 8000)
+تشغيل:  python3 serve.py [منفذ]        (الافتراضي 8000)
 
-Then open http://localhost:8000/ in the browser.
-Serves the assembled copy: the portal at /, the game at /game/ and
-images at /img/ — everything runs from a single origin, fully offline.
+- يقدّم الموقع الثابت: البوابة في / واللعبة في /game/ والصور في /img/
+- واجهات API للوحة التحكم:
+    GET  /api/config   → قراءة config.json
+    POST /api/config   → حفظ config.json (JSON في الجسم)
+    GET  /api/defaults → النسخة الافتراضية للإعدادات
+    POST /api/reset    → استرجاع الإعدادات الافتراضية
+    GET  /api/stats    → إحصائيات الموقع (ملفات، أحجام، صفحات)
+    GET  /api/files    → شجرة ملفات الموقع
+    GET  /api/file?p=  → قراءة ملف نصي
+    POST /api/file?p=  → كتابة ملف نصي (من localhost أو برقم PIN)
+الكتابة مسموحة من localhost دائماً؛ من خارجها فقط إذا ضُبط admin.pin
+في config.json وطابق الرأس X-Admin-Pin.
 """
 import http.server
+import io
+import json
 import os
+import shutil
 import sys
 import urllib.parse
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 
 MIME = {
@@ -43,32 +55,197 @@ MIME = {
     ".gltf": "model/gltf+json",
     ".bin": "application/octet-stream",
     ".ktx2": "image/ktx2",
-    ".webapp": "application/x-web-app-manifest+json",
+    ".txt": "text/plain; charset=utf-8",
+    ".xml": "text/xml; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+    ".py": "text/x-python; charset=utf-8",
 }
+
+TEXT_EXTS = {".html", ".css", ".js", ".mjs", ".json", ".webmanifest",
+             ".svg", ".txt", ".xml", ".md", ".py"}
+MAX_TEXT = 8 * 1024 * 1024
+SKIP_DIRS = {".git", "__pycache__"}
+
+
+def safe_path(rel):
+    """Resolve a relative path inside ROOT (no escapes)."""
+    rel = (rel or "").replace("\\", "/").lstrip("/")
+    full = os.path.realpath(os.path.join(ROOT, rel))
+    root_real = os.path.realpath(ROOT)
+    if full != root_real and not full.startswith(root_real + os.sep):
+        return None
+    return full
+
+
+def read_config():
+    try:
+        with io.open(os.path.join(ROOT, "config.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def is_local(handler):
+    return handler.client_address[0] in ("127.0.0.1", "::1")
+
+
+def write_allowed(handler):
+    cfg = read_config()
+    pin = str(cfg.get("admin", {}).get("pin", "") or "")
+    if is_local(handler) and not pin:
+        return True
+    sent = handler.headers.get("X-Admin-Pin", "")
+    return bool(pin) and pin == sent
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=ROOT, **kw)
 
+    # ---------- helpers ----------
+    def jsend(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def body_bytes(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > 32 * 1024 * 1024:
+            return b""
+        return self.rfile.read(length)
+
+    # ---------- routing ----------
+    def do_GET(self):
+        if self.path.startswith("/api/"):
+            return self.api_get()
+        return super().do_GET()
+
+    def do_POST(self):
+        if self.path.startswith("/api/"):
+            return self.api_post()
+        self.jsend(405, {"error": "method not allowed"})
+
+    # ---------- GET APIs ----------
+    def api_get(self):
+        route = urllib.parse.urlsplit(self.path).path[len("/api/"):]
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        try:
+            if route == "config":
+                return self.jsend(200, read_config())
+            if route == "defaults":
+                with io.open(os.path.join(ROOT, "config.defaults.json"), encoding="utf-8") as f:
+                    return self.jsend(200, json.load(f))
+            if route == "stats":
+                return self.jsend(200, self.stats())
+            if route == "files":
+                return self.jsend(200, {"files": self.tree()})
+            if route == "file":
+                rel = (q.get("p") or [""])[0]
+                full = safe_path(rel)
+                if not full or not os.path.isfile(full):
+                    return self.jsend(404, {"error": "الملف غير موجود"})
+                if os.path.splitext(full)[1].lower() not in TEXT_EXTS:
+                    return self.jsend(415, {"error": "الملفات النصية فقط قابلة للتحرير"})
+                if os.path.getsize(full) > MAX_TEXT:
+                    return self.jsend(413, {"error": "الملف أكبر من الحد المسموح"})
+                with io.open(full, encoding="utf-8") as f:
+                    return self.jsend(200, {"path": rel, "content": f.read()})
+            return self.jsend(404, {"error": "مسار API غير معروف"})
+        except Exception as e:
+            return self.jsend(500, {"error": str(e)})
+
+    # ---------- POST APIs ----------
+    def api_post(self):
+        route = urllib.parse.urlsplit(self.path).path[len("/api/"):]
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        if not write_allowed(self):
+            return self.jsend(403, {"error": "الكتابة غير مسموحة (محلي أو برقم PIN)"})
+        try:
+            if route == "config":
+                data = json.loads(self.body_bytes().decode("utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError("الإعدادات يجب أن تكون كائن JSON")
+                with io.open(os.path.join(ROOT, "config.json"), "w", encoding="utf-8") as f:
+                    json.dump(data, f, ensure_ascii=False, indent=2)
+                    f.write("\n")
+                return self.jsend(200, {"ok": True, "saved": "config.json"})
+            if route == "reset":
+                src = os.path.join(ROOT, "config.defaults.json")
+                shutil.copyfile(src, os.path.join(ROOT, "config.json"))
+                return self.jsend(200, {"ok": True, "reset": True})
+            if route == "file":
+                rel = (q.get("p") or [""])[0]
+                full = safe_path(rel)
+                if not full:
+                    return self.jsend(400, {"error": "مسار غير صالح"})
+                if os.path.splitext(full)[1].lower() not in TEXT_EXTS:
+                    return self.jsend(415, {"error": "الملفات النصية فقط قابلة للكتابة"})
+                content = self.body_bytes().decode("utf-8")
+                if len(content) > MAX_TEXT:
+                    return self.jsend(413, {"error": "المحتوى أكبر من الحد المسموح"})
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with io.open(full, "w", encoding="utf-8") as f:
+                    f.write(content)
+                return self.jsend(200, {"ok": True, "saved": rel, "bytes": len(content)})
+            return self.jsend(404, {"error": "مسار API غير معروف"})
+        except Exception as e:
+            return self.jsend(500, {"error": str(e)})
+
+    # ---------- stats/tree ----------
+    def tree(self):
+        out = []
+        for base, dirs, names in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+            for n in names:
+                full = os.path.join(base, n)
+                rel = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                ext = os.path.splitext(n)[1].lower()
+                out.append({
+                    "path": rel,
+                    "size": os.path.getsize(full),
+                    "text": ext in TEXT_EXTS,
+                })
+        out.sort(key=lambda x: x["path"])
+        return out
+
+    def stats(self):
+        files = self.tree()
+        total = sum(f["size"] for f in files)
+        pages = [f for f in files if f["path"].endswith("index.html")]
+        by_ext = {}
+        by_top = {}
+        for f in files:
+            top = f["path"].split("/")[0] if "/" in f["path"] else "."
+            by_top[top] = by_top.get(top, 0) + f["size"]
+            ext = os.path.splitext(f["path"])[1] or "(بدون)"
+            by_ext[ext] = by_ext.get(ext, 0) + 1
+        cfg_mtime = 0
+        cfg_path = os.path.join(ROOT, "config.json")
+        if os.path.exists(cfg_path):
+            cfg_mtime = int(os.path.getmtime(cfg_path) * 1000)
+        return {
+            "files": len(files),
+            "totalSize": total,
+            "pages": len(pages),
+            "byTop": by_top,
+            "byExt": by_ext,
+            "configSavedAt": cfg_mtime,
+            "port": PORT,
+        }
+
+    # ---------- static serving ----------
     def translate_path(self, path):
-        # Strip the query string (endpoints like /b6ds?p=%2F are files here).
         path = path.split("?", 1)[0].split("#", 1)[0]
         path = urllib.parse.unquote(path)
         path = os.path.normpath(path).lstrip("/")
         full = os.path.join(ROOT, path)
         if os.path.isdir(full):
             full = os.path.join(full, "index.html")
-            if not os.path.exists(full):
-                # A bare directory without index (e.g. /or1) — keep dir path so
-                # the 404 handler below can answer with a JSON stub if present.
-                return os.path.join(ROOT, path, "__no_index__")
         return full or ROOT
-
-    def end_headers(self):
-        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
-        self.send_header("Cache-Control", "no-cache")
-        super().end_headers()
 
     def guess_type(self, path):
         ext = os.path.splitext(path)[1].lower()
@@ -76,15 +253,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return MIME[ext]
         return super().guess_type(path)
 
-    def send_head(self):
-        # Friendly JSON for API-looking 404s so site JS fails gracefully.
-        original = self.translate_path(self.path)
-        result = super().send_head()
-        if result is None and self.path.startswith(("/", )):
-            target = original
-            if not os.path.exists(target) and not target.endswith(("index.html", "__no_index__")):
-                pass
-        return result
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def log_message(self, fmt, *args):
         sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
@@ -92,8 +264,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
-    print(f"BlaFranat local copy → http://localhost:{PORT}/  (game: /game/)")
-    print("Press Ctrl+C to stop.")
+    print(f"BlaFranat → http://localhost:{PORT}/   (اللعبة: /game/ | لوحة التحكم: /admin/)")
+    print("اضغط Ctrl+C للإيقاف.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -1,0 +1,116 @@
+{
+  "site": {
+    "nameAr": "بلا فرانات",
+    "nameEn": "BlaFranat",
+    "taglineAr": "العب أونلاين على الهاتف والكمبيوتر",
+    "taglineEn": "Play online on phone and computer",
+    "descriptionAr": "العب بلا فرانات BlaFranat بلا تحميل في المتصفّح. اختار طريق الصابلات، باب الواد ولا ميناء وهران وتعلّم كيفاش تسوق بالتليفون ولا بلوحة المفاتيح.",
+    "themeColor": "#10181f",
+    "accentColor": "#efb84c",
+    "contactEmail": "contact@blafaranat.wiki"
+  },
+  "seo": {
+    "ogImage": "/img/s_6y374h631f472j/share.99f53f72be.png",
+    "pages": {
+      "/": {
+        "title": "بلا فرانات BlaFranat – العب أونلاين على الهاتف والكمبيوتر",
+        "description": "العب بلا فرانات BlaFranat بلا تحميل في المتصفّح. اختار طريق الصابلات، باب الواد ولا ميناء وهران وتعلّم كيفاش تسوق بالتليفون ولا بلوحة المفاتيح."
+      },
+      "/en": {
+        "title": "BlaFranat – Play Online Free on PC & Mobile",
+        "description": "Play BlaFranat free in your browser. Drive through Algiers and Oran, switch the game to English and learn the PC and mobile controls. No download needed."
+      },
+      "/play": {
+        "title": "العب بلا فرانات BlaFranat بملء الشاشة | BlaFranat",
+        "description": "سوق في طرقات العاصمة ووهران في لعبة بلا فرانات. استعمل أزرار اللمس في التليفون ولا لوحة المفاتيح في الكمبيوتر."
+      },
+      "/en/play": {
+        "title": "Play BlaFranat in Full Screen | BlaFranat",
+        "description": "Start BlaFranat in your browser. Choose EN in the garage for English menus, then select your car and route."
+      },
+      "/blafaranat-lite": {
+        "title": "BlaFranat Lite – النسخة الخفيفة من BlaFranat",
+        "description": "اكتشف BlaFranat Lite، نسخة BlaFranat الخفيفة بخيارات أقل وسياقة أكثر سلاسة. تعرّف على طريقة تحميل السيارات في التليفون وجرّب النسخة من الكراج."
+      },
+      "/highway-rush": {
+        "title": "Highway Rush: Overtake Racing – التجاوز | BlaFranat",
+        "description": "العب Highway Rush: Overtake Racing وكمّل تحديات الطريق السريع. تعلّم كيفاش توجّه، تجمع القطع وتستعمل النيترو على الكمبيوتر والتليفون."
+      },
+      "/nitro-cars": {
+        "title": "Nitro Cars: Highway Racer – سباق بالنيترو | BlaFranat",
+        "description": "جرّب Nitro Cars: Highway Racer في المتصفّح. سوق بين السيارات، اختار وقت النيترو وطوّر طوموبيلتك. تعرّف على أزرار التليفون والكمبيوتر."
+      },
+      "/traffic-racer-3d": {
+        "title": "Traffic Racer 3D – سباق وسط الزحمة | BlaFranat",
+        "description": "العب Traffic Racer 3D على التليفون ولا الكمبيوتر. اسحب باش تبدّل المسار، اجمع القطع بالتجاوزات القريبة وجرّب وضع التحمّل وسط الزحمة."
+      },
+      "/privacy": {
+        "title": "سياسة الخصوصية | BlaFranat",
+        "description": "تعرّف على البيانات المرتبطة بتحميل لعبة بلا فرانات والتخزين المحلي والتفاعل مع BlaFranat، وكيفية إدارتها."
+      },
+      "/terms": {
+        "title": "شروط الاستخدام | BlaFranat",
+        "description": "اطّلع على شروط استخدام BlaFranat، ومصدر النسخة المضمّنة من لعبة بلا فرانات، وقواعد اللعب وحدود توفّر الخدمة."
+      },
+      "/game/": {
+        "title": "بلا فرانات",
+        "description": "قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟"
+      }
+    }
+  },
+  "share": {
+    "inviteAr": "في بلا فرانات (BlaFranat)، تفضّل تسوق في الصابلات ولا في ميناء وهران؟",
+    "inviteEn": "Which route would you pick in BlaFranat? Drive along the coast of Algiers or head to the port of Oran."
+  },
+  "wall": {
+    "title": "★ تكريم ★",
+    "hearts": true,
+    "names": [
+      {
+        "text": "هناء",
+        "color": "#ff6fae",
+        "glow": "#ffa1cd",
+        "badge": "13",
+        "col": 0
+      },
+      {
+        "text": "غزالة",
+        "color": "#ffc45e",
+        "glow": "#ffdd96",
+        "badge": "",
+        "col": 0
+      },
+      {
+        "text": "تقوى",
+        "color": "#55e6c2",
+        "glow": "#8df2da",
+        "badge": "",
+        "col": 1
+      },
+      {
+        "text": "زينو",
+        "color": "#a876ff",
+        "glow": "#c9a4ff",
+        "badge": "",
+        "col": 1
+      }
+    ]
+  },
+  "game": {
+    "titleAr": "بلا فرانات",
+    "frameTitle": "BlaFranat",
+    "defaultYaw": 0,
+    "defaultPitch": 0.15,
+    "defaultDist": 8.6,
+    "defaultHour": 15.5
+  },
+  "pwa": {
+    "name": "BlaFranat",
+    "shortName": "BlaFranat",
+    "themeColor": "#10181f",
+    "backgroundColor": "#10181f"
+  },
+  "admin": {
+    "pin": ""
+  }
+}

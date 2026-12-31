@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم | BlaFranat</title>
+<link rel="icon" href="/bo7/icon.a00a7834d4.svg">
+<style>
+@font-face{font-family:Cairo;src:url(/fonts/cairo-1.woff2) format('woff2');font-display:swap}
+@font-face{font-family:CairoL;src:url(/fonts/cairo-2.woff2) format('woff2');font-display:swap}
+:root{--bg:#10181f;--panel:#16212b;--panel2:#1b2833;--line:#2a3944;--gold:#efb84c;--txt:#f6efe2;--dim:#9fb0ba;--ok:#55e6c2;--err:#ff6f8e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.7 Cairo,CairoL,system-ui,sans-serif}
+a{color:var(--gold)}
+h1,h2,h3{margin:0 0 12px}
+input,select,textarea,button{font:inherit;color:var(--txt)}
+input[type=text],input[type=email],input[type=color],select,textarea{background:#0d141a;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=color]{padding:2px;height:42px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--gold)}
+textarea{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:13px;line-height:1.6;min-height:340px;white-space:pre;overflow-wrap:normal}
+label{display:block;margin:14px 0 6px;color:var(--dim);font-size:13.5px}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 18px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button.primary{background:var(--gold);color:#10181f;font-weight:800;border-color:var(--gold)}
+button.primary:hover{filter:brightness(1.1);color:#10181f}
+button.danger{border-color:var(--err);color:var(--err)}
+button.small{padding:4px 10px;font-size:13px;border-radius:8px}
+header{position:fixed;top:0;right:0;left:0;height:60px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px;z-index:50}
+header .brand{font-weight:900;font-size:19px}
+header .brand b{color:var(--gold)}
+header .spacer{flex:1}
+#dirty{color:var(--gold);font-size:13px;display:none}
+aside{position:fixed;top:60px;right:0;bottom:0;width:218px;background:var(--panel);border-left:1px solid var(--line);padding:14px 10px;overflow-y:auto}
+aside button{display:block;width:100%;text-align:right;background:none;border:none;border-radius:10px;padding:10px 14px;margin-bottom:2px;color:var(--dim)}
+aside button.on{background:var(--panel2);color:var(--gold);font-weight:700}
+aside button:hover{color:var(--txt)}
+main{margin:60px 218px 60px 0;padding:26px 30px;max-width:1080px}
+section{display:none}
+section.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat .n{font-size:26px;font-weight:900;color:var(--gold)}
+.stat .t{color:var(--dim);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pagecard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pagecard code{color:var(--dim);font-size:12.5px;direction:ltr}
+.hint{color:var(--dim);font-size:12.5px;margin-top:6px}
+.toast{position:fixed;bottom:22px;left:22px;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:12px 20px;z-index:99;transform:translateY(90px);opacity:0;transition:.25s}
+.toast.show{transform:none;opacity:1}
+.wallrow{display:grid;grid-template-columns:1.4fr 64px 64px 70px 70px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.wallrow input[type=text]{padding:6px 10px}
+.wallrow input[type=color]{height:38px}
+.prevwrap{background:#a39a8c;border-radius:12px;margin-top:10px;display:block;width:100%}
+.filetree{display:grid;grid-template-columns:290px 1fr;gap:16px}
+.treelist{background:#0d141a;border:1px solid var(--line);border-radius:12px;max-height:560px;overflow:auto;padding:6px}
+.treelist button{display:block;width:100%;text-align:left;background:none;border:none;padding:4px 10px;border-radius:8px;font-family:monospace;font-size:12.5px;color:var(--dim);direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treelist button:hover{color:var(--txt);background:var(--panel2)}
+.treelist button.sel{color:var(--gold);background:var(--panel2)}
+.tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:2px 12px;margin:2px;font-size:12.5px;color:var(--dim)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px}
+@media(max-width:900px){aside{display:none}main{margin-right:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Bla<b>Franat</b> · لوحة التحكم</div>
+  <div class="spacer"></div>
+  <span id="dirty">● تغييرات غير محفوظة</span>
+  <button class="primary" onclick="saveConfig()">💾 حفظ الإعدادات</button>
+  <button onclick="openSite()" title="فتح الموقع">🌐</button>
+</header>
+
+<aside id="nav">
+  <button data-s="dash" class="on">📊 نظرة عامة</button>
+  <button data-s="identity">🎨 الهوية والألوان</button>
+  <button data-s="seo">🔎 SEO والعناوين</button>
+  <button data-s="share">📤 المشاركة والتواصل</button>
+  <button data-s="wall">🎨 حائط التكريم</button>
+  <button data-s="game">🎮 إعدادات اللعبة</button>
+  <button data-s="pwa">📱 تطبيق PWA</button>
+  <button data-s="files">🗂️ محرر الملفات</button>
+  <button data-s="advanced">⚙️ متقدم</button>
+</aside>
+
+<main>
+
+<!-- ============ نظرة عامة ============ -->
+<section id="dash" class="on">
+  <h2>نظرة عامة على الموقع</h2>
+  <div class="grid" id="statcards"></div>
+  <div class="card">
+    <h3>صفحات الموقع</h3>
+    <div class="grid" id="pagecards"></div>
+  </div>
+  <div class="card">
+    <h3>توزيع المحتوى</h3>
+    <div id="topsizes" class="row"></div>
+    <p class="hint">آخر حفظ للإعدادات: <span id="cfgtime">—</span></p>
+  </div>
+</section>
+
+<!-- ============ الهوية ============ -->
+<section id="identity">
+  <h2>الهوية والألوان</h2>
+  <div class="card">
+    <label>اسم الموقع (عربي)</label>
+    <input type="text" data-path="site.nameAr">
+    <label>اسم الموقع (لاتيني)</label>
+    <input type="text" data-path="site.nameEn">
+    <label>الشعار / الوصف القصير</label>
+    <input type="text" data-path="site.taglineAr">
+    <label>Tagline (English)</label>
+    <input type="text" data-path="site.taglineEn">
+    <div class="row">
+      <div style="flex:1"><label>لون الواجهة (theme-color)</label><input type="color" data-path="site.themeColor"></div>
+      <div style="flex:1"><label>اللون الذهبي (اللمسة)</label><input type="color" data-path="site.accentColor"></div>
+    </div>
+    <label>بريد التواصل</label>
+    <input type="email" data-path="site.contactEmail">
+    <p class="hint">الألوان والبريد تُطبَّق فوراً على كل الصفحات بعد الحفظ وإعادة التحميل.</p>
+  </div>
+</section>
+
+<!-- ============ SEO ============ -->
+<section id="seo">
+  <h2>SEO والعناوين</h2>
+  <div class="card">
+    <label>صورة المشاركة (OG image)</label>
+    <input type="text" data-path="seo.ogImage">
+  </div>
+  <div class="card" id="seopages"></div>
+</section>
+
+<!-- ============ المشاركة ============ -->
+<section id="share">
+  <h2>نصوص المشاركة والتواصل</h2>
+  <div class="card">
+    <label>سؤال دعوة الأصدقاء (عربي) — يظهر في أزرار WhatsApp/Telegram</label>
+    <input type="text" data-path="share.inviteAr">
+    <label>Invite question (English)</label>
+    <input type="text" data-path="share.inviteEn">
+    <p class="hint">لتغيير البريد: قسم الهوية ← بريد التواصل.</p>
+  </div>
+</section>
+
+<!-- ============ حائط التكريم ============ -->
+<section id="wall">
+  <h2>حائط التكريم — جدار بيت الكراج</h2>
+  <div class="card">
+    <div class="row">
+      <div style="flex:2"><label>الشارة العلوية على الجدار</label><input type="text" data-path="wall.title"></div>
+      <div style="flex:1"><label>القلوب بين الأسماء</label><select data-path="wall.hearts"><option value="true">ظاهرة</option><option value="false">مخفية</option></select></div>
+    </div>
+    <label>الأسماء المرشوشة (العمود الأول = يمين الجدار)</label>
+    <div id="wallnames"></div>
+    <div class="row">
+      <button onclick="addName()">＋ إضافة اسم</button>
+      <button onclick="previewWall()">👁️ تحديث المعاينة</button>
+      <button onclick="openGame()">🎮 فتح الكراج</button>
+    </div>
+    <canvas id="wallprev" class="prevwrap" width="1024" height="300"></canvas>
+    <p class="hint">التغييرات تظهر على جدار الكراج ثلاثي الأبعاد بعد الحفظ وإعادة تحميل اللعبة.</p>
+  </div>
+</section>
+
+<!-- ============ اللعبة ============ -->
+<section id="game">
+  <h2>إعدادات اللعبة</h2>
+  <div class="card">
+    <label>عنوان صفحة اللعبة</label>
+    <input type="text" data-path="game.titleAr">
+    <label>عنوان إطار اللعبة في البوابة</label>
+    <input type="text" data-path="game.frameTitle">
+    <label>زاوية الكاميرا الافتراضية في الكراج: <b id="yawv"></b></label>
+    <input type="range" min="-1.2" max="1.2" step="0.05" data-path="game.defaultYaw">
+    <label>ارتفاع الكاميرا (pitch): <b id="pitchv"></b></label>
+    <input type="range" min="0.02" max="0.95" step="0.01" data-path="game.defaultPitch">
+    <label>بعد الكاميرا (dist): <b id="distv"></b></label>
+    <input type="range" min="4.6" max="10" step="0.1" data-path="game.defaultDist">
+    <label>ساعة اليوم الافتراضية: <b id="hourv"></b></label>
+    <input type="range" min="5.5" max="23.5" step="0.5" data-path="game.defaultHour">
+    <div class="row" style="margin-top:10px">
+      <button class="small" onclick="setHour(9)">☀️ صباح</button>
+      <button class="small" onclick="setHour(15.5)">🌤️ عشية</button>
+      <button class="small" onclick="setHour(19)">🌅 غروب</button>
+      <button class="small" onclick="setHour(23)">🌙 ليل</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PWA ============ -->
+<section id="pwa">
+  <h2>تطبيق الهاتف (PWA)</h2>
+  <div class="card">
+    <label>اسم التطبيق</label>
+    <input type="text" data-path="pwa.name">
+    <label>الاسم المختصر</label>
+    <input type="text" data-path="pwa.shortName">
+    <div class="row">
+      <div style="flex:1"><label>لون الواجهة</label><input type="color" data-path="pwa.themeColor"></div>
+      <div style="flex:1"><label>لون الخلفية</label><input type="color" data-path="pwa.backgroundColor"></div>
+    </div>
+    <p class="hint">يُطبَّق عبر manifest ديناميكي فور الحفظ. لتعديل الأيقونات: قسم محرر الملفات ← <code>manifest.webmanifest</code>.</p>
+  </div>
+</section>
+
+<!-- ============ محرر الملفات ============ -->
+<section id="files">
+  <h2>محرر الملفات — تحكم كامل بكل ملف</h2>
+  <div class="card">
+    <div class="filetree">
+      <div class="treelist" id="treelist"></div>
+      <div>
+        <div class="row" style="margin-bottom:8px">
+          <b id="filetitle" style="direction:ltr">اختر ملفاً من القائمة</b>
+          <span class="spacer" style="flex:1"></span>
+          <button class="primary small" onclick="saveFile()">💾 حفظ الملف</button>
+        </div>
+        <textarea id="fileeditor" placeholder="— محتوى الملف يظهر هنا —" spellcheck="false"></textarea>
+        <p class="hint">التحرير متاح للملفات النصية (HTML/CSS/JS/JSON/manifest...). استعمله لأي شيء لا تغطيه الأقسام أعلاه: نصوص الأسرّة، الأسئلة الشائعة، أسماء السيارات في محرك اللعبة، الأصوات... احترس: حفظ خاطئ قد يعطّل الصفحة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ متقدم ============ -->
+<section id="advanced">
+  <h2>إعدادات متقدمة</h2>
+  <div class="card">
+    <h3>رقم PIN للكتابة عن بُعد</h3>
+    <label>اتركه فارغاً للسماح بالكتابة من هذا الجهاز فقط (موصى به محلياً)</label>
+    <input type="text" data-path="admin.pin" placeholder="مثال: 1234">
+    <p class="hint">إذا ضُبط رقم، فأي حفظ من جهاز آخر على الشبكة يتطلّب هذا الرقم (يُرسَل تلقائياً من هذه اللوحة بعد إدخاله هنا وحفظه).</p>
+  </div>
+  <div class="card">
+    <h3>تصدير / استيراد الإعدادات</h3>
+    <div class="row">
+      <button onclick="exportConfig()">⬇️ تنزيل config.json</button>
+      <button onclick="document.getElementById('importfile').click()">⬆️ استيراد ملف إعدادات</button>
+      <input type="file" id="importfile" accept=".json" hidden onchange="importConfig(this)">
+    </div>
+    <label>معاينة الإعدادات الحالية (JSON)</label>
+    <textarea id="cfgview" readonly style="min-height:220px"></textarea>
+  </div>
+  <div class="card">
+    <h3>منطقة الخطر</h3>
+    <div class="row">
+      <button class="danger" onclick="resetConfig()">↩️ استرجاع الإعدادات الافتراضية</button>
+      <button onclick="location='/_health'">🩺 فحص الخادم (404 متوقع)</button>
+    </div>
+    <p class="hint">الاسترجاع يعيد config.json فقط — لا يمس ملفات الموقع. لإعادة أي ملف حررته: استعمل محرر الملفات أو git.</p>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+let cfg = null, dirty = false, currentFile = null, FILES = [];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+const set = (o, p, v) => { const ks = p.split('.'), last = ks.pop(); ks.reduce((a, k) => (a[k] ??= {}), o)[last] = v; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
+function markDirty() { dirty = true; $('#dirty').style.display = 'inline'; }
+function fmtSize(n) { return n > 1048576 ? (n/1048576).toFixed(1)+' MB' : n > 1024 ? (n/1024).toFixed(1)+' KB' : n+' B'; }
+
+/* ---------- nav ---------- */
+$$('#nav button').forEach(b => b.onclick = () => {
+  $$('#nav button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $$('main section').forEach(s => s.classList.remove('on'));
+  $('#' + b.dataset.s).classList.add('on');
+});
+
+/* ---------- load ---------- */
+async function loadAll() {
+  const [c, st, fl] = await Promise.all([
+    fetch('/api/config').then(r => r.json()),
+    fetch('/api/stats').then(r => r.json()),
+    fetch('/api/files').then(r => r.json()),
+  ]);
+  cfg = c; STATS = st; FILES = fl.files || [];
+  bindInputs(); renderStats(); renderSEO(); renderNames(); renderTree();
+  $('#cfgview').value = JSON.stringify(cfg, null, 2);
+  previewWall();
+}
+let STATS = {};
+
+/* ---------- binding (data-path) ---------- */
+function bindInputs() {
+  $$('input[data-path],select[data-path]').forEach(el => {
+    const p = el.dataset.path;
+    let v = get(cfg, p);
+    if (el.type === 'color') v = /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#10181f';
+    if (el.tagName === 'SELECT') v = String(v);
+    el.value = v ?? '';
+    el.oninput = () => {
+      let val = el.value;
+      if (el.tagName === 'SELECT') val = val === 'true';
+      if (el.type === 'range' || /Yaw|Pitch|Dist|Hour/.test(p)) val = parseFloat(val);
+      set(cfg, p, val); markDirty(); syncRanges();
+      $('#cfgview').value = JSON.stringify(cfg, null, 2);
+      if (p.startsWith('wall.')) previewWall();
+    };
+  });
+  syncRanges();
+}
+function syncRanges() {
+  $('#yawv').textContent = cfg.game?.defaultYaw ?? 0;
+  $('#pitchv').textContent = cfg.game?.defaultPitch ?? 0.15;
+  $('#distv').textContent = cfg.game?.defaultDist ?? 8.6;
+  $('#hourv').textContent = cfg.game?.defaultHour ?? 15.5;
+  $$('.card input[type=range]').forEach(r => { const v = get(cfg, r.dataset.path); if (v !== undefined) r.value = v; });
+}
+function setHour(h) { set(cfg, 'game.defaultHour', h); syncRanges(); markDirty(); $('#cfgview').value = JSON.stringify(cfg, null, 2); }
+
+/* ---------- dashboard ---------- */
+function renderStats() {
+  const s = STATS;
+  $('#statcards').innerHTML = [
+    ['📄', s.pages, 'صفحة HTML'],
+    ['🗂️', s.files, 'ملف إجمالاً'],
+    ['💾', fmtSize(s.totalSize), 'حجم الموقع'],
+    ['🚗', (s.byExt['.glb'] || 0) + ' مجسم', 'نماذج ثلاثية الأبعاد'],
+    ['🔊', (s.byExt['.flac'] || 0) + ' صوت', 'مؤثرات صوتية'],
+    ['🔤', (s.byExt['.woff2'] || 0) + ' خط', 'خطوط ويب'],
+  ].map(([i, n, t]) => `<div class="stat"><div class="n">${n}</div><div class="t">${i} ${t}</div></div>`).join('');
+  const pages = ['/', '/en', '/play', '/en/play', '/blafaranat-lite', '/highway-rush', '/nitro-cars', '/traffic-racer-3d', '/privacy', '/terms', '/game/'];
+  $('#pagecards').innerHTML = pages.map(p => {
+    const t = cfg.seo?.pages?.[p]?.title || p;
+    return `<div class="pagecard"><div><b>${esc(t.split('|')[0].split('–')[0].trim().slice(0, 34))}</b><br><code>${p}</code></div>
+      <a href="${p === '/game/' ? '/game/' : p}" target="_blank" rel="noopener">فتح ↗</a></div>`;
+  }).join('');
+  const tops = Object.entries(s.byTop || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  $('#topsizes').innerHTML = tops.map(([k, v]) => `<span class="tag">${esc(k === '.' ? 'الجذر' : k)} · ${fmtSize(v)}</span>`).join('');
+  $('#cfgtime').textContent = s.configSavedAt ? new Date(s.configSavedAt).toLocaleString('ar-DZ') : '—';
+}
+
+/* ---------- SEO pages ---------- */
+function renderSEO() {
+  const pages = cfg.seo?.pages || {};
+  $('#seopages').innerHTML = Object.entries(pages).map(([path, v]) => `
+    <label style="margin-top:18px"><kbd>${esc(path)}</kbd> — العنوان</label>
+    <input type="text" data-path="seo.pages.${path}.title" value="${esc(v.title)}">
+    <label>الوصف (meta description)</label>
+    <textarea data-path="seo.pages.${path}.description" style="min-height:70px" class="seoarea">${esc(v.description)}</textarea>
+  `).join('');
+  $$('#seopages input[data-path]').forEach(el => el.oninput = () => { set(cfg, el.dataset.path, el.value); markDirty(); refreshCfgView(); });
+  $$('#seopages textarea[data-path]').forEach(el => el.oninput = () => { set(cfg, el.dataset.path, el.value); markDirty(); refreshCfgView(); });
+}
+function refreshCfgView() { $('#cfgview').value = JSON.stringify(cfg, null, 2); }
+
+/* ---------- wall editor ---------- */
+function renderNames() {
+  const names = cfg.wall?.names || [];
+  $('#wallnames').innerHTML = names.map((n, i) => `
+    <div class="wallrow">
+      <input type="text" value="${esc(n.text)}" data-i="${i}" data-f="text" placeholder="الاسم">
+      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(n.color||'') ? n.color : '#ff6fae'}" data-i="${i}" data-f="color" title="لون الرشّ">
+      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(n.glow||'') ? n.glow : '#ffffff'}" data-i="${i}" data-f="glow" title="لون الهالة">
+      <input type="text" value="${esc(n.badge || '')}" data-i="${i}" data-f="badge" placeholder="رقم" title="شارة دائرية (اختياري)">
+      <select data-i="${i}" data-f="col" title="العمود"><option value="0" ${n.col == 0 ? 'selected' : ''}>يمين</option><option value="1" ${n.col == 1 ? 'selected' : ''}>يسار</option></select>
+      <button class="small danger" data-i="${i}" data-del="1" title="حذف">✕</button>
+    </div>`).join('');
+  $$('#wallnames [data-f]').forEach(el => el.oninput = el.onclick = (e) => {
+    if (el.dataset.del) { cfg.wall.names.splice(+el.dataset.i, 1); renderNames(); markDirty(); previewWall(); return; }
+    const f = el.dataset.f;
+    cfg.wall.names[+el.dataset.i][f] = f === 'col' ? +el.value : el.value;
+    markDirty(); refreshCfgView();
+    if (f === 'text' || f === 'col') previewWall();
+  });
+}
+function addName() {
+  cfg.wall.names.push({ text: 'اسم جديد', color: '#ff9d5c', glow: '#ffc89b', badge: '', col: cfg.wall.names.length % 2 });
+  renderNames(); markDirty(); refreshCfgView(); previewWall();
+}
+
+/* ---------- wall preview (mini spray) ---------- */
+function previewWall() {
+  const c = $('#wallprev'), x = c.getContext('2d');
+  const S = c.width / 2048;
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  x.clearRect(0, 0, c.width, c.height);
+  // جدار طوب مبسّط
+  x.fillStyle = '#a39a8c'; x.fillRect(0, 0, c.width, c.height);
+  let seed = 201313; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  x.globalAlpha = .12;
+  for (let i = 0; i < 240; i++) { x.fillStyle = rnd() < .5 ? '#463e36' : '#e6ded0'; x.fillRect(rnd() * c.width, rnd() * c.height, 2, 2); }
+  x.globalAlpha = 1;
+  x.scale(S, S);
+  const names = cfg.wall?.names || [];
+  const cols = [[], []]; names.forEach(n => cols[Math.min(1, n.col | 0)].push(n));
+  const mr = Math.max(cols[0].length, cols[1].length, 1);
+  const sz = mr > 3 ? 110 : mr > 2 ? 132 : 160, gp = mr > 2 ? 150 : 230, y0 = mr > 2 ? 150 : 200;
+  const spray = (txt, cx, cy, size, color, glow) => {
+    x.font = `900 ${size}px Cairo, sans-serif`; x.textAlign = 'center';
+    x.globalAlpha = .3; x.shadowBlur = 0; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(txt, cx + size * .018, cy + size * .028);
+    x.shadowColor = glow; x.globalAlpha = .1; x.shadowBlur = size; x.fillStyle = color; x.fillText(txt, cx, cy);
+    x.globalAlpha = 1; x.shadowBlur = size * .1; x.fillText(txt, cx, cy);
+    x.shadowBlur = 0; x.globalAlpha = 1;
+  };
+  cols.forEach((col, ci) => {
+    const X = ci === 0 ? 1832 : 216;
+    col.forEach((n, ri) => {
+      const Y = y0 + ri * gp;
+      spray(n.text || '؟', X, Y, sz, n.color || '#ff6fae', n.glow || '#fff');
+      if (n.badge) {
+        x.strokeStyle = n.color; x.lineWidth = 10; x.shadowColor = n.glow; x.shadowBlur = 8;
+        x.beginPath(); x.arc(X - sz * 1.15, Y - sz * .34, sz * .28, 0, 7); x.stroke();
+        x.shadowBlur = 0; spray(n.badge, X - sz * 1.15, Y - sz * .34 + sz * .13, sz * .42, n.color, n.glow);
+      }
+      if (cfg.wall?.hearts !== false && ri < col.length - 1) {
+        const hx = X, hy = Y + gp / 2;
+        x.save(); x.translate(hx, hy); x.fillStyle = '#fff6e8'; x.shadowColor = '#fff6e8'; x.shadowBlur = 14;
+        x.beginPath(); x.moveTo(0, 10); x.bezierCurveTo(-16, -4, -8, -18, 0, -6.5); x.bezierCurveTo(8, -18, 16, -4, 0, 10); x.fill(); x.restore();
+      }
+    });
+  });
+  if (cfg.wall?.title) { x.globalAlpha = .95; spray(cfg.wall.title, 1024, 64, 54, '#fff6e8', 'rgba(255,246,232,.9)'); x.globalAlpha = 1; }
+}
+
+/* ---------- file tree ---------- */
+function renderTree() {
+  $('#treelist').innerHTML = FILES.map(f =>
+    `<button data-p="${esc(f.path)}" class="${f.text ? '' : 'dim'}" ${f.text ? '' : 'disabled'} title="${esc(f.path)} · ${fmtSize(f.size)}">${esc(f.path)} <span style="opacity:.5">${fmtSize(f.size)}</span></button>`
+  ).join('');
+  $$('#treelist button[data-p]').forEach(b => b.onclick = () => openFile(b.dataset.p));
+}
+async function openFile(p) {
+  currentFile = p;
+  $$('#treelist button').forEach(b => b.classList.toggle('sel', b.dataset.p === p));
+  $('#filetitle').textContent = p + ' — يُحمَّل...';
+  const r = await fetch('/api/file?p=' + encodeURIComponent(p));
+  const j = await r.json();
+  if (!r.ok) { toast('خطأ: ' + (j.error || r.status)); return; }
+  $('#filetitle').textContent = p;
+  $('#fileeditor').value = j.content;
+  $('#fileeditor').dataset.orig = j.content;
+}
+async function saveFile() {
+  if (!currentFile) return toast('اختر ملفاً أولاً');
+  if (!confirm(`حفظ التعديلات في:\n${currentFile}\n\nالتعديل يُطبَّق فوراً على الموقع.`)) return;
+  const r = await fetch('/api/file?p=' + encodeURIComponent(currentFile), { method: 'POST', body: $('#fileeditor').value });
+  const j = await r.json();
+  toast(r.ok ? '✅ حُفظ: ' + currentFile : '❌ ' + (j.error || 'فشل الحفظ'));
+}
+
+/* ---------- config save/reset/import/export ---------- */
+async function saveConfig() {
+  const r = await fetch('/api/config', { method: 'POST', body: JSON.stringify(cfg) });
+  const j = await r.json();
+  if (r.ok) { dirty = false; $('#dirty').style.display = 'none'; toast('✅ حُفظت الإعدادات — أعد تحميل صفحات الموقع لتظهر'); loadStatsOnly(); }
+  else toast('❌ ' + (j.error || 'فشل الحفظ'));
+}
+async function loadStatsOnly() {
+  STATS = await fetch('/api/stats').then(r => r.json());
+  renderStats();
+}
+async function resetConfig() {
+  if (!confirm('استرجاع كل الإعدادات الافتراضية؟\nلن تتأثر ملفات الموقع.')) return;
+  await fetch('/api/reset', { method: 'POST' });
+  toast('↩️ رُجعت الإعدادات الافتراضية');
+  await loadAll();
+}
+function exportConfig() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }));
+  a.download = 'blafaranat-config.json'; a.click();
+}
+async function importConfig(input) {
+  const f = input.files[0]; if (!f) return;
+  try {
+    const imported = JSON.parse(await f.text());
+    cfg = imported; markDirty(); bindInputs(); renderSEO(); renderNames(); refreshCfgView(); previewWall();
+    toast('📥 استُورد الملف — اضغط «حفظ الإعدادات» للتطبيق');
+  } catch { toast('❌ ملف JSON غير صالح'); }
+}
+function openSite() { location = '/'; }
+function openGame() { open('/game/', '_blank'); }
+
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+loadAll();
+</script>
+</body>
+</html>
