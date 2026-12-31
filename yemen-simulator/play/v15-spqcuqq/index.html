@@ -3,12 +3,43 @@
   <head>
     <script>
 {
-  const home = location.origin + '/yemen-simulator/', from = document.referrer
-  let started = from.startsWith(home)
-  try { started = started || !!sessionStorage.getItem('start') } catch { started = true }
-  const start = (from.startsWith(home + 'en/') ? '/yemen-simulator/en' : '/yemen-simulator') + '/play/' + location.search
-  if (started) history.replaceState(null, '', start)
-  else location.replace(start)
+  // BlaFranat — فحص ما قبل الإقلاع ورسائل فشل صادقة (يعمل قبل كل شيء)
+  const q = new URLSearchParams(location.search);
+  const say = (msg) => { window.__blfBootProblem = 'blocked'; window.__blfBootMsg = msg; };
+  if (location.protocol === 'file:') {
+    say('فتحت اللعبة كملف مباشر — هكذا لا تعمل. شغّل الخادم: python3 serve.py ثم افتح http://localhost:8000/yemen-simulator/');
+  } else if (q.get('debug') === 'nogl2' || !document.createElement('canvas').getContext('webgl2')) {
+    say('متصفحك لا يوفر WebGL2 — فعّل تسريع العتاد في إعدادات المتصفح أو حدّث تعريف كرت الشاشة ثم أعد المحاولة.');
+  }
+  const enforce = (m) => {
+    const el = document.getElementById('loadingStep');
+    if (el) el.textContent = m;
+    const pr = document.getElementById('loadingProgress');
+    if (pr) pr.hidden = true;
+  };
+  if (window.__blfBootProblem) {
+    // المحرك سيفشل وحده (file:// يمنع الوحدات، وWebGL2 يرمي خطأه) — نفرض رسالتنا الصادقة
+    document.addEventListener('DOMContentLoaded', () => {
+      enforce(window.__blfBootMsg);
+      const keep = setInterval(() => enforce(window.__blfBootMsg), 300);
+      setTimeout(() => clearInterval(keep), 15000);
+    });
+  } else {
+    const showErr = (m) => {
+      if (document.body?.dataset?.screen !== 'loading') return;
+      enforce('توقف التحميل: ' + String(m).slice(0, 120) + ' — التفاصيل في Console (F12)');
+    };
+    window.addEventListener('error', e => showErr(e.message || 'خطأ غير معروف'));
+    window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || e.reason || 'خطأ غير معروف'));
+    const home = location.origin + '/yemen-simulator/', from = document.referrer;
+    let started = from.startsWith(home);
+    try { started = started || !!sessionStorage.getItem('start') } catch { started = true }
+    const start = (from.startsWith(home + 'en/') ? '/yemen-simulator/en' : '/yemen-simulator') + '/play/' + location.search;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      if (started) history.replaceState(null, '', start);
+      else location.replace(start);
+    }
+  }
 }
 </script>
     <link rel="preload" as="fetch" type="application/wasm" crossorigin href="/yemen-simulator/play/v15-spqcuqq/assets/physics-C72kQGu2.wasm">

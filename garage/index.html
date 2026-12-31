@@ -5,188 +5,279 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#10181f">
-<title>الكراج الموحّد | بلا فرانات</title>
+<title>الكراج الموحّد — اختار · طريقك · انطلق | بلا فرانات</title>
 <link rel="icon" href="/bo7/icon.a00a7834d4.svg">
 <style>
 @font-face{font-family:Cairo;src:url(/fonts/cairo-1.woff2) format('woff2');font-display:swap}
 @font-face{font-family:CairoL;src:url(/fonts/cairo-2.woff2) format('woff2');font-display:swap}
-:root{--ink:#10181f;--panel:#16212b;--line:#263747;--gold:#efb84c;--txt:#f6efe2;--dim:#9fb0ba;--ok:#55e6c2}
+:root{--ink:#10181f;--panel:#16212b;--line:#263747;--gold:#efb84c;--txt:#f6efe2;--dim:#9fb0ba;--ok:#55e6c2;--ye:#a78bfa}
 *{box-sizing:border-box}
 body{margin:0;background:
  radial-gradient(1100px 520px at 85% -10%, rgba(239,184,76,.08), transparent 60%),
  radial-gradient(900px 500px at 8% 110%, rgba(168,118,255,.05), transparent 60%),
  var(--ink);color:var(--txt);font:500 16px/1.8 Cairo,CairoL,system-ui,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:84px 22px 70px}
-h1{font-size:clamp(26px,4.5vw,40px);font-weight:900;margin:0 0 6px;text-align:center}
+h1{font-size:clamp(24px,4.2vw,36px);font-weight:900;margin:0 0 4px;text-align:center}
 h1 b{color:var(--gold)}
-.sub{text-align:center;color:var(--dim);margin:0 auto 10px;max-width:640px;font-size:15.5px}
-.pickbar{position:sticky;top:46px;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
- margin:18px auto 30px;padding:12px 18px;background:rgba(18,28,39,.92);border:1px solid var(--line);border-radius:16px;
- backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:760px}
-.pickbar .sel{display:flex;align-items:center;gap:10px;font-weight:800}
-.pickbar .sel img{width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.pickbar .go{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.pickbar a{color:#141c24;background:linear-gradient(135deg,var(--gold),#d99a2b);font-weight:800;font-size:13.5px;
- border-radius:22px;padding:6px 16px;text-decoration:none;white-space:nowrap}
-.pickbar a.ghost{background:var(--panel);color:var(--gold);border:1px solid var(--line)}
-.pickbar a[hidden]{display:none}
-.group{margin:30px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.group h2{font-size:19px;font-weight:800;margin:0}
-.group .hint{color:var(--dim);font-size:13px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;
- cursor:pointer;transition:.18s;text-align:start;color:inherit;display:block;padding:0;border-width:1.5px}
-.card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.sub{text-align:center;color:var(--dim);margin:0 auto 18px;max-width:680px;font-size:15px}
+/* سير اللعب */
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 30px;flex-wrap:wrap}
+.steps .st{display:flex;align-items:center;gap:8px;padding:8px 16px;border:1.5px solid var(--line);
+ border-radius:24px;background:var(--panel);font-weight:800;font-size:13.5px;color:var(--dim)}
+.steps .st .n{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px}
+.steps .st.on{border-color:var(--gold);color:var(--txt)}
+.steps .st.on .n{background:var(--gold);color:#141c24}
+.steps .ar{color:var(--line);font-weight:900;padding:0 8px}
+/* المجموعات */
+.group{margin:26px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.group h2{font-size:18px;font-weight:800;margin:0}
+.group .hint{color:var(--dim);font-size:12.5px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:15px;overflow:hidden;
+ cursor:pointer;transition:.16s;text-align:start;color:inherit;display:block;padding:0}
+.card:hover{transform:translateY(-2px);border-color:#3a5064}
 .card.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(239,184,76,.16)}
 .card img{width:100%;aspect-ratio:25/14;object-fit:cover;display:block;background:#0b1117}
-.card .nm{padding:10px 13px 12px;font-weight:800;font-size:14.5px;line-height:1.5}
+.card .nm{padding:9px 12px 10px;font-weight:800;font-size:14px;line-height:1.45}
 .card .nm small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
-.card .tag{position:absolute;top:9px;inset-inline-end:9px;background:rgba(11,17,23,.85);color:var(--dim);
- border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-size:11px;backdrop-filter:blur(4px)}
+.card .tag{position:absolute;top:8px;inset-inline-end:8px;background:rgba(11,17,23,.85);color:var(--dim);
+ border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:10.5px;backdrop-filter:blur(4px)}
+.card .tag.ye{color:var(--ye)}
 .card.on .tag{color:var(--gold);border-color:rgba(239,184,76,.4)}
-.empty{color:var(--dim);text-align:center;padding:30px;border:1px dashed var(--line);border-radius:14px}
+/* الطرق */
+.routes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.route{position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.16s;text-align:start;color:inherit;display:block;padding:0}
+.route:hover{transform:translateY(-2px);border-color:#3a5064}
+.route.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(239,184,76,.16)}
+.route img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;background:#0b1117}
+.route .nm{padding:10px 13px 12px}
+.route .nm b{display:block;font-size:15px;font-weight:800}
+.route .nm .km{color:var(--gold);font-weight:800;font-size:12.5px}
+.route .nm p{margin:4px 0 0;color:var(--dim);font-size:12px;line-height:1.6}
+.route .tag{position:absolute;top:8px;inset-inline-end:8px;background:rgba(11,17,23,.85);color:var(--dim);
+ border:1px solid var(--line);border-radius:12px;padding:1px 9px;font-size:10.5px}
+/* الخطوة 3 */
+.launch{margin:34px auto 0;max-width:720px;background:linear-gradient(180deg,var(--panel),#121b24);
+ border:1.5px solid var(--line);border-radius:20px;padding:22px 24px;text-align:center}
+.launch h3{margin:0 0 4px;font-size:19px;font-weight:900}
+.launch .combo{color:var(--dim);font-size:14px;margin:0 0 14px}
+.launch .combo b{color:var(--txt)}
+.launch .mode{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0 0 16px}
+.modechip{border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;max-width:300px;text-align:start;background:rgba(11,17,23,.5)}
+.modechip b{display:block;font-size:14px}
+.modechip span{color:var(--dim);font-size:12px;line-height:1.6}
+.go{display:inline-block;color:#141c24;background:linear-gradient(135deg,var(--gold),#d99a2b);font-weight:900;font-size:18px;
+ border-radius:30px;padding:12px 44px;text-decoration:none;box-shadow:0 6px 22px rgba(239,184,76,.25)}
+.go:hover{filter:brightness(1.06)}
+.launch .alt{margin:12px 0 0}
+.launch .alt button{background:none;border:none;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:4px 10px}
+.launch .alt button:hover{color:var(--gold)}
+.locked{color:var(--dim);text-align:center;padding:26px;border:1px dashed var(--line);border-radius:14px;font-size:14px}
 footer{max-width:1180px;margin:46px auto 0;padding:18px 22px 44px;color:var(--dim);font-size:13px;text-align:center}
 footer a{color:var(--gold);text-decoration:none}
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,96px);background:#1e2d3c;border:1px solid var(--gold);
  border-radius:12px;padding:12px 24px;z-index:99;transition:.28s;opacity:0}
 .toast.show{transform:translate(-50%,0);opacity:1}
-@media(max-width:640px){main{padding-top:74px}.pickbar{position:static}}
+@media(max-width:640px){main{padding-top:72px}.go{padding:12px 30px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>الكراج الموحّد · <b>27 مركبة</b></h1>
-  <p class="sub">كراج واحد لكل الطرق. اختر مركبتك مرة واحدة — تُحفظ تلقائياً وتنتقل معك إلى أي طريق تفتحه من صفحة <a href="/maps/" style="color:var(--gold)">الخرائط</a>.</p>
+  <h1>الكراج الموحّد · <b>27 مركبة</b> في <b>6 طرق</b></h1>
+  <p class="sub">كراج واحد لكل الطرق — أي مركبة تسوقها في أي خريطة بدون استثناء: اختار سيارتك، من بعد طريقك، ثم نوع الجولة وانطلق.</p>
 
-  <div class="pickbar">
-    <span class="sel" id="selinfo">لم تختر مركبة بعد</span>
-    <span class="go" id="golinks"></span>
+  <div class="steps" aria-hidden="true">
+    <span class="st on" id="st1"><span class="n">1</span> سيارتك</span><span class="ar">‹</span>
+    <span class="st" id="st2"><span class="n">2</span> طريقك</span><span class="ar">‹</span>
+    <span class="st" id="st3"><span class="n">3</span> الانطلاق</span>
   </div>
 
-  <div class="group"><h2>🚗 سيارات الكراج — طرق العاصمة ووهران</h2><span class="hint">19 سيارة · تعمل على الصابلات وباب الواد ووهران</span></div>
-  <div class="grid" id="dzcars"></div>
+  <section id="sec-cars">
+    <div id="cargroups"></div>
+  </section>
 
-  <div class="group"><h2>🛻 مركبات الولايات — الهضاب والعقبات</h2><span class="hint">8 مركبات · تعمل على سطيف وتيكجدة وغوفي</span></div>
-  <div class="grid" id="yecars"></div>
+  <section id="sec-routes" style="display:none">
+    <div class="group"><h2>🗺️ اختار طريقك — كل الطرق تخدم مع كل المركبات</h2><span class="hint">3 طرق في العاصمة ووهران · 3 طرق جبلية في الولايات</span></div>
+    <div class="routes" id="routes"></div>
+  </section>
+
+  <div id="launchbox"></div>
 </main>
 <footer>
-  🚗 اختيارك يُحفظ في متصفحك ويحمل تلقائياً في الطريق التالي · <a href="/maps/">اختر طريقك الآن</a>
+  اختيارك يُحفظ في متصفحك ويتبعك لأي طريق تفتحه · <a href="/maps/">صفحة الطرق الكاملة</a> · <a href="/play">اللعب المباشر</a>
 </footer>
 <div class="toast" id="toast"></div>
 
 <script>
-// الكراج الموحّد — بيانات المركبات من المحركين مباشرة
+/* ===== بيانات المركبات: 19 سيارة كراج (فهارس بلا فرانات 0-18) + 8 مركبات ولايات (فهارس 19-26) ===== */
 const DZ = [
-  {i:0, id:'golf75r', n:'Volkswagen Golf 7.5 R', s:'310 حصان · دفع رباعي'},
-  {i:1, id:'golf85r', n:'Volkswagen Golf 8.5 R', s:'333 حصان · دفع رباعي'},
-  {i:2, id:'golf7', n:'Volkswagen Golf 7.5', s:'ديزل يومي'},
-  {i:3, id:'clio4-gtline', n:'Renault Clio 4', s:'اقتصادية رشيقة'},
-  {i:4, id:'ibiza-fr', n:'SEAT Ibiza FR', s:'1.4 تيربو'},
-  {i:5, id:'peugeot-208-gtline', n:'Peugeot 208', s:'1.2 تيربو'},
-  {i:6, id:'polo-mk6', n:'Volkswagen Polo', s:'خفيفة وذكية'},
-  {i:7, id:'leon-fr', n:'SEAT León', s:'2.0 ديزل'},
-  {i:8, id:'cupra', n:'SEAT León Cupra', s:'300 حصان'},
-  {i:9, id:'audi-rs3', n:'Audi RS3', s:'2.5 تيربو · 5 سلندر'},
-  {i:10, id:'audi-a3-8v', n:'Audi A3 Sportback', s:'2.0 ديزل'},
-  {i:11, id:'renault-symbol', n:'Renault Symbol', s:'سيارة الشعب'},
-  {i:12, id:'picanto-gtline', n:'Kia Picanto', s:'صغيرة داخل المدن'},
-  {i:13, id:'doblo-2025', n:'Fiat Doblo 2025', s:'عائلية واسعة'},
-  {i:14, id:'renault-master', n:'Renault Master', s:'نقل ثقيل'},
-  {i:15, id:'geely-coolray', n:'Geely Coolray', s:'1.5 تيربو'},
-  {i:16, id:'mg5', n:'MG 5', s:'سيدان أنيقة'},
-  {i:17, id:'hatch-ace', n:'Ace 1.4', s:'هاتش شعبية'},
-  {i:18, id:'hatch-milano', n:'Milano 95', s:'كلاسيكية خفيفة'},
+  {i:0,id:'golf75r',n:'Volkswagen Golf 7.5 R',s:'310 حصان · دفع رباعي'},
+  {i:1,id:'golf85r',n:'Volkswagen Golf 8.5 R',s:'333 حصان · دفع رباعي'},
+  {i:2,id:'golf7',n:'Volkswagen Golf 7.5',s:'ديزل يومي'},
+  {i:3,id:'clio4-gtline',n:'Renault Clio 4',s:'اقتصادية رشيقة'},
+  {i:4,id:'ibiza-fr',n:'SEAT Ibiza FR',s:'1.4 تيربو'},
+  {i:5,id:'peugeot-208-gtline',n:'Peugeot 208',s:'1.2 تيربو'},
+  {i:6,id:'polo-mk6',n:'Volkswagen Polo',s:'خفيفة وذكية'},
+  {i:7,id:'leon-fr',n:'SEAT León',s:'2.0 ديزل'},
+  {i:8,id:'cupra',n:'SEAT León Cupra',s:'300 حصان'},
+  {i:9,id:'audi-rs3',n:'Audi RS3',s:'2.5 تيربو · 5 سلندر'},
+  {i:10,id:'audi-a3-8v',n:'Audi A3 Sportback',s:'2.0 ديزل'},
+  {i:11,id:'renault-symbol',n:'Renault Symbol',s:'سيارة الشعب'},
+  {i:12,id:'picanto-gtline',n:'Kia Picanto',s:'صغيرة داخل المدن'},
+  {i:13,id:'doblo-2025',n:'Fiat Doblo 2025',s:'عائلية واسعة'},
+  {i:14,id:'renault-master',n:'Renault Master',s:'نقل ثقيل'},
+  {i:15,id:'geely-coolray',n:'Geely Coolray',s:'1.5 تيربو'},
+  {i:16,id:'mg5',n:'MG 5',s:'سيدان أنيقة'},
+  {i:17,id:'hatch-ace',n:'Ace 1.4',s:'هاتش شعبية'},
+  {i:18,id:'hatch-milano',n:'Milano 95',s:'كلاسيكية خفيفة'},
 ];
 const YE = [
-  {id:'hilux', n:'غمارتين', s:'بيك أب دبل كاب', img:'car-double-cab'},
-  {id:'bike', n:'المتر', s:'دراجة نارية', img:'car-motorcycle'},
-  {id:'wagon', n:'العائلية', s:'سيدان واسعة', img:'car-family'},
-  {id:'alpine', n:'دفع رباعي', s:'4×4 جبلي', img:'car-4x4'},
-  {id:'patrol', n:'الرحّالة', s:'SUV كبير', img:'car-trail'},
-  {id:'hiace', n:'باص ركاب', s:'نقل جماعي', img:'car-minibus'},
-  {id:'truck', n:'شاحنة نقل', s:'شاحنة كبيرة', img:'car-truck'},
-  {id:'shas', n:'غمارة 2026', s:'بيك أب سنجل كاب', img:'car-single-cab'},
+  {i:19,yid:'hilux',id:'yem-hilux',n:'غمارتين',s:'بيك أب دبل كاب · ديزل',img:'car-double-cab'},
+  {i:20,yid:'bike',id:'yem-bike',n:'المتر',s:'دراجة توصيل رشيقة',img:'car-motorcycle'},
+  {i:21,yid:'wagon',id:'yem-wagon',n:'العائلية',s:'سيدان واسعة بعتاد السقف',img:'car-family'},
+  {i:22,yid:'alpine',id:'yem-alpine',n:'دفع رباعي',s:'4×4 جبلي',img:'car-4x4'},
+  {i:23,yid:'patrol',id:'yem-patrol',n:'الرحّالة',s:'SUV كبير · شبك سقف',img:'car-trail'},
+  {i:24,yid:'hiace',id:'yem-hiace',n:'باص ركاب',s:'نقل جماعي · خطوط الولايات',img:'car-minibus'},
+  {i:25,yid:'truck',id:'yem-truck',n:'شاحنة نقل',s:'حمولة ثقيلة صبورة',img:'car-truck'},
+  {i:26,yid:'shas',id:'yem-shas',n:'غمارة 2026',s:'سنجل كاب · أسرع غمارة',img:'car-single-cab'},
 ];
-const DZ_ROUTES = [
-  ['/game/?map=n11', 'الصابلات'],
-  ['/game/?map=vallon', 'باب الواد'],
-  ['/game/?map=oran', 'وهران'],
-];
-const YE_ROUTES = [
-  ['/yemen-simulator/play/v15-spqcuqq/?road=hizyaz', 'سطيف'],
-  ['/yemen-simulator/play/v15-spqcuqq/?road=thirah', 'تيكجدة'],
-  ['/yemen-simulator/play/v15-spqcuqq/?road=hayjat', 'غوفي'],
-];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const YE_SAVE = 'yemen-simulator-day6-drive-v2';
-const DZ_SAVE = 'blf.car';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function readSel() {
-  try { return JSON.parse(localStorage.getItem('__blf_sel') || 'null'); } catch { return null; }
-}
-function saveSel(sel) {
-  try { localStorage.setItem('__blf_sel', JSON.stringify(sel)); } catch {}
-}
-function applyToEngines(sel) {
+let cfg = null, routes = [], primary = 'unified';
+let sel = null, route = null;
+
+function readSel() { try { return JSON.parse(localStorage.getItem('__blf_sel') || 'null'); } catch { return null; } }
+function saveSel() { try { localStorage.setItem('__blf_sel', JSON.stringify({ car: sel && sel.i, route: route && route.id })); } catch {} }
+function applySaves() {
+  if (!sel) return;
   try {
-    if (sel?.kind === 'dz') {
-      localStorage.setItem(DZ_SAVE, String(sel.i));
-    } else if (sel?.kind === 'ye') {
-      let save = {};
-      try { save = JSON.parse(localStorage.getItem(YE_SAVE) || '{}') || {}; } catch {}
-      save.vehicle = sel.id;
-      localStorage.setItem(YE_SAVE, JSON.stringify(save));
-    }
+    localStorage.setItem('blf.car', String(sel.i));
+    let s = {}; try { s = JSON.parse(localStorage.getItem(YE_SAVE) || '{}') || {}; } catch {}
+    s.vehicle = sel.kind === 'ye' ? sel.yid : 'dz-' + sel.id;
+    localStorage.setItem(YE_SAVE, JSON.stringify(s));
   } catch {}
 }
-function toast(msg) {
+function toast(m) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
+  t.textContent = m; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
 }
 
-let sel = readSel();
-
-function renderPick() {
-  const info = document.getElementById('selinfo');
-  const links = document.getElementById('golinks');
-  if (!sel) { info.textContent = 'لم تختر مركبة بعد'; links.innerHTML = ''; return; }
-  const img = sel.kind === 'dz'
-    ? `/img/cars/car${sel.i}.png`
-    : `/yemen-simulator/img/${sel.img}.webp`;
-  info.innerHTML = `<img src="${esc(img)}" alt=""><span>${esc(sel.n)}</span>`;
-  const routes = sel.kind === 'dz' ? DZ_ROUTES : YE_ROUTES;
-  const param = sel.kind === 'dz' ? (u => u + (u.includes('?') ? '&' : '?') + 'car=' + sel.i) : (u => u);
-  links.innerHTML = routes.map(([u, t]) =>
-    `<a href="${esc(param(u))}">قُد في ${esc(t)} ↗</a>`).join('') +
-    `<a class="ghost" href="/maps/">كل الطرق</a>`;
-}
-
-function card(v, kind) {
-  const isSel = sel && sel.kind === kind && (kind === 'dz' ? sel.i === v.i : sel.id === v.id);
+/* ===== الخطوة 1: المركبات ===== */
+function carCard(v, kind) {
   const img = kind === 'dz' ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
-  const tag = kind === 'dz' ? 'طرق العاصمة' : 'الولايات';
-  return `<button class="card${isSel ? ' on' : ''}" data-kind="${kind}" data-i="${v.i}" data-id="${v.id}" data-n="${esc(v.n)}" data-img="${v.img}">
+  const tag = kind === 'dz' ? 'كراج العاصمة' : 'الولايات';
+  return `<button class="card" data-kind="${kind}" data-i="${v.i}">
     <img src="${esc(img)}" alt="" loading="lazy" decoding="async">
-    <span class="tag">${tag}</span>
+    <span class="tag${kind === 'ye' ? ' ye' : ''}">${tag}</span>
     <span class="nm">${esc(v.n)}<small>${esc(v.s)}</small></span>
   </button>`;
 }
-document.getElementById('dzcars').innerHTML = DZ.map(v => card(v, 'dz')).join('');
-document.getElementById('yecars').innerHTML = YE.map(v => card(v, 'ye')).join('');
 
-document.querySelectorAll('.card').forEach(c => c.onclick = () => {
-  const kind = c.dataset.kind;
-  const v = kind === 'dz'
-    ? DZ.find(x => x.i === +c.dataset.i)
-    : YE.find(x => x.id === c.dataset.id);
-  sel = { kind, i: v.i, id: v.id, n: v.n, img: v.img };
-  saveSel(sel); applyToEngines(sel); renderPick();
-  document.querySelectorAll('.card').forEach(x => x.classList.remove('on'));
-  c.classList.add('on');
-  toast('✅ اختيرت: ' + v.n + ' — تُحمل تلقائياً في الطريق التالي');
-});
-renderPick();
+function renderCars() {
+  const box = document.getElementById('cargroups');
+  const dzHtml = DZ.map(v => carCard(v, 'dz')).join('');
+  const yeHtml = YE.map(v => carCard(v, 'ye')).join('');
+  const dzHead = `<div class="group"><h2>🚗 سيارات الكراج — العاصمة ووهران</h2><span class="hint">19 سيارة · تسوق حتى في طرق الولايات</span></div>`;
+  const yeHead = `<div class="group"><h2>🛻 مركبات الولايات — الجبلية</h2><span class="hint">8 مركبات · تسوق حتى في العاصمة ووهران</span></div>`;
+  let html;
+  if (primary === 'dz') html = dzHead + `<div class="grid">${dzHtml}</div>` + yeHead + `<div class="grid">${yeHtml}</div>`;
+  else if (primary === 'ye') html = yeHead + `<div class="grid">${yeHtml}</div>` + dzHead + `<div class="grid">${dzHtml}</div>`;
+  else html = `<div class="group"><h2>🚗 كل المركبات — كراج واحد موحّد</h2><span class="hint">27 مركبة · كل واحدة تسوق في الطرق الستة</span></div><div class="grid">${dzHtml}${yeHtml}</div>`;
+  box.innerHTML = html;
+  box.querySelectorAll('.card').forEach(c => c.onclick = () => {
+    const i = +c.dataset.i, kind = c.dataset.kind;
+    sel = kind === 'dz' ? { kind, i, id: DZ[i].id, n: DZ[i].n } : { kind, i, id: YE[i - 19].id, yid: YE[i - 19].yid, n: YE[i - 19].n };
+    applySaves();
+    box.querySelectorAll('.card').forEach(x => x.classList.remove('on'));
+    c.classList.add('on');
+    document.getElementById('sec-routes').style.display = '';
+    document.getElementById('st2').classList.add('on');
+    if (route) renderLaunch();
+    toast('✅ ' + sel.n + ' — اختار طريقك');
+    document.getElementById('sec-routes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    saveSel();
+  });
+}
+
+/* ===== الخطوة 2: الطرق (من config.json) ===== */
+async function loadConfig() {
+  for (const p of ['/config.json', '/config.defaults.json']) {
+    try { cfg = await (await fetch(p)).json(); if (cfg && cfg.maps) break; } catch {}
+  }
+  routes = (cfg && cfg.maps && cfg.maps.routes) || [];
+  primary = (cfg && cfg.garage && cfg.garage.primary) || 'unified';
+  renderRoutes();
+}
+
+function renderRoutes() {
+  const box = document.getElementById('routes');
+  box.innerHTML = routes.map(r => {
+    const isYe = (r.group === 'ye') || /yemen-simulator/.test(r.href || '');
+    return `<button class="route" data-id="${esc(r.id)}">
+      <img src="${esc(r.img)}" alt="" loading="lazy" decoding="async">
+      <span class="tag">${isYe ? '🛻 الولايات' : '🚗 كراج'}</span>
+      <span class="nm"><b>${esc(r.title)}</b> <span class="km">${esc(r.km)}</span><p>${esc(r.desc)}</p></span>
+    </button>`;
+  }).join('');
+  box.querySelectorAll('.route').forEach(b => b.onclick = () => {
+    route = routes.find(r => String(r.id) === b.dataset.id);
+    box.querySelectorAll('.route').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('st3').classList.add('on');
+    renderLaunch();
+    saveSel();
+    document.getElementById('launchbox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
+/* ===== الخطوة 3: نوع الجولة + الانطلاق ===== */
+function renderLaunch() {
+  const box = document.getElementById('launchbox');
+  if (!sel || !route) {
+    box.innerHTML = `<div class="locked" id="launchbox">${sel ? 'اختار طريقك من الفوق باش نجهزو الانطلاق ↖' : 'اختار مركبتك أولاً — أي مركبة تسوق في أي طريق ↑'}</div>`;
+    return;
+  }
+  const isYe = (route.group === 'ye') || /yemen-simulator/.test(route.href || '');
+  let href = route.href || '#';
+  if (!isYe) href += (href.includes('?') ? '&' : '?') + 'car=' + sel.i;
+  const mode = isYe
+    ? { b: '⏱️ نزلة على الوقت', s: 'انزل من رأس العقبة على الوقت — أبعد مسافة وأحسن وقت يدخل الترتيب، والراديو يغني معك.' }
+    : { b: '🛣️ قيادة حرة مفتوحة', s: 'طريق مفتوح بزحمة حقيقية: خيّط بين الطوموبيلات، جرب المطر والليل، وجمع التحديات داخل اللعبة.' };
+  box.innerHTML = `
+  <div class="launch">
+    <h3>جهّز نفسك 🏁</h3>
+    <p class="combo">المركبة: <b>${esc(sel.n)}</b> · الطريق: <b>${esc(route.title)}</b> <span class="km">(${esc(route.km)})</span></p>
+    <div class="mode"><div class="modechip"><b>${mode.b}</b><span>${mode.s}</span></div></div>
+    <a class="go" id="golink" href="${esc(href)}" rel="noopener">انطلق ↗</a>
+    <p class="alt">
+      <button onclick="backTo(1)">↩ بدّل المركبة</button>
+      <button onclick="backTo(2)">↩ بدّل الطريق</button>
+    </p>
+  </div>`;
+  const go = document.getElementById('golink');
+  if (isYe) go.addEventListener('click', () => { try { sessionStorage.setItem('start', '1'); } catch {} });
+}
+function backTo(step) {
+  if (step === 1) { document.getElementById('sec-cars').scrollIntoView({ behavior: 'smooth' }); document.getElementById('st1').scrollIntoView?.(); }
+  else document.getElementById('sec-routes').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ===== استرجاع الاختيار السابق ===== */
+function restore() {
+  const s = readSel();
+  if (!s || s.car == null) return;
+  const c = document.querySelector(`.card[data-i="${s.car}"]`);
+  if (c) c.click();
+  if (s.route) {
+    const r = document.querySelector(`.route[data-id="${CSS.escape(s.route)}"]`);
+    if (r) setTimeout(() => r.click(), 60);
+  }
+}
+
+loadConfig().then(renderCars).then(() => setTimeout(restore, 50));
+renderLaunch();
 </script>
 <script defer src="/customizer.js"></script>
 </body>

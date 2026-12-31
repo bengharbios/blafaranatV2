@@ -68,6 +68,11 @@
   const boot = document.querySelector('#boot');
   const retry = boot.querySelector('button');
   const status = boot.querySelector('[role=status]');
+  const fail = (msg) => { window.__blfFailMsg = msg; throw new Error(msg); };
+  if (location.protocol === 'file:')
+    fail('فتحت اللعبة كملف مباشر — شغّل python3 serve.py ثم افتح http://localhost:8000/game/');
+  if (!document.createElement('canvas').getContext('webgl2'))
+    fail('متصفحك لا يوفر WebGL2 — فعّل تسريع العتاد أو حدّث المتصفح ثم أعد المحاولة.');
   let english = false;
   try { english = localStorage.getItem('tekhyat.language') === 'en'; } catch {}
   if (english) retry.textContent = 'Retry';
@@ -85,7 +90,7 @@
   } catch (error) {
     console.error('Game startup failed', error);
     boot.querySelector('progress').remove();
-    status.textContent = english ? 'Could not start the game. Check your connection and retry.' : 'تعذّر تشغيل اللعبة. تحقّق من اتصالك وأعد المحاولة.';
+    status.textContent = window.__blfFailMsg || (english ? 'Could not start the game. Check your connection and retry.' : 'تعذّر تشغيل اللعبة. تحقّق من اتصالك وأعد المحاولة.');
     retry.hidden = false;
   } finally {
     clearTimeout(slow);
@@ -97,7 +102,7 @@
     const q = new URLSearchParams(location.search);
     const map = q.get('map');
     const carRaw = q.get('car') ?? (() => { try { return localStorage.getItem('blf.car'); } catch { return null; } })();
-    const car = carRaw === null ? null : Math.max(0, Math.min(18, parseInt(carRaw, 10) || 0));
+    const car = carRaw === null ? null : Math.max(0, Math.min(26, parseInt(carRaw, 10) || 0));
     if (!map && car === null) return;
     let tries = 0;
     const pick = () => {

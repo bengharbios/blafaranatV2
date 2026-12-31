@@ -160,19 +160,19 @@
   "nav": {
     "items": [
       {
-        "label": "العب بلا فرانات",
-        "labelEn": "Play BlaFranat",
+        "label": "🚗 الكراج الموحّد",
+        "labelEn": "🚗 Unified Garage",
+        "href": "/garage/"
+      },
+      {
+        "label": "🎮 العب مباشرة",
+        "labelEn": "🎮 Play Now",
         "href": "/play"
       },
       {
         "label": "🗺️ الخرائط",
         "labelEn": "🗺️ Maps",
         "href": "/maps"
-      },
-      {
-        "label": "🚗 الكراج",
-        "labelEn": "🚗 Garage",
-        "href": "/garage/"
       },
       {
         "label": "⛰️ الولايات الجبلية",
@@ -292,5 +292,8 @@
         "href": "/yemen-simulator/play/v15-spqcuqq/?road=hayjat"
       }
     ]
+  },
+  "garage": {
+    "primary": "unified"
   }
 }
