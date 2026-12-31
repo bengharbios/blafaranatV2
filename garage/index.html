@@ -19,9 +19,9 @@
 @font-face{font-family:CairoL;src:url(/fonts/cairo-2.woff2) format('woff2');font-display:swap}
 :root{
   --ink:#0d1722;
-  --panel:rgba(16, 27, 39, 0.86);
-  --panel2:rgba(12, 20, 30, 0.92);
-  --line:rgba(255, 255, 255, 0.11);
+  --panel:rgba(16, 27, 39, 0.88);
+  --panel2:rgba(12, 20, 30, 0.94);
+  --line:rgba(255, 255, 255, 0.12);
   --gold:#efb84c;
   --txt:#f6efe2;
   --dim:#9fb0ba;
@@ -31,11 +31,9 @@
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--txt);font:500 15px/1.6 Cairo,CairoL,system-ui,sans-serif}
 
-/* 3D Fullscreen Canvas */
 #garage-3d{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #garage-3d:active{cursor:grabbing}
 
-/* Overlay HUD */
 .hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 132px}
 .interactive{pointer-events:auto}
 
@@ -47,22 +45,20 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .pill-btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);backdrop-filter:blur(12px);border-radius:12px;padding:7px 13px;font:700 13px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
 .pill-btn:hover{border-color:var(--gold);color:var(--gold)}
 
-/* Main side panels */
 .stage-panels{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:1;min-height:0;padding:10px 0}
 .card-glass{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.48)}
 
-/* Right Panel: Car Inspector (Screenshot 2 style) */
-.car-card{width:336px;max-width:100%;max-height:100%;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.car-card{width:340px;max-width:100%;max-height:100%;overflow-y:auto;padding:15px 17px;display:flex;flex-direction:column;gap:9px}
 .car-card::-webkit-scrollbar{width:5px}
 .car-card::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .car-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.car-head h2{margin:0;font-size:21px;font-weight:900}
+.car-head h2{margin:0;font-size:20px;font-weight:900}
 .car-head .idx{font-size:13px;font-weight:800;color:var(--gold);direction:ltr}
-.car-sub{margin:0;font-size:12.5px;color:var(--dim)}
+.car-sub{margin:0;font-size:12px;color:var(--dim)}
 
-.stat{display:grid;grid-template-columns:56px 1fr 68px;align-items:center;gap:8px;margin:4px 0}
-.stat span{font-size:12.5px;font-weight:700}
-.stat .segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:9px}
+.stat{display:grid;grid-template-columns:56px 1fr 68px;align-items:center;gap:8px;margin:3px 0}
+.stat span{font-size:12px;font-weight:700}
+.stat .segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:8px}
 .stat .seg{border-radius:2.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.06);transition:background .2s}
 .stat .seg.on.sp{background:var(--gold);border-color:transparent}
 .stat .seg.on.br{background:var(--ok);border-color:transparent}
@@ -70,30 +66,29 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .stat b{font-size:12px;direction:ltr;text-align:end;color:var(--txt)}
 .stat b small{color:var(--dim);font-weight:500}
 
-.sec-lbl{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--dim);margin:2px 0 0}
+.sec-lbl{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin:2px 0 0}
 .sec-lbl b{color:var(--txt)}
 
-.swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:29px;height:29px;border-radius:50%;border:2px solid rgba(255,255,255,.22);cursor:pointer;transition:.15s;position:relative;padding:0}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:27px;height:27px;border-radius:50%;border:2px solid rgba(255,255,255,.22);cursor:pointer;transition:.15s;position:relative;padding:0}
 .sw:hover{transform:scale(1.12)}
 .sw.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(239,184,76,.22)}
-.sw.none{background:conic-gradient(#e9ebec,#9ea4a8,#383335,#9c1216,#cf9512,#e9ebec);display:grid;place-items:center;font-size:13px;color:#10181f;font-weight:900}
+.sw.none{background:conic-gradient(#e9ebec,#9ea4a8,#383335,#9c1216,#cf9512,#e9ebec);display:grid;place-items:center;font-size:12px;color:#10181f;font-weight:900}
 
-.roof-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.roof-btn{border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--dim);font:800 12.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:7px 8px;cursor:pointer;transition:.15s}
+.seg-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.roof-btn{border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 8px;cursor:pointer;transition:.15s}
 .roof-btn.wide{grid-column:span 2}
 .roof-btn:hover{border-color:rgba(255,255,255,.3);color:var(--txt)}
 .roof-btn.on{border-color:var(--gold);background:rgba(239,184,76,.14);color:var(--gold)}
 
-.action-row{display:flex;gap:8px;align-items:center;margin-top:4px}
+.action-row{display:flex;gap:8px;align-items:center;margin-top:2px}
 .icon-btn{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:rgba(11,17,23,.65);color:var(--txt);font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.15s}
 .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
-.go-btn{flex:1;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#d99a2b);color:#141c24;font:900 15.5px Cairo,CairoL,sans-serif;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 20px rgba(239,184,76,.26);transition:.15s}
+.go-btn{flex:1;height:42px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),#d99a2b);color:#141c24;font:900 15px Cairo,CairoL,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 20px rgba(239,184,76,.26);transition:.15s}
 .go-btn:hover{filter:brightness(1.07)}
-.mat-btn{width:100%;border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--txt);font:800 13px Cairo,CairoL,sans-serif;border-radius:10px;padding:7px 12px;cursor:pointer;transition:.15s}
+.mat-btn{width:100%;border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--txt);font:800 12.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 12px;cursor:pointer;transition:.15s}
 .mat-btn:hover{border-color:var(--gold);color:var(--gold)}
 
-/* Left Panel: PUBG-style Map Selector */
 .maps-card{width:300px;max-width:100%;max-height:100%;padding:14px;display:flex;flex-direction:column;gap:10px}
 .maps-head{display:flex;justify-content:space-between;align-items:center}
 .maps-head h3{margin:0;font-size:15px;font-weight:900}
@@ -111,38 +106,40 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .map-tile .nm b{display:block;font-size:11.5px;font-weight:800;line-height:1.35}
 .map-tile .nm span{font-size:10.5px;color:var(--gold);font-weight:700}
 
-/* Center Drag Hint */
 .drag-hint{position:fixed;bottom:134px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(13,20,28,.82);border:1px solid var(--line);backdrop-filter:blur(10px);padding:5px 14px;border-radius:999px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px;pointer-events:none}
 .drag-hint b{color:var(--blue)}
-.loader-pill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(16,27,39,.9);border:1px solid var(--gold);padding:5px 16px;border-radius:999px;font-size:12.5px;color:var(--gold);display:none}
+.loader-pill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(16,27,39,.92);border:1px solid var(--gold);padding:5px 16px;border-radius:999px;font-size:12.5px;color:var(--gold);display:none}
 
-/* Bottom 27-Car Strip */
+/* Bottom 27-Car Strip (Pure GLB Cutout Thumbnails) */
 #lineup{position:fixed;bottom:0;inset-inline:0;z-index:20;background:rgba(11,18,26,.94);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 10px}
 #lineup .lbl{color:var(--dim);font-size:11.5px;font-weight:700;margin:0 4px 6px;display:flex;justify-content:space-between}
 #lineup .strip{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 #lineup .strip::-webkit-scrollbar{height:6px}
 #lineup .strip::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.carbtn{flex:0 0 auto;width:104px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:rgba(20,32,46,.75);color:inherit;padding:0;text-align:center;transition:.15s;position:relative}
-.carbtn .thumb-wrap{width:100%;aspect-ratio:25/14;overflow:hidden;background:#0a1118}
-.carbtn img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.carbtn img.dz-thumb{transform:scale(2.35);transform-origin:57% 62%}
-.carbtn .nm{display:block;font-size:11.5px;font-weight:800;padding:4px 6px 5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.carbtn{flex:0 0 auto;width:108px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 55%, rgba(45,68,94,0.55), rgba(11,18,26,0.95));color:inherit;padding:0;text-align:center;transition:.15s;position:relative}
+.carbtn .thumb-wrap{width:100%;aspect-ratio:25/14;overflow:hidden;display:grid;place-items:center}
+.carbtn img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.carbtn .nm{display:block;font-size:11.5px;font-weight:800;padding:3px 6px 5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(9,14,20,0.65)}
 .carbtn:hover{border-color:rgba(255,255,255,.35);transform:translateY(-2px)}
 .carbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(239,184,76,.24)}
 .carbtn.on::after{content:"✓";position:absolute;top:4px;inset-inline-start:5px;background:var(--gold);color:#141c24;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900}
 
-/* Carte Grise Modal */
-dialog#matricule{border:none;background:none;padding:0;max-width:420px;width:92vw;z-index:80}
+/* Carte Grise Algerian Matricule Builder Modal */
+dialog#matricule{border:none;background:none;padding:0;max-width:450px;width:94vw;z-index:80}
 dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)}
-.carte{background:linear-gradient(165deg,#1a2632,#101a23);border:1.5px solid var(--gold);border-radius:18px;padding:20px 22px;position:relative;color:var(--txt)}
+.carte{background:linear-gradient(165deg,#1a2632,#101a23);border:1.5px solid var(--gold);border-radius:18px;padding:18px 20px;position:relative;color:var(--txt)}
 .carte h3{margin:0 0 2px;font-size:18px;font-weight:900;color:var(--gold)}
-.carte .sub{margin:0 0 12px;font-size:12px;color:var(--dim)}
-.carte .plate-edit{margin:10px auto 12px;display:flex;gap:8px;align-items:center;justify-content:center}
-.carte .plate-input{background:#f4f6f7;color:#131a21;border-radius:9px;padding:6px 14px;font-weight:900;font-size:18px;letter-spacing:2px;direction:ltr;text-align:center;width:210px;border:2px solid #b8bfc4;font-family:inherit}
-.carte .plate-save{border:none;background:var(--gold);color:#141c24;font:800 13px Cairo,CairoL,sans-serif;border-radius:9px;padding:8px 14px;cursor:pointer}
-.carte .row{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed rgba(255,255,255,.1);font-size:13.5px}
+.carte .sub{margin:0 0 10px;font-size:12px;color:var(--dim)}
+.carte .plate-preview{margin:8px auto 12px;background:#f4f6f7;color:#131a21;border-radius:9px;padding:6px 18px;font-weight:900;font-size:21px;letter-spacing:2.5px;direction:ltr;text-align:center;width:fit-content;border:2.5px solid #94a3b8;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mat-field label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px}
+.mat-field select,.mat-field input{width:100%;background:#0e1722;border:1px solid var(--line);border-radius:9px;padding:7px 9px;color:var(--txt);font:700 13px Cairo,CairoL,sans-serif}
+.carte .row{display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px dashed rgba(255,255,255,.1);font-size:13px}
 .carte .row span{color:var(--dim)}
-.carte .close{display:block;margin:14px auto 0;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);font:800 13.5px Cairo,CairoL,sans-serif;border-radius:20px;padding:7px 26px;cursor:pointer}
+.mat-actions{display:flex;gap:8px;margin-top:14px}
+.mat-actions button{flex:1;border:none;border-radius:12px;padding:9px;font:800 13.5px Cairo,CairoL,sans-serif;cursor:pointer}
+.mat-save{background:var(--gold);color:#141c24}
+.mat-close{background:rgba(255,255,255,.1);color:var(--txt)}
 
 .toast{position:fixed;bottom:170px;left:50%;transform:translate(-50%,20px);background:#1b2a38;border:1px solid var(--gold);border-radius:12px;padding:9px 20px;z-index:99;transition:.25s;opacity:0;font-size:13.5px;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
@@ -167,13 +164,12 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <span>27 مركبة × 6 خرائط</span>
     </div>
     <div class="topbar-actions">
-      <a class="pill-btn" href="/admin/">⚙️ لوحة التحكم</a>
+      <a class="pill-btn" href="/admin/">🔐 لوحة التحكم</a>
       <a class="pill-btn" href="/">✕</a>
     </div>
   </div>
 
   <div class="stage-panels">
-    <!-- Right side (RTL start): Car Customizer Card -->
     <aside class="card-glass car-card interactive">
       <div class="car-head">
         <h2 id="vname">غولف 7.5 R</h2>
@@ -190,22 +186,27 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <div class="sec-lbl"><span>لون الهيكل</span><b id="paintName">الأصلي</b></div>
       <div class="swatches" id="swatches"></div>
 
-      <div class="sec-lbl"><span>تجهيز السقف</span><b id="roofName">عفش</b></div>
-      <div class="roof-row" id="roofRow">
-        <button class="roof-btn on" data-roof="luggage">عفش</button>
+      <div class="sec-lbl"><span>تجهيز السقف</span><b id="roofName">بدون شبك</b></div>
+      <div class="seg-row" id="roofRow">
+        <button class="roof-btn" data-roof="luggage">عفش</button>
         <button class="roof-btn" data-roof="rack">شبك فقط</button>
-        <button class="roof-btn wide" data-roof="none">بدون شبك</button>
+        <button class="roof-btn wide on" data-roof="none">بدون شبك</button>
       </div>
 
-      <button class="mat-btn" id="bmatricule">🪪 عرض الماتريكييل (Carte Grise)</button>
+      <div class="sec-lbl"><span>السائق</span><b id="driverName">رجل</b></div>
+      <div class="seg-row" id="driverRow">
+        <button class="roof-btn on" data-driver="man">👨 رجل</button>
+        <button class="roof-btn" data-driver="woman">👩 امرأة</button>
+      </div>
+
+      <button class="mat-btn" id="bmatricule">🪪 الماتريكييل (الولاية والسنة)</button>
 
       <div class="action-row">
         <button class="icon-btn" id="breset" title="إعادة الافتراضي">↺</button>
-        <a class="go-btn" id="golink" href="#">✓ حفظ وقيادة ↗</a>
+        <button class="go-btn" id="golink">✓ حفظ وقيادة ↗</button>
       </div>
     </aside>
 
-    <!-- Left side (RTL end): PUBG-style Maps Selector -->
     <aside class="card-glass maps-card interactive">
       <div class="maps-head">
         <h3>🗺️ خريطتك</h3>
@@ -220,7 +221,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 
 <div id="lineup" class="interactive">
   <div class="lbl">
-    <span>🚗 اختر مركبتك — جميع المركبات تدور 360° وتعمل على كل الخرائط</span>
+    <span>🚗 اختر مركبتك — جميع المركبات GLB صافية 360° وتعمل على كل الخرائط</span>
     <span id="comboTxt" style="color:var(--gold)"></span>
   </div>
   <div class="strip" id="strip"></div>
@@ -230,16 +231,38 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <div class="carte">
     <h3 id="cName">—</h3>
     <p class="sub">بطاقة المركبة · Carte grise · بلا فرانات</p>
-    <div class="plate-edit">
-      <input class="plate-input" id="cPlateInput" type="text" maxlength="18" />
-      <button class="plate-save" id="cPlateSave">حفظ</button>
+    <div class="plate-preview" id="cPlatePreview">49238 118 16</div>
+    <div class="mat-grid">
+      <div class="mat-field">
+        <label>الولاية (01 – 58)</label>
+        <select id="mWilaya"></select>
+      </div>
+      <div class="mat-field">
+        <label>سنة الصنع</label>
+        <select id="mYear"></select>
+      </div>
+      <div class="mat-field">
+        <label>الصنف</label>
+        <select id="mClass">
+          <option value="1">1 · خصوصي</option>
+          <option value="2">2 · شاحنة</option>
+          <option value="3">3 · نقل خفيف</option>
+          <option value="4">4 · حافلة</option>
+          <option value="5">5 · جرار</option>
+        </select>
+      </div>
+      <div class="mat-field">
+        <label>الرقم التسلسلي <span id="mRand" style="cursor:pointer;color:var(--gold)">🎲 عشوائي</span></label>
+        <input id="mSerial" type="text" maxlength="6" value="49238" />
+      </div>
     </div>
-    <div class="row"><span>الصنف</span><b id="cKind">—</b></div>
     <div class="row"><span>المحرك</span><b id="cEngine">—</b></div>
-    <div class="row"><span>سنة الطراز</span><b id="cYear">—</b></div>
     <div class="row"><span>الكتلة</span><b id="cMass">—</b></div>
     <div class="row"><span>السرعة القصوى</span><b id="cTop">—</b></div>
-    <button class="close" onclick="document.getElementById('matricule').close()">إغلاق</button>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('matricule').close()">إلغلاق</button>
+      <button class="mat-save" id="cPlateSave">✓ حفظ الماتريكييل</button>
+    </div>
   </div>
 </dialog>
 <div class="toast" id="toast"></div>
@@ -251,37 +274,45 @@ import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { DRACOLoader } from './vendor/DRACOLoader.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
-/* ===== 27 Vehicles Data ===== */
+const WILAYAS = [
+ '01 أدرار','02 الشلف','03 الأغواط','04 أم البواقي','05 باتنة','06 بجاية','07 بسكرة','08 بشار','09 البليدة','10 البويرة',
+ '11 تمنراست','12 تبسة','13 تلمسان','14 تيارت','15 تيزي وزو','16 الجزائر','17 الجلفة','18 جيجل','19 سطيف','20 سعيدة',
+ '21 سكيكدة','22 سيدي بلعباس','23 عنابة','24 قالمة','25 قسنطينة','26 المدية','27 مستغانم','28 المسيلة','29 معسكر','30 ورقلة',
+ '31 وهران','32 البيض','33 إليزي','34 برج بوعريريج','35 بومرداس','36 الطارف','37 تندوف','38 تيسمسيلت','39 الوادي','40 خنشلة',
+ '41 سوق أهراس','42 تيبازة','43 ميلة','44 عين الدفلى','45 النعامة','46 عين تموشنت','47 غرداية','48 غليزان','49 تيميمون','50 برج باجي مختار',
+ '51 أولاد جلال','52 بني عباس','53 عين صالح','54 عين قزام','55 تقرت','56 جانت','57 المغير','58 المنيعة'
+];
+
 const DZ = [
- {i:0,id:'golf75r',glb:'/game/models/cars/golf75r.glb',n:'غولف 7.5 R',en:'Volkswagen Golf 7.5 R',s:'310 حصان · دفع رباعي · 2.0 TSI',mass:1580,top:250,br:80,hd:83,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2017 – 2020',cls:'خصوصي',plate:'49238 118 16'},
- {i:1,id:'golf85r',glb:'/game/models/cars/golf85r.glb',n:'غولف 8.5 R',en:'Volkswagen Golf 8.5 R',s:'333 حصان · دفع رباعي · 2.0 TSI',mass:1590,top:250,br:80,hd:83,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2024 – 2025',cls:'خصوصي',plate:'50171 125 16'},
- {i:2,id:'golf7',glb:'/game/models/cars/hd/golf7.glb',n:'غولف 7.5',en:'Volkswagen Golf 7.5',s:'143 حصان · ديزل يومي',mass:1460,top:214,br:78,hd:74,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2017 – 2020',cls:'خصوصي',plate:'31204 117 16'},
- {i:3,id:'clio4-gtline',glb:'/game/models/cars/hd/clio4-gtline.glb',n:'كليو 4',en:'Renault Clio 4',s:'اقتصادية رشيقة · 1.5 ديزل',mass:1250,top:194,br:76,hd:72,eng:'1.5 dCi · 4 سلندر ديزل',yr:'2016 – 2019',cls:'خصوصي',plate:'28091 117 16'},
- {i:4,id:'ibiza-fr',glb:'/game/models/cars/hd/ibiza-fr.glb',n:'إيبيزا FR',en:'SEAT Ibiza FR',s:'1.4 تيربو · ثلاثة سلندر',mass:1190,top:195,br:74,hd:78,eng:'1.4 TSI · 3 سلندر بنزين',yr:'2017 – 2021',cls:'خصوصي',plate:'27446 118 16'},
- {i:5,id:'peugeot-208-gtline',glb:'/game/models/cars/real/peugeot-208-gtline.glb',n:'بيجو 208',en:'Peugeot 208',s:'1.2 تيربو · مقود صغير',mass:1230,top:208,br:74,hd:79,eng:'1.2 PureTech · 3 سلندر بنزين',yr:'2016 – 2017',cls:'خصوصي',plate:'26510 117 16'},
- {i:6,id:'polo-mk6',glb:'/game/models/cars/real/polo-mk6.glb',n:'بولو',en:'Volkswagen Polo',s:'خفيفة وذكية · 1.6',mass:1190,top:185,br:72,hd:76,eng:'1.6 MPI · 4 سلندر بنزين',yr:'2016 – 2017',cls:'خصوصي',plate:'25738 116 16'},
- {i:7,id:'leon-fr',glb:'/game/models/cars/real/leon-fr.glb',n:'ليون FR',en:'SEAT León',s:'2.0 ديزل · ثابتة في السرعان',mass:1395,top:215,br:76,hd:73,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2018 – 2020',cls:'خصوصي',plate:'38852 118 16'},
- {i:8,id:'cupra',glb:'/game/models/cars/real/cupra.glb',n:'كوبرا 300',en:'SEAT León Cupra',s:'300 حصان على الأمام',mass:1470,top:250,br:76,hd:80,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2018 – 2020',cls:'خصوصي',plate:'41097 118 16'},
- {i:9,id:'audi-rs3',glb:'/game/models/cars/real/audi-rs3.glb',n:'أودي RS3',en:'Audi RS3',s:'400 حصان · 5 سلندر تيربو',mass:1640,top:280,br:80,hd:84,eng:'2.5 TFSI · 5 سلندر بنزين',yr:'2025 – 2026',cls:'خصوصي',plate:'52386 126 16'},
- {i:10,id:'audi-a3-8v',glb:'/game/models/cars/hd/audi-a3-8v.glb',n:'أودي A3',en:'Audi A3 Sportback',s:'2.0 ديزل · هادئة ومربوطة',mass:1430,top:217,br:76,hd:74,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2012 – 2016',cls:'خصوصي',plate:'30125 114 16'},
- {i:11,id:'renault-symbol',glb:'/game/models/cars/hd/renault-symbol.glb',n:'سمبول',en:'Renault Symbol',s:'سيارة الشعب · 1.6',mass:1130,top:168,br:74,hd:70,eng:'1.6 MPI · 4 سلندر بنزين',yr:'2017 – 2020',cls:'خصوصي',plate:'21940 118 16'},
- {i:12,id:'picanto-gtline',glb:'/game/models/cars/real/picanto-gtline.glb',n:'بيكانتو',en:'Kia Picanto',s:'صغيرة داخل المدن · 1.2',mass:1020,top:164,br:73,hd:75,eng:'1.2 MPI · 3 سلندر بنزين',yr:'2017 – 2020',cls:'خصوصي',plate:'19807 118 16'},
- {i:13,id:'doblo-2025',glb:'/game/models/cars/real/doblo-2025.glb',n:'دولو 2025',en:'Fiat Doblo 2025',s:'عائلية واسعة · كل الحمولة',mass:1560,top:172,br:74,hd:71,eng:'1.6 · 4 سلندر بنزين',yr:'2025 – 2026',cls:'نقل خفيف',plate:'47251 126 16'},
- {i:14,id:'renault-master',glb:'/game/models/cars/real/renault-master.glb',n:'رينو ماستر',en:'Renault Master',s:'نقل ثقيل · 2.3 ديزل',mass:2350,top:153,br:73,hd:66,eng:'2.3 dCi · 4 سلندر ديزل',yr:'2019 – 2024',cls:'نقل',plate:'55418 121 16'},
- {i:15,id:'geely-coolray',glb:'/game/models/cars/real/geely-coolray.glb',n:'كولراي',en:'Geely Coolray',s:'1.5 تيربو · SUV الشوارع',mass:1420,top:200,br:74,hd:82,eng:'1.5 TD · 3 سلندر بنزين',yr:'2022 – 2025',cls:'خصوصي',plate:'43962 124 16'},
- {i:16,id:'mg5',glb:'/game/models/cars/real/mg5.glb',n:'MG 5',en:'MG 5',s:'سيدان أنيقة · 1.5',mass:1330,top:185,br:72,hd:77,eng:'1.5 MPI · 4 سلندر بنزين',yr:'2021 – 2025',cls:'خصوصي',plate:'40733 123 16'},
- {i:17,id:'hatch-ace',glb:'/game/models/cars/hd/golf7.glb',n:'آس 1.4',en:'Ace 1.4',s:'هاتش شعبية · عصبية',mass:1230,top:202,br:74,hd:79,eng:'1.4 TSI · 4 سلندر بنزين',yr:'2011 – 2016',cls:'خصوصي',plate:'17425 113 16'},
- {i:18,id:'hatch-milano',glb:'/game/models/cars/hd/clio4-gtline.glb',n:'ميلانو 95',en:'Milano 95',s:'كلاسيكية خفيفة · بلا شبك',mass:960,top:176,br:71,hd:75,eng:'1.4 · 4 سلندر بنزين',yr:'1993 – 1999',cls:'خصوصي',plate:'10692 109 16'},
+ {i:0,id:'golf75r',glb:'/game/models/cars/golf75r.glb',n:'غولف 7.5 R',en:'Volkswagen Golf 7.5 R',s:'310 حصان · دفع رباعي · 2.0 TSI',mass:1580,top:250,br:80,hd:83,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2018',cls:'1',plate:'49238 118 16'},
+ {i:1,id:'golf85r',glb:'/game/models/cars/golf85r.glb',n:'غولف 8.5 R',en:'Volkswagen Golf 8.5 R',s:'333 حصان · دفع رباعي · 2.0 TSI',mass:1590,top:250,br:80,hd:83,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2025',cls:'1',plate:'50171 125 16'},
+ {i:2,id:'golf7',glb:'/game/models/cars/hd/golf7.glb',n:'غولف 7.5',en:'Volkswagen Golf 7.5',s:'143 حصان · ديزل يومي',mass:1460,top:214,br:78,hd:74,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2017',cls:'1',plate:'31204 117 16'},
+ {i:3,id:'clio4-gtline',glb:'/game/models/cars/hd/clio4-gtline.glb',n:'كليو 4',en:'Renault Clio 4',s:'اقتصادية رشيقة · 1.5 ديزل',mass:1250,top:194,br:76,hd:72,eng:'1.5 dCi · 4 سلندر ديزل',yr:'2017',cls:'1',plate:'28091 117 16'},
+ {i:4,id:'ibiza-fr',glb:'/game/models/cars/hd/ibiza-fr.glb',n:'إيبيزا FR',en:'SEAT Ibiza FR',s:'1.4 تيربو · ثلاثة سلندر',mass:1190,top:195,br:74,hd:78,eng:'1.4 TSI · 3 سلندر بنزين',yr:'2018',cls:'1',plate:'27446 118 16'},
+ {i:5,id:'peugeot-208-gtline',glb:'/game/models/cars/real/peugeot-208-gtline.glb',n:'بيجو 208',en:'Peugeot 208',s:'1.2 تيربو · مقود صغير',mass:1230,top:208,br:74,hd:79,eng:'1.2 PureTech · 3 سلندر بنزين',yr:'2017',cls:'1',plate:'26510 117 16'},
+ {i:6,id:'polo-mk6',glb:'/game/models/cars/real/polo-mk6.glb',n:'بولو',en:'Volkswagen Polo',s:'خفيفة وذكية · 1.6',mass:1190,top:185,br:72,hd:76,eng:'1.6 MPI · 4 سلندر بنزين',yr:'2016',cls:'1',plate:'25738 116 16'},
+ {i:7,id:'leon-fr',glb:'/game/models/cars/real/leon-fr.glb',n:'ليون FR',en:'SEAT León',s:'2.0 ديزل · ثابتة في السرعان',mass:1395,top:215,br:76,hd:73,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2018',cls:'1',plate:'38852 118 16'},
+ {i:8,id:'cupra',glb:'/game/models/cars/real/cupra.glb',n:'كوبرا 300',en:'SEAT León Cupra',s:'300 حصان على الأمام',mass:1470,top:250,br:76,hd:80,eng:'2.0 TSI · 4 سلندر بنزين',yr:'2018',cls:'1',plate:'41097 118 16'},
+ {i:9,id:'audi-rs3',glb:'/game/models/cars/real/audi-rs3.glb',n:'أودي RS3',en:'Audi RS3',s:'400 حصان · 5 سلندر تيربو',mass:1640,top:280,br:80,hd:84,eng:'2.5 TFSI · 5 سلندر بنزين',yr:'2026',cls:'1',plate:'52386 126 16'},
+ {i:10,id:'audi-a3-8v',glb:'/game/models/cars/hd/audi-a3-8v.glb',n:'أودي A3',en:'Audi A3 Sportback',s:'2.0 ديزل · هادئة ومربوطة',mass:1430,top:217,br:76,hd:74,eng:'2.0 TDI · 4 سلندر ديزل',yr:'2014',cls:'1',plate:'30125 114 16'},
+ {i:11,id:'renault-symbol',glb:'/game/models/cars/hd/renault-symbol.glb',n:'سمبول',en:'Renault Symbol',s:'سيارة الشعب · 1.6',mass:1130,top:168,br:74,hd:70,eng:'1.6 MPI · 4 سلندر بنزين',yr:'2018',cls:'1',plate:'21940 118 16'},
+ {i:12,id:'picanto-gtline',glb:'/game/models/cars/real/picanto-gtline.glb',n:'بيكانتو',en:'Kia Picanto',s:'صغيرة داخل المدن · 1.2',mass:1020,top:164,br:73,hd:75,eng:'1.2 MPI · 3 سلندر بنزين',yr:'2018',cls:'1',plate:'19807 118 16'},
+ {i:13,id:'doblo-2025',glb:'/game/models/cars/real/doblo-2025.glb',n:'دولو 2025',en:'Fiat Doblo 2025',s:'عائلية واسعة · كل الحمولة',mass:1560,top:172,br:74,hd:71,eng:'1.6 · 4 سلندر بنزين',yr:'2026',cls:'3',plate:'47251 326 16'},
+ {i:14,id:'renault-master',glb:'/game/models/cars/real/renault-master.glb',n:'رينو ماستر',en:'Renault Master',s:'نقل ثقيل · 2.3 ديزل',mass:2350,top:153,br:73,hd:66,eng:'2.3 dCi · 4 سلندر ديزل',yr:'2021',cls:'2',plate:'55418 221 16'},
+ {i:15,id:'geely-coolray',glb:'/game/models/cars/real/geely-coolray.glb',n:'كولراي',en:'Geely Coolray',s:'1.5 تيربو · SUV الشوارع',mass:1420,top:200,br:74,hd:82,eng:'1.5 TD · 3 سلندر بنزين',yr:'2024',cls:'1',plate:'43962 124 16'},
+ {i:16,id:'mg5',glb:'/game/models/cars/real/mg5.glb',n:'MG 5',en:'MG 5',s:'سيدان أنيقة · 1.5',mass:1330,top:185,br:72,hd:77,eng:'1.5 MPI · 4 سلندر بنزين',yr:'2023',cls:'1',plate:'40733 123 16'},
+ {i:17,id:'hatch-ace',glb:'/game/models/cars/hd/golf7.glb',n:'آس 1.4',en:'Ace 1.4',s:'هاتش شعبية · عصبية',mass:1230,top:202,br:74,hd:79,eng:'1.4 TSI · 4 سلندر بنزين',yr:'2013',cls:'1',plate:'17425 113 16'},
+ {i:18,id:'hatch-milano',glb:'/game/models/cars/hd/clio4-gtline.glb',n:'ميلانو 95',en:'Milano 95',s:'كلاسيكية خفيفة · بلا شبك',mass:960,top:176,br:71,hd:75,eng:'1.4 · 4 سلندر بنزين',yr:'1995',cls:'1',plate:'10692 195 16'},
 ];
 const YE = [
- {i:19,yid:'hilux',id:'yem-hilux',glb:'/game/models/cars/yem-hilux.glb',n:'غمارتين',en:'Double Cab',s:'بيك أب دبل كاب · ديزل يشد على الغمة',img:'car-double-cab',mass:1650,top:145,br:80,hd:80,eng:'2.5 D · 4 سلندر ديزل',yr:'2012 – 2018',cls:'خصوصي',plate:'46204 116 16'},
- {i:20,yid:'bike',id:'yem-bike',glb:'/game/models/cars/yem-bike.glb',n:'المتر',en:'The Metr',s:'دراجة توصيل رشيقة · تدخل بين السيارات',img:'car-motorcycle',mass:205,top:120,br:45,hd:90,eng:'125 سم³ · أسطوانة واحدة',yr:'2020 – 2026',cls:'دراجة',plate:'15004 116 16'},
- {i:21,yid:'wagon',id:'yem-wagon',glb:'/game/models/cars/yem-alpine.glb',n:'العائلية',en:'Family Wagon',s:'سيدان واسعة بعتاد السقف · لعائلة كاملة',img:'car-family',mass:2130,top:135,br:71,hd:72,eng:'2.5 D · 4 سلندر ديزل',yr:'2008 – 2016',cls:'خصوصي',plate:'42061 116 16'},
- {i:22,yid:'alpine',id:'yem-alpine',glb:'/game/models/cars/yem-alpine.glb',n:'دفع رباعي',en:'Highland 4×4',s:'4×4 جبلي · كفر احتياط وغطاء منسوج',img:'car-4x4',mass:1850,top:150,br:96,hd:97,eng:'2.8 D · 4 سلندر ديزل',yr:'2010 – 2019',cls:'خصوصي',plate:'29614 116 16'},
- {i:23,yid:'patrol',id:'yem-patrol',glb:'/game/models/cars/yem-alpine.glb',n:'الرحّالة',en:'Trail Wagon',s:'SUV كبير · دبّة بنزين وشبك سقف',img:'car-trail',mass:2390,top:160,br:63,hd:61,eng:'4.0 · 6 سلندر بنزين',yr:'2005 – 2015',cls:'خصوصي',plate:'85320 116 16'},
- {i:24,yid:'hiace',id:'yem-hiace',glb:'/game/models/cars/yem-hiace.glb',n:'باص ركاب',en:'Passenger Van',s:'نقل جماعي · خط لودر ومكيراس وعنابة',img:'car-minibus',mass:2250,top:115,br:54,hd:51,eng:'2.5 D · 4 سلندر ديزل',yr:'2006 – 2018',cls:'أجرة',plate:'31754 116 16'},
- {i:25,yid:'truck',id:'yem-truck',glb:'/game/models/cars/real/renault-master.glb',n:'شاحنة نقل',en:'Cargo Truck',s:'حمولة بضائع أو وايت ماء · ثقيلة وصبورة',img:'car-truck',mass:5200,top:100,br:34,hd:33,eng:'5.9 D · 6 سلندر ديزل',yr:'1998 – 2012',cls:'نقل',plate:'72914 116 16'},
- {i:26,yid:'shas',id:'yem-shas',glb:'/game/models/cars/yem-hilux.glb',n:'غمارة 2026',en:'Single Cab 2026',s:'سنجل كاب جديد · أسرع غمارة في الولايات',img:'car-single-cab',mass:1980,top:180,br:88,hd:67,eng:'2.0 تيربو · 4 سلندر بنزين',yr:'2026',cls:'خصوصي',plate:'02026 126 16'},
+ {i:19,yid:'hilux',id:'yem-hilux',glb:'/game/models/cars/yem-hilux.glb',n:'غمارتين',en:'Double Cab',s:'بيك أب دبل كاب · ديزل يشد على الغمة',mass:1650,top:145,br:80,hd:80,eng:'2.5 D · 4 سلندر ديزل',yr:'2016',cls:'1',plate:'46204 116 16'},
+ {i:20,yid:'bike',id:'yem-bike',glb:'/game/models/cars/yem-bike.glb',n:'المتر',en:'The Metr',s:'دراجة توصيل رشيقة · تدخل بين السيارات',mass:205,top:120,br:45,hd:90,eng:'125 سم³ · أسطوانة واحدة',yr:'2022',cls:'1',plate:'15004 122 16'},
+ {i:21,yid:'wagon',id:'yem-wagon',glb:'/game/models/cars/yem-alpine.glb',n:'العائلية',en:'Family Wagon',s:'سيدان واسعة بعتاد السقف · لعائلة كاملة',mass:2130,top:135,br:71,hd:72,eng:'2.5 D · 4 سلندر ديزل',yr:'2014',cls:'1',plate:'42061 114 16'},
+ {i:22,yid:'alpine',id:'yem-alpine',glb:'/game/models/cars/yem-alpine.glb',n:'دفع رباعي',en:'Highland 4×4',s:'4×4 جبلي · كفر احتياط وغطاء منسوج',mass:1850,top:150,br:96,hd:97,eng:'2.8 D · 4 سلندر ديزل',yr:'2016',cls:'1',plate:'29614 116 16'},
+ {i:23,yid:'patrol',id:'yem-patrol',glb:'/game/models/cars/yem-alpine.glb',n:'الرحّالة',en:'Trail Wagon',s:'SUV كبير · دبّة بنزين وشبك سقف',mass:2390,top:160,br:63,hd:61,eng:'4.0 · 6 سلندر بنزين',yr:'2012',cls:'1',plate:'85320 112 16'},
+ {i:24,yid:'hiace',id:'yem-hiace',glb:'/game/models/cars/yem-hiace.glb',n:'باص ركاب',en:'Passenger Van',s:'نقل جماعي · خط لودر ومكيراس وعنابة',mass:2250,top:115,br:54,hd:51,eng:'2.5 D · 4 سلندر ديزل',yr:'2015',cls:'4',plate:'31754 415 16'},
+ {i:25,yid:'truck',id:'yem-truck',glb:'/game/models/cars/real/renault-master.glb',n:'شاحنة نقل',en:'Cargo Truck',s:'حمولة بضائع أو وايت ماء · ثقيلة وصبورة',mass:5200,top:100,br:34,hd:33,eng:'5.9 D · 6 سلندر ديزل',yr:'2010',cls:'2',plate:'72914 210 16'},
+ {i:26,yid:'shas',id:'yem-shas',glb:'/game/models/cars/yem-hilux.glb',n:'غمارة 2026',en:'Single Cab 2026',s:'سنجل كاب جديد · أسرع غمارة في الولايات',mass:1980,top:180,br:88,hd:67,eng:'2.0 تيربو · 4 سلندر بنزين',yr:'2026',cls:'1',plate:'02026 126 16'},
 ];
 const ALL = [...DZ, ...YE];
 const PAINTS = [
@@ -290,11 +321,13 @@ const PAINTS = [
  {n:'أحمر',v:12853039},{n:'ذهبي',v:16756264},{n:'أخضر',v:1667685},{n:'أزرق',v:2383009},
 ];
 const ROOF_LABELS = { luggage: 'عفش', rack: 'شبك فقط', none: 'بدون شبك' };
+const DRIVER_LABELS = { man: 'رجل', woman: 'امرأة' };
 const YE_SAVE = 'yemen-simulator-day6-drive-v2';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-let routes = [], sel = null, route = null, paint = null, roof = 'luggage';
+let routes = [], sel = null, route = null, paint = null, roof = 'none', driverGender = 'man';
+let isBoarding = false;
 
 /* ===== Three.js 3D Garage Scene ===== */
 const canvas = $('garage-3d');
@@ -306,14 +339,15 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0c1520);
-scene.fog = new THREE.FogExp2(0x0c1520, 0.032);
+scene.background = new THREE.Color(0x0b131c);
+scene.fog = new THREE.FogExp2(0x0b131c, 0.028);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const roomEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = roomEnvTex;
 scene.environmentIntensity = 0.85;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(4.6, 2.1, 5.2);
+camera.position.set(4.8, 2.05, 5.2);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -324,43 +358,41 @@ controls.maxDistance = 9.2;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.minPolarAngle = 0.15;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.65;
+controls.autoRotateSpeed = 0.55;
 
-// Hangar Lighting
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.05));
+// Rich Workshop Lighting
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
 const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
 keyLight.position.set(5, 8, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
-
-const rimBlue = new THREE.PointLight(0x38bdf8, 12, 18);
-rimBlue.position.set(-5, 3, -4);
+const rimBlue = new THREE.PointLight(0x38bdf8, 14, 20);
+rimBlue.position.set(-5.5, 3.2, -4.5);
 scene.add(rimBlue);
-
-const rimGold = new THREE.PointLight(0xefb84c, 9, 16);
-rimGold.position.set(5, 2.5, -4);
+const rimGold = new THREE.PointLight(0xefb84c, 10, 18);
+rimGold.position.set(5.5, 2.8, -4.5);
 scene.add(rimGold);
 
-// Hangar Floor & Circular Turntable (matching Screenshot 2)
+// Garage Floor & Circular Turntable
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(60, 60),
-  new THREE.MeshStandardMaterial({ color: 0x0f1822, roughness: 0.65, metalness: 0.3 })
+  new THREE.MeshStandardMaterial({ color: 0x0f1822, roughness: 0.55, metalness: 0.35 })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
 const turntable = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.85, 3.0, 0.1, 64),
-  new THREE.MeshStandardMaterial({ color: 0x182636, roughness: 0.35, metalness: 0.6 })
+  new THREE.CylinderGeometry(2.9, 3.05, 0.1, 64),
+  new THREE.MeshStandardMaterial({ color: 0x182636, roughness: 0.35, metalness: 0.65 })
 );
 turntable.position.y = 0.04;
 turntable.receiveShadow = true;
 scene.add(turntable);
 
 const ringBlue = new THREE.Mesh(
-  new THREE.RingGeometry(2.88, 2.98, 64),
+  new THREE.RingGeometry(2.92, 3.02, 64),
   new THREE.MeshBasicMaterial({ color: 0x3b82f6, side: THREE.DoubleSide })
 );
 ringBlue.rotation.x = -Math.PI / 2;
@@ -368,29 +400,110 @@ ringBlue.position.y = 0.095;
 scene.add(ringBlue);
 
 const ringGold = new THREE.Mesh(
-  new THREE.RingGeometry(2.68, 2.73, 64),
+  new THREE.RingGeometry(2.72, 2.77, 64),
   new THREE.MeshBasicMaterial({ color: 0xefb84c, side: THREE.DoubleSide })
 );
 ringGold.rotation.x = -Math.PI / 2;
 ringGold.position.y = 0.096;
 scene.add(ringGold);
 
-// Back ribbed hangar wall + oil drums
-const backWall = new THREE.Mesh(
-  new THREE.BoxGeometry(24, 9, 0.4),
-  new THREE.MeshStandardMaterial({ color: 0x142232, roughness: 0.8, metalness: 0.2 })
-);
-backWall.position.set(0, 4.5, -7.5);
-scene.add(backWall);
+// Garage Workshop Environment (Shutter door, pillars, LED bars, toolboxes, tires)
+const garageEnv = new THREE.Group();
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x13202e, roughness: 0.78, metalness: 0.25 });
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 9, 0.4), wallMat);
+backWall.position.set(0, 4.5, -7.8);
+garageEnv.add(backWall);
 
-[-4.4, 4.4].forEach(x => {
-  const drum = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.38, 0.38, 1.05, 18),
-    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.5 })
-  );
-  drum.position.set(x, 0.52, -5.2);
-  scene.add(drum);
+// Ribbed shutter door slats
+const slatMat = new THREE.MeshStandardMaterial({ color: 0x1b3048, roughness: 0.55, metalness: 0.45 });
+for (let y = 0.5; y <= 5.4; y += 0.42) {
+  const slat = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 0.12), slatMat);
+  slat.position.set(0, y, -7.55);
+  garageEnv.add(slat);
+}
+// Pillars with gold hazard accents
+[-5.3, 5.3].forEach(x => {
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8, 0.7), new THREE.MeshStandardMaterial({ color: 0x0f1722, roughness: 0.7 }));
+  pillar.position.set(x, 4, -7.4);
+  garageEnv.add(pillar);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.9, 0.72), new THREE.MeshStandardMaterial({ color: 0xefb84c, roughness: 0.5 }));
+  stripe.position.set(x, 0.65, -7.4);
+  garageEnv.add(stripe);
 });
+// Overhead LED light bars
+[-3.2, 0, 3.2].forEach(x => {
+  const led = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.18), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+  led.position.set(x, 5.6, -2.5);
+  garageEnv.add(led);
+});
+// Red toolboxes & tire stacks
+[-6.4, 6.4].forEach((x, idx) => {
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.65), new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x991b1b : 0x1e3a8a, metalness: 0.4, roughness: 0.45 }));
+  cab.position.set(x, 0.58, -6.2);
+  garageEnv.add(cab);
+  for (let t = 0; t < 3; t++) {
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.11, 10, 20), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 }));
+    tire.rotation.x = Math.PI / 2;
+    tire.position.set(x * 0.72, 0.12 + t * 0.22, -6.4);
+    garageEnv.add(tire);
+  }
+});
+scene.add(garageEnv);
+
+/* ===== 3D Driver Character (Man / Woman) ===== */
+function buildDriverMesh(gender) {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.65 });
+  const jacketColor = gender === 'woman' ? 0x7c3aed : 0x1e3a8a;
+  const jacketMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.7 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: gender === 'woman' ? 0x2d1b12 : 0x18181b, roughness: 0.8 });
+
+  // Legs
+  const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.52, 4, 8), pantsMat);
+  leftLeg.position.set(-0.1, 0.36, 0);
+  g.add(leftLeg);
+  const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.52, 4, 8), pantsMat);
+  rightLeg.position.set(0.1, 0.36, 0);
+  g.add(rightLeg);
+
+  // Torso
+  const torsoW = gender === 'woman' ? 0.34 : 0.4;
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(torsoW * 0.48, 0.42, 4, 10), jacketMat);
+  torso.position.set(0, 0.96, 0);
+  g.add(torso);
+
+  // Arms
+  [-0.24, 0.24].forEach(x => {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 8), jacketMat);
+    arm.position.set(x, 0.94, 0);
+    g.add(arm);
+  });
+
+  // Head
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), skinMat);
+  head.position.set(0, 1.42, 0);
+  g.add(head);
+
+  // Hair / Hijab style
+  if (gender === 'woman') {
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), hairMat);
+    hair.position.set(0, 1.44, -0.02);
+    g.add(hair);
+  } else {
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+    hair.position.set(0, 1.44, 0);
+    g.add(hair);
+  }
+
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+let driverMesh = buildDriverMesh(driverGender);
+driverMesh.position.set(-1.55, 0.09, 0.25);
+driverMesh.rotation.y = Math.PI * 0.25;
+scene.add(driverMesh);
 
 // GLTF + Draco Loader
 const draco = new DRACOLoader();
@@ -402,44 +515,42 @@ const modelCache = new Map();
 let currentCarGroup = null;
 let paintMaterials = [];
 let roofGroup = null;
-let carTopY = 1.5;
+let doorNode = null;
 
-function buildRoofGroup(roofY, width, length) {
+function buildRoofGroup(roofY, roofCenterZ, width, length) {
   const g = new THREE.Group();
   const railMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.8, roughness: 0.3 });
-  const rackW = Math.min(1.06, width * 0.56);
-  const rackL = Math.min(1.45, length * 0.34);
+  const rackW = Math.min(0.94, width * 0.52);
+  const rackL = Math.min(1.05, length * 0.25);
 
-  // Slender tubular side rails & crossbars flush on roof
   [-rackW / 2, rackW / 2].forEach(x => {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, rackL, 8), railMat);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, rackL, 8), railMat);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(x, roofY + 0.025, 0.15);
+    rail.position.set(x, roofY + 0.02, roofCenterZ);
     g.add(rail);
   });
-  for (let i = -2; i <= 2; i++) {
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, rackW, 8), railMat);
+  for (let i = -1; i <= 1; i++) {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, rackW, 8), railMat);
     bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, roofY + 0.025, 0.15 + (i / 2) * (rackL * 0.44));
+    bar.position.set(0, roofY + 0.02, roofCenterZ + i * (rackL * 0.42));
     g.add(bar);
   }
 
-  // Realistic rounded cargo bag & travel pack
   const bags = new THREE.Group();
   bags.name = 'luggageBags';
   const cargo = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.18, rackL * 0.45, 6, 12),
+    new THREE.CapsuleGeometry(0.15, rackL * 0.42, 6, 12),
     new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.82 })
   );
   cargo.rotation.x = Math.PI / 2;
-  cargo.scale.set(1.85, 1, 0.72);
-  cargo.position.set(0, roofY + 0.15, 0.15);
+  cargo.scale.set(1.75, 1, 0.68);
+  cargo.position.set(0, roofY + 0.13, roofCenterZ);
   bags.add(cargo);
 
   const strapMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
-  [-0.28, 0.28].forEach(zOff => {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.74, 0.24, 0.04), strapMat);
-    strap.position.set(0, roofY + 0.15, 0.15 + zOff);
+  [-0.2, 0.2].forEach(zOff => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.68, 0.2, 0.035), strapMat);
+    strap.position.set(0, roofY + 0.13, roofCenterZ + zOff);
     bags.add(strap);
   });
 
@@ -459,38 +570,36 @@ function apply3DRoof() {
 function apply3DPaint() {
   if (!paintMaterials.length) return;
   for (const entry of paintMaterials) {
-    if (paint == null) {
-      entry.mat.color.copy(entry.origColor);
-    } else {
-      entry.mat.color.setHex(paint);
-    }
+    if (paint == null) entry.mat.color.copy(entry.origColor);
+    else entry.mat.color.setHex(paint);
   }
+}
+
+async function getLoadedGltf(glbPath) {
+  let gltf = modelCache.get(glbPath);
+  if (!gltf) {
+    gltf = await new Promise((resolve, reject) => gltfLoader.load(glbPath, resolve, undefined, reject));
+    modelCache.set(glbPath, gltf);
+  }
+  return gltf;
 }
 
 async function load3DVehicle(v) {
   const pill = $('loaderPill');
   pill.style.display = 'block';
   try {
-    let gltf = modelCache.get(v.glb);
-    if (!gltf) {
-      gltf = await new Promise((resolve, reject) => gltfLoader.load(v.glb, resolve, undefined, reject));
-      modelCache.set(v.glb, gltf);
-    }
+    const gltf = await getLoadedGltf(v.glb);
     if (currentCarGroup) scene.remove(currentCarGroup);
 
     const root = gltf.scene.clone(true);
     const box = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
     box.getSize(size);
-    box.getCenter(center);
 
     const maxDim = Math.max(size.x, size.z, 0.01);
     const targetLen = v.yid === 'bike' ? 2.4 : 4.25;
-    const scale = targetLen / maxDim;
-    root.scale.setScalar(scale);
+    root.scale.setScalar(targetLen / maxDim);
 
-    // Recompute scaled bounds to sit cleanly on turntable (y = 0.09)
     const sBox = new THREE.Box3().setFromObject(root);
     const sCenter = new THREE.Vector3();
     const sSize = new THREE.Vector3();
@@ -498,9 +607,11 @@ async function load3DVehicle(v) {
     sBox.getSize(sSize);
     root.position.set(-sCenter.x, 0.09 - sBox.min.y, -sCenter.z);
 
-    // Collect paint materials for live recoloring
     paintMaterials = [];
+    doorNode = null;
     root.traverse(obj => {
+      const nm = (obj.name || '').toLowerCase();
+      if (!doorNode && (nm.includes('door_fl') || nm.includes('door_l'))) doorNode = obj;
       if (obj.isMesh && obj.material) {
         obj.castShadow = true;
         obj.receiveShadow = true;
@@ -517,15 +628,30 @@ async function load3DVehicle(v) {
       }
     });
 
-    // Raycast down to find exact flush roof height (ignoring antennas)
+    // Multi-point raycast to find flat roof height & center Z (never over windshield)
     root.updateMatrixWorld(true);
-    const raycaster = new THREE.Raycaster(new THREE.Vector3(0, 5, 0.15), new THREE.Vector3(0, -1, 0));
-    const hits = raycaster.intersectObject(root, true);
-    const flushRoofY = hits.length > 0 ? hits[0].point.y : (0.09 + sSize.y * 0.92);
+    const raycaster = new THREE.Raycaster();
+    let bestY = 0.09 + sSize.y * 0.92;
+    let bestZ = 0.35;
+    const samples = [];
+    for (let z = -0.1; z <= 0.85; z += 0.15) {
+      raycaster.set(new THREE.Vector3(0, 5, z), new THREE.Vector3(0, -1, 0));
+      const hits = raycaster.intersectObject(root, true);
+      if (hits.length > 0 && hits[0].point.y > sSize.y * 0.72) {
+        samples.push({ z, y: hits[0].point.y });
+      }
+    }
+    if (samples.length > 0) {
+      samples.sort((a, b) => b.y - a.y);
+      const maxY = samples[0].y;
+      const flat = samples.filter(s => Math.abs(s.y - maxY) < 0.08);
+      bestY = maxY;
+      bestZ = flat.reduce((acc, s) => acc + s.z, 0) / flat.length;
+    }
 
     const wrapper = new THREE.Group();
     wrapper.add(root);
-    roofGroup = buildRoofGroup(flushRoofY, Math.min(sSize.x, sSize.z), Math.max(sSize.x, sSize.z));
+    roofGroup = buildRoofGroup(bestY - 0.01, bestZ, Math.min(sSize.x, sSize.z), Math.max(sSize.x, sSize.z));
     wrapper.add(roofGroup);
 
     currentCarGroup = wrapper;
@@ -537,6 +663,54 @@ async function load3DVehicle(v) {
   } finally {
     pill.style.display = 'none';
   }
+}
+
+/* ===== Pure GLB Thumbnail Renderer (zero background/UI) ===== */
+async function generateGlbThumbnails() {
+  const thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  thumbRenderer.setSize(220, 124);
+  thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+  thumbRenderer.toneMappingExposure = 1.25;
+
+  const tScene = new THREE.Scene();
+  tScene.environment = roomEnvTex;
+  tScene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
+  const tLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+  tLight.position.set(4, 6, 5);
+  tScene.add(tLight);
+
+  const tCam = new THREE.PerspectiveCamera(36, 220 / 124, 0.1, 50);
+  tCam.position.set(3.2, 1.35, 3.6);
+  tCam.lookAt(0, 0.45, 0);
+
+  const renderedByGlb = new Map();
+  for (const v of ALL) {
+    try {
+      let dataUrl = renderedByGlb.get(v.glb);
+      if (!dataUrl) {
+        const gltf = await getLoadedGltf(v.glb);
+        const obj = gltf.scene.clone(true);
+        const box = new THREE.Box3().setFromObject(obj);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        obj.scale.setScalar(3.4 / Math.max(size.x, size.z, 0.01));
+        const sb = new THREE.Box3().setFromObject(obj);
+        const sc = new THREE.Vector3();
+        sb.getCenter(sc);
+        obj.position.set(-sc.x, -sb.min.y, -sc.z);
+        tScene.add(obj);
+        thumbRenderer.render(tScene, tCam);
+        dataUrl = thumbRenderer.domElement.toDataURL('image/png');
+        tScene.remove(obj);
+        renderedByGlb.set(v.glb, dataUrl);
+      }
+      const imgEl = document.querySelector(`.carbtn[data-i="${v.i}"] img`);
+      if (imgEl) imgEl.src = dataUrl;
+    } catch {
+      // skip if failed
+    }
+  }
+  thumbRenderer.dispose();
 }
 
 function animate() {
@@ -552,16 +726,53 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+/* ===== Boarding Animation on Launch ===== */
+function playBoardingAndLaunch(href) {
+  if (isBoarding) return;
+  isBoarding = true;
+  controls.autoRotate = false;
+  const startPos = driverMesh.position.clone();
+  const targetDoor = new THREE.Vector3(-0.75, 0.09, 0.1);
+  const startTime = performance.now();
+  const duration = 950;
+
+  function step(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    if (t < 0.5) {
+      const k = t / 0.5;
+      driverMesh.position.lerpVectors(startPos, targetDoor, k);
+      driverMesh.position.y = 0.09 + Math.abs(Math.sin(k * Math.PI * 3)) * 0.06;
+      if (doorNode) doorNode.rotation.y = -k * 0.85;
+    } else if (t < 0.85) {
+      const k = (t - 0.5) / 0.35;
+      driverMesh.position.lerpVectors(targetDoor, new THREE.Vector3(-0.25, 0.32, 0.05), k);
+      driverMesh.scale.setScalar(1 - k * 0.35);
+      if (currentCarGroup) currentCarGroup.rotation.z = -0.02 * Math.sin(k * Math.PI);
+    } else {
+      const k = (t - 0.85) / 0.15;
+      driverMesh.visible = false;
+      if (doorNode) doorNode.rotation.y = -(1 - k) * 0.85;
+    }
+    if (t < 1) {
+      requestAnimationFrame(step);
+    } else {
+      window.location.href = href;
+    }
+  }
+  requestAnimationFrame(step);
+}
+
 /* ===== UI & State Logic ===== */
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
 function readSel(){try{return JSON.parse(localStorage.getItem('__blf_sel')||'null')}catch{return null}}
-function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof}))}catch{}}
+function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof,driver:driverGender}))}catch{}}
 function applySaves(){
   if(!sel)return;
   try{
     localStorage.setItem('blf.car',String(sel.i));
     if(paint!=null) localStorage.setItem('blf.paint',String(paint)); else localStorage.removeItem('blf.paint');
     localStorage.setItem('blf.roof',roof);
+    localStorage.setItem('blf.driver',driverGender);
     let s={};try{s=JSON.parse(localStorage.getItem(YE_SAVE)||'{}')||{}}catch{}
     const vid = sel.kind==='ye' ? sel.yid : 'dz-'+sel.id;
     s.vehicle = vid;
@@ -571,7 +782,7 @@ function applySaves(){
     localStorage.setItem(YE_SAVE,JSON.stringify(s));
   }catch{}
 }
-const carImg = v => v.i < 19 ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
+
 const isYeRoute = r => (r.group==='ye') || /yemen-simulator/.test(r.href||'');
 function renderSegs(elId, pct, cls){
   const filled = Math.max(1, Math.min(10, Math.round(pct / 10)));
@@ -581,7 +792,7 @@ function renderSegs(elId, pct, cls){
 function renderStrip(){
   $('strip').innerHTML = ALL.map(v=>`
     <button class="carbtn" data-i="${v.i}">
-      <div class="thumb-wrap"><img class="${v.i<19?'dz-thumb':''}" src="${esc(carImg(v))}" alt="" loading="lazy" decoding="async"></div>
+      <div class="thumb-wrap"><img alt="${esc(v.n)}"></div>
       <span class="nm">${esc(v.n)}</span>
     </button>`).join('');
   $('strip').querySelectorAll('.carbtn').forEach(b=>b.onclick=()=>{
@@ -592,7 +803,7 @@ function renderStrip(){
 
 function pickCar(v, keepLooks){
   sel={...v,kind:v.i>=19?'ye':'dz'};sel.cls=v.cls;
-  if(!keepLooks){ paint=null; roof='luggage'; }
+  if(!keepLooks){ paint=null; roof='none'; }
   $('strip').querySelectorAll('.carbtn').forEach(x=>x.classList.toggle('on',+x.dataset.i===v.i));
   $('vname').textContent=v.n;
   $('vsub').textContent=v.s;
@@ -634,6 +845,17 @@ function renderSwatches(){
     $('roofName').textContent = ROOF_LABELS[roof] || roof;
     apply3DRoof(); applySaves(); saveSel(); refreshLaunch();
   });
+  $('driverRow').querySelectorAll('.roof-btn').forEach(b=>b.onclick=()=>{
+    driverGender = b.dataset.driver;
+    $('driverRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x===b));
+    $('driverName').textContent = DRIVER_LABELS[driverGender];
+    scene.remove(driverMesh);
+    driverMesh = buildDriverMesh(driverGender);
+    driverMesh.position.set(-1.55, 0.09, 0.25);
+    driverMesh.rotation.y = Math.PI * 0.25;
+    scene.add(driverMesh);
+    applySaves(); saveSel();
+  });
 }
 
 async function loadConfig(){
@@ -654,39 +876,72 @@ async function loadConfig(){
   });
 }
 
-function refreshLaunch(){
-  const go=$('golink');
-  if(!sel||!route) return;
-  let href=route.href||'#';
-  if(!isYeRoute(route)){
+function getLaunchHref() {
+  if (!sel || !route) return '#';
+  let href = route.href || '#';
+  if (!isYeRoute(route)) {
     const gameCarIdx = (sel.i >= 19 && !['yem-hilux','yem-bike','yem-alpine','yem-hiace'].includes(sel.id)) ? 19 : sel.i;
-    href+=(href.includes('?')?'&':'?')+'car='+gameCarIdx;
+    href += (href.includes('?') ? '&' : '?') + 'car=' + gameCarIdx;
   }
-  go.href=href;
+  return href;
+}
+
+function refreshLaunch(){
+  if(!sel||!route) return;
   $('selectedMapLabel').textContent = route.km;
   $('comboTxt').textContent = `${sel.n} · ${route.title}`;
 }
 
-$('golink').addEventListener('click',()=>{ applySaves(); if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}} });
-$('breset').onclick=()=>{ if(!sel)return; paint=null; roof='luggage'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
-function getCustomPlates(){try{return JSON.parse(localStorage.getItem('blf.plates')||'{}')}catch{return {}}}
-function getPlateFor(v){const p=getCustomPlates();return p[v.id]||v.plate;}
+$('golink').addEventListener('click',()=>{
+  applySaves();
+  if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
+  playBoardingAndLaunch(getLaunchHref());
+});
 
+$('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
+
+/* ===== Algerian Matricule Builder ===== */
+$('mWilaya').innerHTML = WILAYAS.map(w => `<option value="${w.slice(0,2)}">${w}</option>`).join('');
+for (let y = 2026; y >= 1990; y--) {
+  const opt = document.createElement('option');
+  opt.value = String(y).slice(-2);
+  opt.textContent = String(y);
+  $('mYear').appendChild(opt);
+}
+function updatePlatePreview() {
+  const serial = ($('mSerial').value || '49238').replace(/\D/g,'').padStart(5,'0');
+  const cls = $('mClass').value || '1';
+  const yr = $('mYear').value || '18';
+  const wil = $('mWilaya').value || '16';
+  $('cPlatePreview').textContent = `${serial} ${cls}${yr} ${wil}`;
+}
+['mWilaya','mYear','mClass','mSerial'].forEach(id => $(id).addEventListener('input', updatePlatePreview));
+$('mRand').onclick = () => {
+  $('mSerial').value = String(Math.floor(10000 + Math.random() * 89999));
+  updatePlatePreview();
+};
+function getCustomPlates(){try{return JSON.parse(localStorage.getItem('blf.plates')||'{}')}catch{return {}}}
 $('bmatricule').onclick=()=>{
   if(!sel)return;
   $('cName').textContent=sel.n+' · '+sel.en;
-  $('cPlateInput').value=getPlateFor(sel);
-  $('cKind').textContent=sel.cls;
+  const saved = getCustomPlates()[sel.id] || sel.plate;
+  const parts = saved.trim().split(/\s+/);
+  if (parts.length === 3) {
+    $('mSerial').value = parts[0];
+    $('mClass').value = parts[1].slice(0,1);
+    $('mYear').value = parts[1].slice(1,3);
+    $('mWilaya').value = parts[2].padStart(2,'0');
+  }
+  updatePlatePreview();
   $('cEngine').textContent=sel.eng;
-  $('cYear').textContent=sel.yr;
   $('cMass').textContent=sel.mass+' كغ';
   $('cTop').textContent=sel.top+' كم/س';
   $('matricule').showModal();
 };
 $('cPlateSave').onclick=()=>{
   if(!sel)return;
-  const val=$('cPlateInput').value.trim();
-  if(!val)return;
+  updatePlatePreview();
+  const val=$('cPlatePreview').textContent;
   const plates=getCustomPlates();
   plates[sel.id]=val;
   localStorage.setItem('blf.plates',JSON.stringify(plates));
@@ -699,6 +954,16 @@ function restore(){
   const v=(s&&s.car!=null)?(ALL.find(x=>x.i===s.car)||ALL[0]):ALL[0];
   if(s&&s.paint!=null) paint=s.paint;
   if(s&&s.roof) roof=s.roof;
+  if(s&&s.driver) {
+    driverGender = s.driver;
+    $('driverRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.driver===driverGender));
+    $('driverName').textContent = DRIVER_LABELS[driverGender];
+    scene.remove(driverMesh);
+    driverMesh = buildDriverMesh(driverGender);
+    driverMesh.position.set(-1.55, 0.09, 0.25);
+    driverMesh.rotation.y = Math.PI * 0.25;
+    scene.add(driverMesh);
+  }
   pickCar(v, Boolean(s&&s.car!=null));
   if(s&&s.paint!=null) $('paintName').textContent='#'+s.paint.toString(16).padStart(6,'0').toUpperCase();
   $('roofName').textContent=ROOF_LABELS[roof]||roof;
@@ -710,7 +975,12 @@ function restore(){
   if(mapBtns.length>0) mapBtns[ix>=0?ix:0].click();
 }
 
-loadConfig().then(()=>{renderStrip();renderSwatches();restore();});
+loadConfig().then(()=>{
+  renderStrip();
+  renderSwatches();
+  restore();
+  generateGlbThumbnails();
+});
 </script>
 <script>
 (async()=>{try{

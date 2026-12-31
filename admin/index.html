@@ -139,6 +139,39 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
 </style>
 </head>
 <body>
+<div id="adminLock" style="position:fixed;inset:0;z-index:999;background:rgba(11,17,23,.97);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="width:360px;max-width:100%;text-align:center;">
+    <h2 style="justify-content:center;">🔐 لوحة التحكم</h2>
+    <p style="color:var(--dim);font-size:13.5px;margin:0 0 14px;">أدخل كلمة المرور للمتابعة (الافتراضية: <code>1234</code>)</p>
+    <input type="password" id="lockPinInput" placeholder="كلمة المرور" style="text-align:center;font-size:16px;letter-spacing:3px;margin-bottom:12px;">
+    <div id="lockPinErr" style="color:var(--err);font-size:12.5px;min-height:18px;margin-bottom:8px;"></div>
+    <button class="primary" id="lockPinBtn" style="width:100%;">دخول</button>
+  </div>
+</div>
+<script>
+(async()=>{
+  const lock=document.getElementById('adminLock');
+  const inp=document.getElementById('lockPinInput');
+  const err=document.getElementById('lockPinErr');
+  let expected='1234';
+  try{
+    const cfg=await(await fetch('/config.json')).json();
+    if(cfg&&cfg.admin&&cfg.admin.pin) expected=String(cfg.admin.pin);
+  }catch{}
+  if(sessionStorage.getItem('blf_admin_ok')===expected){ lock.remove(); return; }
+  const check=()=>{
+    if(inp.value.trim()===expected){
+      sessionStorage.setItem('blf_admin_ok',expected);
+      lock.remove();
+    }else{
+      err.textContent='كلمة المرور غير صحيحة';
+      inp.focus();
+    }
+  };
+  document.getElementById('lockPinBtn').onclick=check;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+})();
+</script>
 <header>
   <div class="logo"><span class="mark">B</span><span>Bla<b>Franat</b> <span style="color:var(--dim2);font-weight:400;font-size:13px">· لوحة التحكم</span></span></div>
   <span class="dot" title="الخادم يعمل"></span>
