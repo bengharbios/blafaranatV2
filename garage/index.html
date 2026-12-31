@@ -35,7 +35,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 #garage-3d{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #garage-3d:active{cursor:grabbing}
 
-.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 132px}
+.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:70px 18px 132px}
 .interactive{pointer-events:auto}
 
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -162,7 +162,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 .toast.show{transform:translate(-50%,0);opacity:1}
 
 @media(max-width:960px){
-  .hud-layer{padding:10px 10px 128px}
+  .hud-layer{padding:62px 10px 128px}
   .stage-panels{flex-direction:column;align-items:stretch;justify-content:flex-end;overflow-y:auto;pointer-events:none}
   .car-card,.maps-card{width:100%;max-height:245px}
   .drag-hint{display:none}
@@ -365,15 +365,11 @@ const thumbCache = new Map();
 function getFavs() { try { return JSON.parse(localStorage.getItem('blf.favs') || '[]'); } catch { return []; } }
 function saveFavs(arr) { localStorage.setItem('blf.favs', JSON.stringify(arr)); }
 function getHealth() {
-  const v = Number(localStorage.getItem('blf.engine'));
-  if (!Number.isFinite(v) || localStorage.getItem('blf.engine') === null) {
-    localStorage.setItem('blf.engine', '100');
-    return 100;
-  }
-  return Math.max(0, Math.min(100, Math.round(v)));
+  return sel ? getVState(sel.id).engine : 100;
 }
 function setHealth(val) {
   const clean = Math.max(0, Math.min(100, Math.round(val)));
+  if (sel) setVState(sel.id, { engine: clean });
   localStorage.setItem('blf.engine', String(clean));
   renderSegs('fEngine', clean, 'br');
   $('tEngine').textContent = clean;
@@ -406,19 +402,36 @@ function setPurse(val) {
   localStorage.setItem('tekhyat.purse', String(clean));
   $('purseVal').textContent = clean.toLocaleString('fr-FR');
 }
+function getAllVState() {
+  try { return JSON.parse(localStorage.getItem('blf.vstate') || '{}'); } catch { return {}; }
+}
+function getVState(carId) {
+  const all = getAllVState();
+  return { fuel: 100, engine: 100, km: 0, ...(all[carId] || {}) };
+}
+function setVState(carId, patch) {
+  const all = getAllVState();
+  all[carId] = { ...getVState(carId), ...patch };
+  localStorage.setItem('blf.vstate', JSON.stringify(all));
+}
+function getAllLooks() {
+  try { return JSON.parse(localStorage.getItem('blf.looks') || '{}'); } catch { return {}; }
+}
+function saveCarLook(carId, paintVal, roofVal) {
+  const all = getAllLooks();
+  all[carId] = { paint: paintVal, roof: roofVal };
+  localStorage.setItem('blf.looks', JSON.stringify(all));
+}
 function getFuel() {
-  const v = Number(localStorage.getItem('blf.fuel'));
-  if (!Number.isFinite(v) || localStorage.getItem('blf.fuel') === null) {
-    localStorage.setItem('blf.fuel', '100');
-    return 100;
-  }
-  return Math.max(0, Math.min(100, Math.round(v)));
+  return sel ? getVState(sel.id).fuel : 100;
 }
 function setFuel(val) {
   const clean = Math.max(0, Math.min(100, Math.round(val)));
+  if (sel) setVState(sel.id, { fuel: clean });
   localStorage.setItem('blf.fuel', String(clean));
   renderSegs('fFuel', clean, 'fu');
   $('tFuel').textContent = clean;
+  updateStatusBadge();
 }
 function getUpgrades() {
   try { return JSON.parse(localStorage.getItem('blf.upgrades') || '{}'); } catch { return {}; }
@@ -584,16 +597,21 @@ function createPlateTexture(plateText) {
 function apply3DPlate(plateText) {
   if (!plateNodes.length) return;
   const tex = createPlateTexture(plateText);
+  const plateMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
   for (const node of plateNodes) {
-    node.traverse(o => {
-      if (o.isMesh) {
-        o.material = new THREE.MeshStandardMaterial({
-          map: tex,
-          roughness: 0.35,
-          metalness: 0.1,
-        });
-      }
-    });
+    const oldOverlay = node.getObjectByName('plateOverlay');
+    if (oldOverlay) node.remove(oldOverlay);
+    const box = new THREE.Box3().setFromObject(node);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const w = Math.max(0.38, Math.min(0.56, size.x || 0.48));
+    const h = Math.max(0.095, Math.min(0.14, size.y || 0.11));
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plateMat);
+    plane.name = 'plateOverlay';
+    const isFront = (node.name || '').toLowerCase().includes('front');
+    plane.position.set(0, 0, isFront ? -(size.z / 2 + 0.012) : (size.z / 2 + 0.012));
+    if (!isFront) plane.rotation.y = Math.PI;
+    node.add(plane);
   }
 }
 
@@ -962,7 +980,11 @@ $('bfav').onclick = () => {
 
 function pickCar(v, keepLooks){
   sel={...v,kind:v.i>=19?'ye':'dz'};sel.cls=v.cls;
-  if(!keepLooks){ paint=null; roof='none'; }
+  const savedLook = getAllLooks()[v.id];
+  if(!keepLooks){
+    paint = savedLook ? (savedLook.paint ?? null) : null;
+    roof = savedLook ? (savedLook.roof || 'none') : 'none';
+  }
   $('strip').querySelectorAll('.carbtn').forEach(x=>x.classList.toggle('on',+x.dataset.i===v.i));
   $('vname').textContent=v.n;
   $('bfav').classList.toggle('on', getFavs().includes(v.id));
@@ -970,11 +992,22 @@ function pickCar(v, keepLooks){
   $('vcount').textContent=`${String(v.i+1).padStart(2,'0')} / 27`;
   $('plateBadge').textContent = getPlateFor(v);
   updateStatsUI(v);
-  if(!keepLooks){
+  setFuel(getFuel());
+  setHealth(getHealth());
+
+  const hasFixedRoof = HAS_BUILTIN_ROOF.has(v.id);
+  $('roofRow').style.opacity = hasFixedRoof ? '0.45' : '1';
+  $('roofRow').style.pointerEvents = hasFixedRoof ? 'none' : 'auto';
+  $('roofName').textContent = hasFixedRoof ? (v.yid === 'bike' ? 'غير متاح' : 'مدمج في الهيكل') : (ROOF_LABELS[roof] || 'بدون شبك');
+  $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
+
+  if(paint != null){
+    const pObj = PAINTS.find(p => p.v === paint);
+    $('paintName').textContent = pObj ? pObj.n : '#' + paint.toString(16).padStart(6,'0').toUpperCase();
+    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', pObj && PAINTS[+x.dataset.k]?.v === paint));
+  } else {
     $('paintName').textContent='الأصلي';
     $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.k==='0'));
-    $('roofName').textContent=ROOF_LABELS[roof];
-    $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
   }
   applySaves(); refreshLaunch(); saveSel();
   load3DVehicle(v);
@@ -989,6 +1022,7 @@ function renderSwatches(){
     $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
     $('paintName').textContent=p.n;
     paint = p.v==null ? null : p.v;
+    if(sel) saveCarLook(sel.id, paint, roof);
     apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
   });
   const cp = $('customPaint');
@@ -996,12 +1030,14 @@ function renderSwatches(){
     paint = parseInt(cp.value.slice(1), 16);
     $('paintName').textContent = cp.value.toUpperCase();
     $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));
+    if(sel) saveCarLook(sel.id, paint, roof);
     apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
   };
   $('roofRow').querySelectorAll('.roof-btn').forEach(b=>b.onclick=()=>{
     roof = b.dataset.roof;
     $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x===b));
     $('roofName').textContent = ROOF_LABELS[roof] || roof;
+    if(sel) saveCarLook(sel.id, paint, roof);
     apply3DRoof(); applySaves(); saveSel(); refreshLaunch();
   });
 }
@@ -1096,7 +1132,7 @@ $('golink').addEventListener('click',()=>{
   window.location.href = getLaunchHref();
 });
 
-$('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
+$('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; saveCarLook(sel.id, null, 'none'); pickCar(sel, true); toast('↺ تم استعادة الإعدادات الافتراضية'); };
 
 /* ===== Algerian Matricule Builder ===== */
 $('mWilaya').innerHTML = WILAYAS.map(w => `<option value="${w.slice(0,2)}">${w}</option>`).join('');
