@@ -1128,6 +1128,7 @@ $('golink').addEventListener('click',()=>{
   setFuel(Math.max(5, fuel - 10));
   setHealth(Math.max(15, eng - 5));
   applySaves();
+  try{ sessionStorage.setItem('blf_autostart','1'); }catch{}
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
   window.location.href = getLaunchHref();
 });

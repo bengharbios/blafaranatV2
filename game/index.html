@@ -115,8 +115,14 @@
           try { g.select(car); } catch {}
           const name = document.getElementById('cname')?.textContent?.trim();
           if (name && name !== '') {
-            // تأكيد نهائي بعد استقرار العرض
-            setTimeout(() => { try { g.select(car); } catch {} }, 400);
+            // تأكيد نهائي بعد استقرار العرض ثم بدء القيادة إذا أتى اللاعب من الكراج الموحد
+            setTimeout(() => {
+              try { g.select(car); } catch {}
+              if (sessionStorage.getItem('blf_autostart') === '1') {
+                sessionStorage.removeItem('blf_autostart');
+                try { g.action('enter'); } catch {}
+              }
+            }, 400);
             return;
           }
           setTimeout(() => applyCar(n + 1), 450);

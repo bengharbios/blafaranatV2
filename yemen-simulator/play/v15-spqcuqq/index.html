@@ -1110,27 +1110,16 @@ new MutationObserver((_, watch) => {
 })();
 </script>
 
-<!-- Unified Driving HUD + Rearview Mirror (طروفيزور) matching Algiers/Oran maps -->
+<!-- Unified Driving HUD matching Algiers/Oran maps (uses built-in real 3D WebGL mirror) -->
 <style>
 #blf-unified-hud{position:fixed;top:58px;inset-inline:14px;z-index:85;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:Cairo,system-ui,sans-serif}
 body[data-screen="play"] #blf-unified-hud,body[data-screen="drive"] #blf-unified-hud{display:flex}
-#blf-mirror-wrap{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:86;display:none;flex-direction:column;align-items:center;pointer-events:none}
-body[data-screen="play"] #blf-mirror-wrap,body[data-screen="drive"] #blf-mirror-wrap{display:flex}
-.blf-mirror-bezel{width:240px;height:66px;border-radius:14px 14px 20px 20px;background:#0b1117;border:2.5px solid #334155;box-shadow:0 10px 26px rgba(0,0,0,.6);overflow:hidden;position:relative}
-#blf-mirror-canvas{width:100%;height:100%;display:block;filter:brightness(0.92) contrast(1.08)}
-.blf-mirror-label{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9.5px;color:rgba(239,184,76,.85);background:rgba(11,17,23,.7);padding:0 7px;border-radius:6px;letter-spacing:.5px}
 .blf-hud-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:auto}
 .blf-hud-btn{border:1px solid rgba(255,255,255,.16);background:rgba(16,24,31,.82);color:#f8fafc;backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .blf-hud-btn:hover{border-color:#efb84c;color:#efb84c}
 .blf-hud-stat{border:1px solid rgba(239,184,76,.35);background:rgba(16,24,31,.85);color:#efb84c;border-radius:10px;padding:5px 10px;font:800 12px Cairo,system-ui,sans-serif}
-@media(max-width:720px){.blf-mirror-bezel{width:170px;height:48px}#blf-unified-hud{top:52px;inset-inline:8px}}
+@media(max-width:720px){#blf-unified-hud{top:52px;inset-inline:8px}}
 </style>
-<div id="blf-mirror-wrap">
-  <div class="blf-mirror-bezel">
-    <canvas id="blf-mirror-canvas" width="240" height="66"></canvas>
-    <span class="blf-mirror-label">طروفيزور</span>
-  </div>
-</div>
 <div id="blf-unified-hud">
   <div class="blf-hud-group">
     <a class="blf-hud-btn" href="/garage/">🏠 الكراج الموحّد</a>
@@ -1160,20 +1149,22 @@ body[data-screen="play"] #blf-mirror-wrap,body[data-screen="drive"] #blf-mirror-
       setTimeout(() => window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code.replace('Key','').toLowerCase(), bubbles: true })), 120);
     });
   });
-  const mCanvas = document.getElementById('blf-mirror-canvas');
-  const mCtx = mCanvas?.getContext('2d');
-  const worldCanvas = document.getElementById('world');
-  function drawMirror() {
-    requestAnimationFrame(drawMirror);
-    if (!mCtx || !worldCanvas || !worldCanvas.width) return;
+
+  // Unified entry from /garage/: automatically launch road when arriving from unified garage
+  let autoDone = false;
+  const obs = new MutationObserver(() => {
+    if (autoDone) return;
     const scr = document.body?.dataset?.screen;
-    if (scr !== 'play' && scr !== 'drive') return;
-    mCtx.save();
-    mCtx.scale(-1, 1);
-    mCtx.drawImage(worldCanvas, worldCanvas.width * 0.25, worldCanvas.height * 0.35, worldCanvas.width * 0.5, worldCanvas.height * 0.25, -240, 0, 240, 66);
-    mCtx.restore();
-  }
-  drawMirror();
+    if (scr === 'title' && sessionStorage.getItem('blf_autostart') === '1') {
+      const startBtn = document.getElementById('start');
+      if (startBtn) {
+        autoDone = true;
+        sessionStorage.removeItem('blf_autostart');
+        setTimeout(() => startBtn.click(), 250);
+      }
+    }
+  });
+  obs.observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
 })();
 </script>
 </body>
