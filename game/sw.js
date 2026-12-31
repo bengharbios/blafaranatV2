@@ -1,8 +1,8 @@
 // Increment the revision when shipping changes to any offline asset.
 const prefix = 'tekhyat-n11:' + self.registration.scope + ':';
 const mobile = new URL(self.location).searchParams.has('phone');
-const previous = prefix + (mobile ? '23-mobile' : '23');
-const version = prefix + (mobile ? '24-mobile' : '24');
+const previous = prefix + (mobile ? '24-mobile' : '24');
+const version = prefix + (mobile ? '25-mobile' : '25');
 const shell = [
   // Pages redirects index.html to the directory. Cache the final URL for navigation.
   "./",

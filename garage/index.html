@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10181f">
+<title>الكراج الموحّد | بلا فرانات</title>
+<link rel="icon" href="/bo7/icon.a00a7834d4.svg">
+<style>
+@font-face{font-family:Cairo;src:url(/fonts/cairo-1.woff2) format('woff2');font-display:swap}
+@font-face{font-family:CairoL;src:url(/fonts/cairo-2.woff2) format('woff2');font-display:swap}
+:root{--ink:#10181f;--panel:#16212b;--line:#263747;--gold:#efb84c;--txt:#f6efe2;--dim:#9fb0ba;--ok:#55e6c2}
+*{box-sizing:border-box}
+body{margin:0;background:
+ radial-gradient(1100px 520px at 85% -10%, rgba(239,184,76,.08), transparent 60%),
+ radial-gradient(900px 500px at 8% 110%, rgba(168,118,255,.05), transparent 60%),
+ var(--ink);color:var(--txt);font:500 16px/1.8 Cairo,CairoL,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:84px 22px 70px}
+h1{font-size:clamp(26px,4.5vw,40px);font-weight:900;margin:0 0 6px;text-align:center}
+h1 b{color:var(--gold)}
+.sub{text-align:center;color:var(--dim);margin:0 auto 10px;max-width:640px;font-size:15.5px}
+.pickbar{position:sticky;top:46px;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+ margin:18px auto 30px;padding:12px 18px;background:rgba(18,28,39,.92);border:1px solid var(--line);border-radius:16px;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:760px}
+.pickbar .sel{display:flex;align-items:center;gap:10px;font-weight:800}
+.pickbar .sel img{width:64px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.pickbar .go{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pickbar a{color:#141c24;background:linear-gradient(135deg,var(--gold),#d99a2b);font-weight:800;font-size:13.5px;
+ border-radius:22px;padding:6px 16px;text-decoration:none;white-space:nowrap}
+.pickbar a.ghost{background:var(--panel);color:var(--gold);border:1px solid var(--line)}
+.pickbar a[hidden]{display:none}
+.group{margin:30px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.group h2{font-size:19px;font-weight:800;margin:0}
+.group .hint{color:var(--dim);font-size:13px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+ cursor:pointer;transition:.18s;text-align:start;color:inherit;display:block;padding:0;border-width:1.5px}
+.card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.card.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(239,184,76,.16)}
+.card img{width:100%;aspect-ratio:25/14;object-fit:cover;display:block;background:#0b1117}
+.card .nm{padding:10px 13px 12px;font-weight:800;font-size:14.5px;line-height:1.5}
+.card .nm small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.card .tag{position:absolute;top:9px;inset-inline-end:9px;background:rgba(11,17,23,.85);color:var(--dim);
+ border:1px solid var(--line);border-radius:14px;padding:1px 10px;font-size:11px;backdrop-filter:blur(4px)}
+.card.on .tag{color:var(--gold);border-color:rgba(239,184,76,.4)}
+.empty{color:var(--dim);text-align:center;padding:30px;border:1px dashed var(--line);border-radius:14px}
+footer{max-width:1180px;margin:46px auto 0;padding:18px 22px 44px;color:var(--dim);font-size:13px;text-align:center}
+footer a{color:var(--gold);text-decoration:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,96px);background:#1e2d3c;border:1px solid var(--gold);
+ border-radius:12px;padding:12px 24px;z-index:99;transition:.28s;opacity:0}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:640px){main{padding-top:74px}.pickbar{position:static}}
+</style>
+</head>
+<body>
+<main>
+  <h1>الكراج الموحّد · <b>27 مركبة</b></h1>
+  <p class="sub">كراج واحد لكل الطرق. اختر مركبتك مرة واحدة — تُحفظ تلقائياً وتنتقل معك إلى أي طريق تفتحه من صفحة <a href="/maps/" style="color:var(--gold)">الخرائط</a>.</p>
+
+  <div class="pickbar">
+    <span class="sel" id="selinfo">لم تختر مركبة بعد</span>
+    <span class="go" id="golinks"></span>
+  </div>
+
+  <div class="group"><h2>🚗 سيارات الكراج — طرق العاصمة ووهران</h2><span class="hint">19 سيارة · تعمل على الصابلات وباب الواد ووهران</span></div>
+  <div class="grid" id="dzcars"></div>
+
+  <div class="group"><h2>🛻 مركبات الولايات — الهضاب والعقبات</h2><span class="hint">8 مركبات · تعمل على سطيف وتيكجدة وغوفي</span></div>
+  <div class="grid" id="yecars"></div>
+</main>
+<footer>
+  🚗 اختيارك يُحفظ في متصفحك ويحمل تلقائياً في الطريق التالي · <a href="/maps/">اختر طريقك الآن</a>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+// الكراج الموحّد — بيانات المركبات من المحركين مباشرة
+const DZ = [
+  {i:0, id:'golf75r', n:'Volkswagen Golf 7.5 R', s:'310 حصان · دفع رباعي'},
+  {i:1, id:'golf85r', n:'Volkswagen Golf 8.5 R', s:'333 حصان · دفع رباعي'},
+  {i:2, id:'golf7', n:'Volkswagen Golf 7.5', s:'ديزل يومي'},
+  {i:3, id:'clio4-gtline', n:'Renault Clio 4', s:'اقتصادية رشيقة'},
+  {i:4, id:'ibiza-fr', n:'SEAT Ibiza FR', s:'1.4 تيربو'},
+  {i:5, id:'peugeot-208-gtline', n:'Peugeot 208', s:'1.2 تيربو'},
+  {i:6, id:'polo-mk6', n:'Volkswagen Polo', s:'خفيفة وذكية'},
+  {i:7, id:'leon-fr', n:'SEAT León', s:'2.0 ديزل'},
+  {i:8, id:'cupra', n:'SEAT León Cupra', s:'300 حصان'},
+  {i:9, id:'audi-rs3', n:'Audi RS3', s:'2.5 تيربو · 5 سلندر'},
+  {i:10, id:'audi-a3-8v', n:'Audi A3 Sportback', s:'2.0 ديزل'},
+  {i:11, id:'renault-symbol', n:'Renault Symbol', s:'سيارة الشعب'},
+  {i:12, id:'picanto-gtline', n:'Kia Picanto', s:'صغيرة داخل المدن'},
+  {i:13, id:'doblo-2025', n:'Fiat Doblo 2025', s:'عائلية واسعة'},
+  {i:14, id:'renault-master', n:'Renault Master', s:'نقل ثقيل'},
+  {i:15, id:'geely-coolray', n:'Geely Coolray', s:'1.5 تيربو'},
+  {i:16, id:'mg5', n:'MG 5', s:'سيدان أنيقة'},
+  {i:17, id:'hatch-ace', n:'Ace 1.4', s:'هاتش شعبية'},
+  {i:18, id:'hatch-milano', n:'Milano 95', s:'كلاسيكية خفيفة'},
+];
+const YE = [
+  {id:'hilux', n:'غمارتين', s:'بيك أب دبل كاب', img:'car-double-cab'},
+  {id:'bike', n:'المتر', s:'دراجة نارية', img:'car-motorcycle'},
+  {id:'wagon', n:'العائلية', s:'سيدان واسعة', img:'car-family'},
+  {id:'alpine', n:'دفع رباعي', s:'4×4 جبلي', img:'car-4x4'},
+  {id:'patrol', n:'الرحّالة', s:'SUV كبير', img:'car-trail'},
+  {id:'hiace', n:'باص ركاب', s:'نقل جماعي', img:'car-minibus'},
+  {id:'truck', n:'شاحنة نقل', s:'شاحنة كبيرة', img:'car-truck'},
+  {id:'shas', n:'غمارة 2026', s:'بيك أب سنجل كاب', img:'car-single-cab'},
+];
+const DZ_ROUTES = [
+  ['/game/?map=n11', 'الصابلات'],
+  ['/game/?map=vallon', 'باب الواد'],
+  ['/game/?map=oran', 'وهران'],
+];
+const YE_ROUTES = [
+  ['/yemen-simulator/play/v15-spqcuqq/?road=hizyaz', 'سطيف'],
+  ['/yemen-simulator/play/v15-spqcuqq/?road=thirah', 'تيكجدة'],
+  ['/yemen-simulator/play/v15-spqcuqq/?road=hayjat', 'غوفي'],
+];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const YE_SAVE = 'yemen-simulator-day6-drive-v2';
+const DZ_SAVE = 'blf.car';
+
+function readSel() {
+  try { return JSON.parse(localStorage.getItem('__blf_sel') || 'null'); } catch { return null; }
+}
+function saveSel(sel) {
+  try { localStorage.setItem('__blf_sel', JSON.stringify(sel)); } catch {}
+}
+function applyToEngines(sel) {
+  try {
+    if (sel?.kind === 'dz') {
+      localStorage.setItem(DZ_SAVE, String(sel.i));
+    } else if (sel?.kind === 'ye') {
+      let save = {};
+      try { save = JSON.parse(localStorage.getItem(YE_SAVE) || '{}') || {}; } catch {}
+      save.vehicle = sel.id;
+      localStorage.setItem(YE_SAVE, JSON.stringify(save));
+    }
+  } catch {}
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+let sel = readSel();
+
+function renderPick() {
+  const info = document.getElementById('selinfo');
+  const links = document.getElementById('golinks');
+  if (!sel) { info.textContent = 'لم تختر مركبة بعد'; links.innerHTML = ''; return; }
+  const img = sel.kind === 'dz'
+    ? `/img/cars/car${sel.i}.png`
+    : `/yemen-simulator/img/${sel.img}.webp`;
+  info.innerHTML = `<img src="${esc(img)}" alt=""><span>${esc(sel.n)}</span>`;
+  const routes = sel.kind === 'dz' ? DZ_ROUTES : YE_ROUTES;
+  const param = sel.kind === 'dz' ? (u => u + (u.includes('?') ? '&' : '?') + 'car=' + sel.i) : (u => u);
+  links.innerHTML = routes.map(([u, t]) =>
+    `<a href="${esc(param(u))}">قُد في ${esc(t)} ↗</a>`).join('') +
+    `<a class="ghost" href="/maps/">كل الطرق</a>`;
+}
+
+function card(v, kind) {
+  const isSel = sel && sel.kind === kind && (kind === 'dz' ? sel.i === v.i : sel.id === v.id);
+  const img = kind === 'dz' ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
+  const tag = kind === 'dz' ? 'طرق العاصمة' : 'الولايات';
+  return `<button class="card${isSel ? ' on' : ''}" data-kind="${kind}" data-i="${v.i}" data-id="${v.id}" data-n="${esc(v.n)}" data-img="${v.img}">
+    <img src="${esc(img)}" alt="" loading="lazy" decoding="async">
+    <span class="tag">${tag}</span>
+    <span class="nm">${esc(v.n)}<small>${esc(v.s)}</small></span>
+  </button>`;
+}
+document.getElementById('dzcars').innerHTML = DZ.map(v => card(v, 'dz')).join('');
+document.getElementById('yecars').innerHTML = YE.map(v => card(v, 'ye')).join('');
+
+document.querySelectorAll('.card').forEach(c => c.onclick = () => {
+  const kind = c.dataset.kind;
+  const v = kind === 'dz'
+    ? DZ.find(x => x.i === +c.dataset.i)
+    : YE.find(x => x.id === c.dataset.id);
+  sel = { kind, i: v.i, id: v.id, n: v.n, img: v.img };
+  saveSel(sel); applyToEngines(sel); renderPick();
+  document.querySelectorAll('.card').forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  toast('✅ اختيرت: ' + v.n + ' — تُحمل تلقائياً في الطريق التالي');
+});
+renderPick();
+</script>
+<script defer src="/customizer.js"></script>
+</body>
+</html>

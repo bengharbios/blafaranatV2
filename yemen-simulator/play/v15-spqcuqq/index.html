@@ -16,15 +16,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1b1d1c" />
-    <title>محاكي اليمن · ذمار — طرق اليمن V15 · Dhamar</title>
+    <title>محاكي الولايات · عين ولمان — طرق الولايات V15 · Dhamar</title>
     <link rel="canonical" href="/yemen-simulator/yemen-simulator/play/">
     <meta name="game-version" content="15.0.0" />
     <meta name="ysr-version" content="13.0.4" />
-    <meta name="description" content="سُق على طرق اليمن الحقيقية، من متصفحك ومجانًا." />
+    <meta name="description" content="سُق على طرق الولايات الجبلية، من متصفحك ومجانًا." />
     <link rel="icon" type="image/png" href="/yemen-simulator/play/v15-spqcuqq/icon.png" />
     <link rel="apple-touch-icon" href="/yemen-simulator/play/v15-spqcuqq/icon.png" />
-    <meta property="og:title" content="محاكي اليمن · ذمار — طرق اليمن V15 · Dhamar" />
-    <meta property="og:description" content="سُق على طرق اليمن الحقيقية، من متصفحك ومجانًا." />
+    <meta property="og:title" content="محاكي الولايات · عين ولمان — طرق الولايات V15 · Dhamar" />
+    <meta property="og:description" content="سُق على طرق الولايات الجبلية، من متصفحك ومجانًا." />
     <meta property="og:image" content="/yemen-simulator/yemen-simulator/play/v15-spqcuqq/cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     
@@ -54,13 +54,13 @@
     
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="بلا فرانات · اليمن" />
+    <meta name="apple-mobile-web-app-title" content="بلا فرانات · الولايات" />
     
     <script type="module" crossorigin src="/yemen-simulator/play/v15-spqcuqq/assets/index-CjWCYcWd.js"></script>
     <link rel="stylesheet" crossorigin href="/yemen-simulator/play/v15-spqcuqq/assets/index-CvLYxo9P.css">
   </head>
   <body data-screen="loading">
-    <canvas id="world" aria-label="طريق عقبة ثرة الجبلي"></canvas>
+    <canvas id="world" aria-label="طريق عقبة تيكجدة الجبلي"></canvas>
     <div id="loading" role="status">
       <div class="loadPass">
         <svg viewBox="0 0 280 78" aria-hidden="true">
@@ -68,7 +68,7 @@
           <path d="m136 35 25-12 7 6 5-4 28 20m-131-3 19-3 16 7" opacity=".5" />
           <path d="M35 77c33-20 121-7 126-18 4-8-44-3-43-10 1-4 23-8 32-8" stroke-width="3" />
         </svg>
-        <b data-say="game">محاكي اليمن</b>
+        <b data-say="game">محاكي الولايات</b>
         <progress id="loadingProgress" max="100" value="5"></progress>
         <span id="loadingStep">جارٍ تحميل اللعبة…</span>
       </div>
@@ -244,7 +244,7 @@
       <div id="intro">
         <div class="pass">
           <svg viewBox="0 0 48 24" aria-hidden="true"><path d="m2 21 12-15 5 6 8-10 18 19M13 21l6-9 4 5m-3-6 7 1 3-6"/></svg>
-          <span data-say="above">عقبة ثرة</span>
+          <span data-say="above">عقبة تيكجدة</span>
         </div>
         <h1><span data-say="first">نزلة</span> <em data-say="gold">العقبة</em></h1>
         <p id="spec">
@@ -592,7 +592,7 @@
         </div>
         <div id="garageLocked" hidden>
           <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lockIcon"/></svg>مكافأة النزلة</strong>
-          <p>كمّل نزلة عقبة ثرة مرّة واحدة بأي مركبة عشان تفتح <span data-reward-name="short"></span>.</p>
+          <p>كمّل نزلة عقبة تيكجدة مرّة واحدة بأي مركبة عشان تفتح <span data-reward-name="short"></span>.</p>
           <div class="garageLabel"><span>أبعد مسافة لك</span><bdi id="rewardDistance"></bdi></div>
           <progress id="rewardProgress" aria-label="أبعد مسافة لك"></progress>
         </div>
@@ -629,10 +629,10 @@
           <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
         </button>
       </header>
-      <p data-say="guide">انزل عقبة ثرة بأسرع وقت. خفّف قبل كل لفّة وانتبه للسيارات القادمة.</p>
+      <p data-say="guide">انزل عقبة تيكجدة بأسرع وقت. خفّف قبل كل لفّة وانتبه للسيارات القادمة.</p>
       <div class="instructions">
         
-        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#roadIcon"/></svg>افتح «الطريق» واختر على خريطة اليمن الطريق اللي تبغى تسوق فيه.</p>
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#roadIcon"/></svg>افتح «الطريق» واختر على خريطة الولايات الطريق اللي تبغى تسوق فيه.</p>
         
         
         <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#garageIcon"/></svg><span>افتح «الكراج» واختر مركبتك ولونها وتجهيزاتها قبل <span data-say="run">النزلة</span>.</span></p>
@@ -669,7 +669,7 @@
       </dl>
       <details id="credits">
         <summary>الحقوق</summary>
-        <p><span id="songCredits">YSR · راديو اليمن — بلا فرانات</span>
+        <p><span id="songCredits">YSR · راديو الولايات — بلا فرانات</span>
           
           <br />
           لطلبات الترخيص أو إزالة تسجيل، <a href="https://www.instagram.com/madyanmalfi" target="_blank" rel="noopener">راسلنا على إنستغرام</a>.</p>
@@ -815,7 +815,7 @@
     
     <dialog id="radioDialog" aria-labelledby="radioTitle">
       <header>
-        <h2 id="radioTitle">راديو اليمن</h2>
+        <h2 id="radioTitle">راديو الولايات</h2>
         <button id="radioClose" class="icon" aria-label="إغلاق" autofocus>
           <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
         </button>
@@ -889,7 +889,7 @@
     
     <dialog id="playerDialog" aria-labelledby="playerTitle" aria-describedby="nameNotice">
       <header>
-        <div><small data-say="game">عقبة ثرة</small><h2 id="playerTitle">اسم اللاعب</h2></div>
+        <div><small data-say="game">عقبة تيكجدة</small><h2 id="playerTitle">اسم اللاعب</h2></div>
         <button id="playerClose" class="icon" aria-label="إغلاق">
           <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
         </button>
@@ -909,7 +909,7 @@
     
     <dialog id="accountDialog" aria-labelledby="accountTitle">
       <header>
-        <div><small data-say="game">عقبة ثرة</small><h2 id="accountTitle">حساب جديد</h2></div>
+        <div><small data-say="game">عقبة تيكجدة</small><h2 id="accountTitle">حساب جديد</h2></div>
         <button id="accountClose" class="icon" aria-label="إغلاق">
           <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
         </button>
@@ -949,7 +949,7 @@
     
     <dialog id="board" aria-labelledby="boardTitle">
       <header>
-        <div><small data-say="game">عقبة ثرة</small><h2 id="boardTitle">لوحة المتصدرين</h2></div>
+        <div><small data-say="game">عقبة تيكجدة</small><h2 id="boardTitle">لوحة المتصدرين</h2></div>
         <button id="boardClose" class="icon" autofocus aria-label="إغلاق">
           <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
         </button>

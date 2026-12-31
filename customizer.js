@@ -181,7 +181,7 @@
     }
 
     // البوابة: شريط علوي كامل
-    const MAX_INLINE = 3;
+    const MAX_INLINE = 4;
     const inline = items.slice(0, MAX_INLINE);
     const rest = items.slice(MAX_INLINE);
     const link = (i, cls = '') => {

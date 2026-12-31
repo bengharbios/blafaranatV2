@@ -38,7 +38,7 @@ function price() {
     : type === 'shop' ? t('دائمة', 'Permanent') : t('٣٠ يومًا', '30 days')
   if (reach) {
     byId('terms').textContent = result
-      ? t(`السعر المبدئي ${money(item.perThousand)} لكل ألف لاعب. نحسب كل ملف مرة واحدة. نراجع إمكانية تحقيق الهدف قبل الحجز ولا نضمن عدد المشاهدات.`,
+      ? t(`السعر المبدئي ${money(item.perThousand)} لكل ألف لاعب. نحسب كل ملف مرة واحدة. نراجع إمكانية تحقيق الهدف قبل اغسيرةز ولا نضمن عدد المشاهدات.`,
           `Pilot rate of ${money(item.perThousand)} per 1,000 player profiles. We count each profile once and check availability before booking. Reach is an estimate.`)
       : t(`أدخل مبلغًا صحيحًا من ${minBudget} إلى ${maxBudget} دولار.`, `Enter a whole dollar amount from ${money(minBudget)} to ${money(maxBudget)}.`)
   } else {
@@ -76,7 +76,7 @@ function normalized() {
 function valid() {
   if (!fields.business.value.trim()) fields.business.setCustomValidity(t('أدخل اسم نشاطك.', 'Enter your business name.'))
   if (channel === 'whatsapp' && !/^\+[1-9]\d{7,14}$/.test(normalized()))
-    contact.setCustomValidity(t('اكتب رمز الدولة مع الرقم، مثل ‎+967‎ لليمن.', 'Include the country code, such as +967 for Yemen.'))
+    contact.setCustomValidity(t('اكتب رمز الدولة مع الرقم، مثل ‎+967‎ لليمن.', 'Include the country code, such as +967 for the Wilayas.'))
   if (channel === 'instagram' && !/^@(?!\.)(?!.*\.\.)(?!.*\.$)[a-zA-Z0-9._]{1,30}$/.test(normalized()))
     contact.setCustomValidity(t('اكتب اسم المستخدم فقط بدون رابط الحساب.', 'Enter the username without the profile URL.'))
   return form.reportValidity()
@@ -105,7 +105,7 @@ form.addEventListener('submit', async event => {
     const reply = await response.json()
     if (!/^YS-[0-9A-F]{12}$/.test(reply.id)) throw Error('Invalid receipt')
     byId('reference').textContent = reply.id
-    byId('confirmation').textContent = t('سنتواصل معك عبر ' + (channel === 'whatsapp' ? 'واتساب' : 'إنستغرام') + ' لتأكيد التفاصيل قبل الحجز. لا يلزم الدفع الآن.',
+    byId('confirmation').textContent = t('سنتواصل معك عبر ' + (channel === 'whatsapp' ? 'واتساب' : 'إنستغرام') + ' لتأكيد التفاصيل قبل اغسيرةز. لا يلزم الدفع الآن.',
       'We’ll follow up on ' + (channel === 'whatsapp' ? 'WhatsApp' : 'Instagram') + ' to confirm details before booking. No payment is due now.')
     form.hidden = true
     form.reset()

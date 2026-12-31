@@ -92,14 +92,33 @@
   }
 </script>
 <script>
-  // رابط عميق: /game/?map=n11|vallon|oran — يختار الطريق في الكراج
+  // روابط عميقة: /game/?map=n11|vallon|oran & car=<رقم> — تختار الطريق والسيارة في الكراج
   (() => {
-    const map = new URLSearchParams(location.search).get('map');
-    if (!map) return;
+    const q = new URLSearchParams(location.search);
+    const map = q.get('map');
+    const carRaw = q.get('car') ?? (() => { try { return localStorage.getItem('blf.car'); } catch { return null; } })();
+    const car = carRaw === null ? null : Math.max(0, Math.min(18, parseInt(carRaw, 10) || 0));
+    if (!map && car === null) return;
     let tries = 0;
     const pick = () => {
       const g = window.__tekhyat?.game;
-      if (g && g.state === 'showroom') { try { g.chooseMap(map); } catch {} return; }
+      if (g && g.state === 'showroom') {
+        try { if (map) g.chooseMap(map); } catch {}
+        // انتظر اكتمال بناء الكراج ثم اختر السيارة (select المبكر يُلغى ببناء العرض)
+        const applyCar = (n) => {
+          if (n > 12) return;
+          try { g.select(car); } catch {}
+          const name = document.getElementById('cname')?.textContent?.trim();
+          if (name && name !== '') {
+            // تأكيد نهائي بعد استقرار العرض
+            setTimeout(() => { try { g.select(car); } catch {} }, 400);
+            return;
+          }
+          setTimeout(() => applyCar(n + 1), 450);
+        };
+        if (car !== null) setTimeout(() => applyCar(0), 1200);
+        return;
+      }
       if (++tries < 120) setTimeout(pick, 400);
     };
     pick();
