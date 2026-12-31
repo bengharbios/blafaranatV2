@@ -27,6 +27,7 @@
   --dim:#9fb0ba;
   --ok:#55e6c2;
   --blue:#38bdf8;
+  --warn:#f97316;
 }
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--txt);font:500 15px/1.6 Cairo,CairoL,system-ui,sans-serif}
@@ -37,18 +38,19 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 132px}
 .interactive{pointer-events:auto}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .topbar-title{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);padding:7px 15px;border-radius:14px}
 .topbar-title b{color:var(--gold);font-weight:900;font-size:17px}
 .topbar-title span{font-size:12px;color:var(--dim)}
-.topbar-actions{display:flex;gap:8px;align-items:center}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pill-btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);backdrop-filter:blur(12px);border-radius:12px;padding:7px 13px;font:700 13px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
 .pill-btn:hover{border-color:var(--gold);color:var(--gold)}
+.purse-pill{border:1px solid rgba(239,184,76,.38);background:rgba(239,184,76,.12);color:var(--gold);backdrop-filter:blur(12px);border-radius:12px;padding:7px 14px;font:900 13.5px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:6px}
 
 .stage-panels{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:1;min-height:0;padding:10px 0}
 .card-glass{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.48)}
 
-.car-card{width:340px;max-width:100%;max-height:100%;overflow-y:auto;padding:15px 17px;display:flex;flex-direction:column;gap:9px}
+.car-card{width:348px;max-width:100%;max-height:100%;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .car-card::-webkit-scrollbar{width:5px}
 .car-card::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
 .car-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -56,13 +58,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .car-head .idx{font-size:13px;font-weight:800;color:var(--gold);direction:ltr}
 .car-sub{margin:0;font-size:12px;color:var(--dim)}
 
-.stat{display:grid;grid-template-columns:56px 1fr 68px;align-items:center;gap:8px;margin:3px 0}
+.stat{display:grid;grid-template-columns:56px 1fr 68px;align-items:center;gap:8px;margin:2px 0}
 .stat span{font-size:12px;font-weight:700}
 .stat .segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:8px}
 .stat .seg{border-radius:2.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.06);transition:background .2s}
 .stat .seg.on.sp{background:var(--gold);border-color:transparent}
 .stat .seg.on.br{background:var(--ok);border-color:transparent}
 .stat .seg.on.hd{background:var(--blue);border-color:transparent}
+.stat .seg.on.fu{background:var(--warn);border-color:transparent}
 .stat b{font-size:12px;direction:ltr;text-align:end;color:var(--txt)}
 .stat b small{color:var(--dim);font-weight:500}
 
@@ -70,24 +73,32 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .sec-lbl b{color:var(--txt)}
 
 .swatches{display:flex;gap:7px;flex-wrap:wrap}
-.sw{width:27px;height:27px;border-radius:50%;border:2px solid rgba(255,255,255,.22);cursor:pointer;transition:.15s;position:relative;padding:0}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.22);cursor:pointer;transition:.15s;position:relative;padding:0}
 .sw:hover{transform:scale(1.12)}
 .sw.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(239,184,76,.22)}
 .sw.none{background:conic-gradient(#e9ebec,#9ea4a8,#383335,#9c1216,#cf9512,#e9ebec);display:grid;place-items:center;font-size:12px;color:#10181f;font-weight:900}
 
 .seg-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.roof-btn{border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 8px;cursor:pointer;transition:.15s}
+.seg-row.three{grid-template-columns:1fr 1fr 1fr}
+.roof-btn{border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--dim);font:800 11.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 7px;cursor:pointer;transition:.15s}
 .roof-btn.wide{grid-column:span 2}
 .roof-btn:hover{border-color:rgba(255,255,255,.3);color:var(--txt)}
 .roof-btn.on{border-color:var(--gold);background:rgba(239,184,76,.14);color:var(--gold)}
 
+.tune-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tune-btn{border:1px solid var(--line);background:rgba(11,17,23,.55);color:var(--txt);font:700 11px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 5px;cursor:pointer;text-align:center;transition:.15s}
+.tune-btn:hover{border-color:var(--gold)}
+.tune-btn.done{border-color:var(--ok);color:var(--ok);background:rgba(85,230,194,.1)}
+.tune-btn small{display:block;color:var(--gold);font-size:10px}
+
 .action-row{display:flex;gap:8px;align-items:center;margin-top:2px}
-.icon-btn{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--line);background:rgba(11,17,23,.65);color:var(--txt);font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.15s}
-.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
-.go-btn{flex:1;height:42px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),#d99a2b);color:#141c24;font:900 15px Cairo,CairoL,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 20px rgba(239,184,76,.26);transition:.15s}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:rgba(11,17,23,.65);color:var(--txt);font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.icon-btn:hover,.icon-btn.on{border-color:var(--gold);color:var(--gold)}
+.go-btn{flex:1;height:40px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),#d99a2b);color:#141c24;font:900 15px Cairo,CairoL,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 20px rgba(239,184,76,.26);transition:.15s}
 .go-btn:hover{filter:brightness(1.07)}
-.mat-btn{width:100%;border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--txt);font:800 12.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 12px;cursor:pointer;transition:.15s}
+.mat-btn{width:100%;border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--txt);font:800 12.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:6px 12px;cursor:pointer;transition:.15s;display:flex;justify-content:space-between;align-items:center}
 .mat-btn:hover{border-color:var(--gold);color:var(--gold)}
+.mat-btn code{background:#f4f6f7;color:#111827;padding:1px 7px;border-radius:5px;font-size:11.5px;direction:ltr;font-weight:900}
 
 .maps-card{width:300px;max-width:100%;max-height:100%;padding:14px;display:flex;flex-direction:column;gap:10px}
 .maps-head{display:flex;justify-content:space-between;align-items:center}
@@ -110,7 +121,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .drag-hint b{color:var(--blue)}
 .loader-pill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(16,27,39,.92);border:1px solid var(--gold);padding:5px 16px;border-radius:999px;font-size:12.5px;color:var(--gold);display:none}
 
-/* Bottom 27-Car Strip (Pure GLB Cutout Thumbnails) */
 #lineup{position:fixed;bottom:0;inset-inline:0;z-index:20;background:rgba(11,18,26,.94);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 10px}
 #lineup .lbl{color:var(--dim);font-size:11.5px;font-weight:700;margin:0 4px 6px;display:flex;justify-content:space-between}
 #lineup .strip{display:flex;gap:9px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
@@ -124,7 +134,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .carbtn.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(239,184,76,.24)}
 .carbtn.on::after{content:"✓";position:absolute;top:4px;inset-inline-start:5px;background:var(--gold);color:#141c24;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900}
 
-/* Carte Grise Algerian Matricule Builder Modal */
 dialog#matricule{border:none;background:none;padding:0;max-width:450px;width:94vw;z-index:80}
 dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)}
 .carte{background:linear-gradient(165deg,#1a2632,#101a23);border:1.5px solid var(--gold);border-radius:18px;padding:18px 20px;position:relative;color:var(--txt)}
@@ -147,7 +156,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 @media(max-width:960px){
   .hud-layer{padding:10px 10px 128px}
   .stage-panels{flex-direction:column;align-items:stretch;justify-content:flex-end;overflow-y:auto;pointer-events:none}
-  .car-card,.maps-card{width:100%;max-height:240px}
+  .car-card,.maps-card{width:100%;max-height:245px}
   .drag-hint{display:none}
 }
 </style>
@@ -164,6 +173,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <span>27 مركبة × 6 خرائط</span>
     </div>
     <div class="topbar-actions">
+      <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span> دج</div>
+      <button class="pill-btn" id="btnRefuel">⛽ تعبئة بنزين (500 دج)</button>
       <a class="pill-btn" href="/admin/">🔐 لوحة التحكم</a>
       <a class="pill-btn" href="/">✕</a>
     </div>
@@ -181,27 +192,33 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
         <div class="stat"><span>⚡ السرعة</span><div class="segs" id="fSpeed"></div><b><span id="tSpeed">—</span> <small>كم/س</small></b></div>
         <div class="stat"><span>🛑 الفرامل</span><div class="segs" id="fBrakes"></div><b><span id="tBrakes">—</span><small> / 100</small></b></div>
         <div class="stat"><span>🎯 التحكّم</span><div class="segs" id="fHandling"></div><b><span id="tHandling">—</span><small> / 100</small></b></div>
+        <div class="stat"><span>⛽ البنزين</span><div class="segs" id="fFuel"></div><b><span id="tFuel">100</span><small> %</small></b></div>
       </div>
 
       <div class="sec-lbl"><span>لون الهيكل</span><b id="paintName">الأصلي</b></div>
       <div class="swatches" id="swatches"></div>
 
       <div class="sec-lbl"><span>تجهيز السقف</span><b id="roofName">بدون شبك</b></div>
-      <div class="seg-row" id="roofRow">
+      <div class="seg-row three" id="roofRow">
         <button class="roof-btn" data-roof="luggage">عفش</button>
         <button class="roof-btn" data-roof="rack">شبك فقط</button>
-        <button class="roof-btn wide on" data-roof="none">بدون شبك</button>
+        <button class="roof-btn on" data-roof="none">بدون شبك</button>
       </div>
 
-      <div class="sec-lbl"><span>السائق</span><b id="driverName">رجل</b></div>
-      <div class="seg-row" id="driverRow">
-        <button class="roof-btn on" data-driver="man">👨 رجل</button>
-        <button class="roof-btn" data-driver="woman">👩 امرأة</button>
+      <div class="sec-lbl"><span>التعديلات والميكانيك</span><b id="tuneBadge">الأصلي</b></div>
+      <div class="tune-row">
+        <button class="tune-btn" id="upTurbo">🚀 تيربو<small>1500 دج</small></button>
+        <button class="tune-btn" id="upBrakes">🛑 فرامل<small>1000 دج</small></button>
+        <button class="tune-btn" id="upSusp">⚙️ تعليق<small>1000 دج</small></button>
       </div>
 
-      <button class="mat-btn" id="bmatricule">🪪 الماتريكييل (الولاية والسنة)</button>
+      <button class="mat-btn" id="bmatricule">
+        <span>🪪 الماتريكييل (الولاية والسنة)</span>
+        <code id="plateBadge">49238 118 16</code>
+      </button>
 
       <div class="action-row">
+        <button class="icon-btn on" id="blights" title="تشغيل/إطفاء الأضواء">🔦</button>
         <button class="icon-btn" id="breset" title="إعادة الافتراضي">↺</button>
         <button class="go-btn" id="golink">✓ حفظ وقيادة ↗</button>
       </div>
@@ -321,13 +338,46 @@ const PAINTS = [
  {n:'أحمر',v:12853039},{n:'ذهبي',v:16756264},{n:'أخضر',v:1667685},{n:'أزرق',v:2383009},
 ];
 const ROOF_LABELS = { luggage: 'عفش', rack: 'شبك فقط', none: 'بدون شبك' };
-const DRIVER_LABELS = { man: 'رجل', woman: 'امرأة' };
 const YE_SAVE = 'yemen-simulator-day6-drive-v2';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-let routes = [], sel = null, route = null, paint = null, roof = 'none', driverGender = 'man';
-let isBoarding = false;
+let routes = [], sel = null, route = null, paint = null, roof = 'none', lightsOn = true;
+
+/* ===== Purse (Money), Fuel, & Tuning Persistence ===== */
+function getPurse() {
+  const v = Number(localStorage.getItem('tekhyat.purse'));
+  if (!Number.isFinite(v) || localStorage.getItem('tekhyat.purse') === null) {
+    localStorage.setItem('tekhyat.purse', '5000');
+    return 5000;
+  }
+  return Math.max(0, Math.round(v));
+}
+function setPurse(val) {
+  const clean = Math.max(0, Math.round(val));
+  localStorage.setItem('tekhyat.purse', String(clean));
+  $('purseVal').textContent = clean.toLocaleString('fr-FR');
+}
+function getFuel() {
+  const v = Number(localStorage.getItem('blf.fuel'));
+  if (!Number.isFinite(v) || localStorage.getItem('blf.fuel') === null) {
+    localStorage.setItem('blf.fuel', '100');
+    return 100;
+  }
+  return Math.max(0, Math.min(100, Math.round(v)));
+}
+function setFuel(val) {
+  const clean = Math.max(0, Math.min(100, Math.round(val)));
+  localStorage.setItem('blf.fuel', String(clean));
+  renderSegs('fFuel', clean, 'fu');
+  $('tFuel').textContent = clean;
+}
+function getUpgrades() {
+  try { return JSON.parse(localStorage.getItem('blf.upgrades') || '{}'); } catch { return {}; }
+}
+function saveUpgrades(u) {
+  localStorage.setItem('blf.upgrades', JSON.stringify(u));
+}
 
 /* ===== Three.js 3D Garage Scene ===== */
 const canvas = $('garage-3d');
@@ -336,7 +386,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.18;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b131c);
@@ -344,7 +394,7 @@ scene.fog = new THREE.FogExp2(0x0b131c, 0.028);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = roomEnvTex;
-scene.environmentIntensity = 0.85;
+scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(4.8, 2.05, 5.2);
@@ -360,9 +410,8 @@ controls.minPolarAngle = 0.15;
 controls.autoRotate = true;
 controls.autoRotateSpeed = 0.55;
 
-// Rich Workshop Lighting
-scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
-const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.1);
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.0));
+const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.15);
 keyLight.position.set(5, 8, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -374,7 +423,6 @@ const rimGold = new THREE.PointLight(0xefb84c, 10, 18);
 rimGold.position.set(5.5, 2.8, -4.5);
 scene.add(rimGold);
 
-// Garage Floor & Circular Turntable
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(60, 60),
   new THREE.MeshStandardMaterial({ color: 0x0f1822, roughness: 0.55, metalness: 0.35 })
@@ -407,21 +455,21 @@ ringGold.rotation.x = -Math.PI / 2;
 ringGold.position.y = 0.096;
 scene.add(ringGold);
 
-// Garage Workshop Environment (Shutter door, pillars, LED bars, toolboxes, tires)
+// Garage Workshop Environment
 const garageEnv = new THREE.Group();
-const wallMat = new THREE.MeshStandardMaterial({ color: 0x13202e, roughness: 0.78, metalness: 0.25 });
-const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 9, 0.4), wallMat);
+const backWall = new THREE.Mesh(
+  new THREE.BoxGeometry(26, 9, 0.4),
+  new THREE.MeshStandardMaterial({ color: 0x13202e, roughness: 0.78, metalness: 0.25 })
+);
 backWall.position.set(0, 4.5, -7.8);
 garageEnv.add(backWall);
 
-// Ribbed shutter door slats
 const slatMat = new THREE.MeshStandardMaterial({ color: 0x1b3048, roughness: 0.55, metalness: 0.45 });
 for (let y = 0.5; y <= 5.4; y += 0.42) {
   const slat = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 0.12), slatMat);
   slat.position.set(0, y, -7.55);
   garageEnv.add(slat);
 }
-// Pillars with gold hazard accents
 [-5.3, 5.3].forEach(x => {
   const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8, 0.7), new THREE.MeshStandardMaterial({ color: 0x0f1722, roughness: 0.7 }));
   pillar.position.set(x, 4, -7.4);
@@ -430,13 +478,11 @@ for (let y = 0.5; y <= 5.4; y += 0.42) {
   stripe.position.set(x, 0.65, -7.4);
   garageEnv.add(stripe);
 });
-// Overhead LED light bars
 [-3.2, 0, 3.2].forEach(x => {
   const led = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.18), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
   led.position.set(x, 5.6, -2.5);
   garageEnv.add(led);
 });
-// Red toolboxes & tire stacks
 [-6.4, 6.4].forEach((x, idx) => {
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.65), new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x991b1b : 0x1e3a8a, metalness: 0.4, roughness: 0.45 }));
   cab.position.set(x, 0.58, -6.2);
@@ -450,61 +496,6 @@ for (let y = 0.5; y <= 5.4; y += 0.42) {
 });
 scene.add(garageEnv);
 
-/* ===== 3D Driver Character (Man / Woman) ===== */
-function buildDriverMesh(gender) {
-  const g = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd9a077, roughness: 0.65 });
-  const jacketColor = gender === 'woman' ? 0x7c3aed : 0x1e3a8a;
-  const jacketMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.7 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: gender === 'woman' ? 0x2d1b12 : 0x18181b, roughness: 0.8 });
-
-  // Legs
-  const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.52, 4, 8), pantsMat);
-  leftLeg.position.set(-0.1, 0.36, 0);
-  g.add(leftLeg);
-  const rightLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.52, 4, 8), pantsMat);
-  rightLeg.position.set(0.1, 0.36, 0);
-  g.add(rightLeg);
-
-  // Torso
-  const torsoW = gender === 'woman' ? 0.34 : 0.4;
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(torsoW * 0.48, 0.42, 4, 10), jacketMat);
-  torso.position.set(0, 0.96, 0);
-  g.add(torso);
-
-  // Arms
-  [-0.24, 0.24].forEach(x => {
-    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 4, 8), jacketMat);
-    arm.position.set(x, 0.94, 0);
-    g.add(arm);
-  });
-
-  // Head
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), skinMat);
-  head.position.set(0, 1.42, 0);
-  g.add(head);
-
-  // Hair / Hijab style
-  if (gender === 'woman') {
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), hairMat);
-    hair.position.set(0, 1.44, -0.02);
-    g.add(hair);
-  } else {
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-    hair.position.set(0, 1.44, 0);
-    g.add(hair);
-  }
-
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
-}
-
-let driverMesh = buildDriverMesh(driverGender);
-driverMesh.position.set(-1.55, 0.09, 0.25);
-driverMesh.rotation.y = Math.PI * 0.25;
-scene.add(driverMesh);
-
 // GLTF + Draco Loader
 const draco = new DRACOLoader();
 draco.setDecoderPath('/game/draco/');
@@ -514,43 +505,136 @@ gltfLoader.setDRACOLoader(draco);
 const modelCache = new Map();
 let currentCarGroup = null;
 let paintMaterials = [];
+let headlightMaterials = [];
+let brakelightMaterials = [];
+let plateNodes = [];
 let roofGroup = null;
-let doorNode = null;
+
+function createPlateTexture(plateText) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f4f6f7';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, 504, 120);
+  ctx.fillStyle = '#111827';
+  ctx.font = '900 58px "Space Grotesk", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(plateText, 256, 66);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function apply3DPlate(plateText) {
+  if (!plateNodes.length) return;
+  const tex = createPlateTexture(plateText);
+  for (const node of plateNodes) {
+    node.traverse(o => {
+      if (o.isMesh) {
+        o.material = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.35,
+          metalness: 0.1,
+        });
+      }
+    });
+  }
+}
+
+function apply3DLights() {
+  for (const m of headlightMaterials) {
+    m.emissive.setHex(0xe0f2fe);
+    m.emissiveIntensity = lightsOn ? 2.4 : 0.15;
+  }
+  for (const m of brakelightMaterials) {
+    m.emissive.setHex(0xef4444);
+    m.emissiveIntensity = lightsOn ? 1.8 : 0.25;
+  }
+}
+
+function enhanceCarMaterials(root) {
+  paintMaterials = [];
+  headlightMaterials = [];
+  brakelightMaterials = [];
+  plateNodes = [];
+
+  root.traverse(obj => {
+    const nodeName = (obj.name || '').toLowerCase();
+    if (nodeName === 'plate_front' || nodeName === 'plate_rear') {
+      plateNodes.push(obj);
+    }
+    if (obj.isMesh && obj.material) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((m, idx) => {
+        const cloned = m.clone();
+        const mn = (cloned.name || nodeName || '').toLowerCase();
+
+        if (nodeName.includes('headlight') || mn.includes('headlight') || mn.includes('fog')) {
+          cloned.emissive = new THREE.Color(0xe0f2fe);
+          cloned.emissiveIntensity = lightsOn ? 2.4 : 0.15;
+          headlightMaterials.push(cloned);
+        } else if (nodeName.includes('brake') || nodeName.includes('tail') || mn.includes('brakelight')) {
+          cloned.emissive = new THREE.Color(0xef4444);
+          cloned.emissiveIntensity = lightsOn ? 1.8 : 0.25;
+          brakelightMaterials.push(cloned);
+        } else if (nodeName === 'glass' || mn.includes('glass') || nodeName === 'lens') {
+          cloned.transparent = true;
+          cloned.opacity = nodeName === 'lens' ? 0.35 : 0.52;
+          cloned.roughness = 0.08;
+          cloned.metalness = 0.9;
+        } else if (mn.includes('paint') || mn.includes('body') || mn.includes('carpaint') || (cloned.metalness > 0.3 && cloned.roughness < 0.5 && !mn.includes('wheel') && !mn.includes('chrome'))) {
+          paintMaterials.push({ mat: cloned, origColor: cloned.color.clone() });
+        }
+
+        if (Array.isArray(obj.material)) obj.material[idx] = cloned;
+        else obj.material = cloned;
+      });
+    }
+  });
+}
 
 function buildRoofGroup(roofY, roofCenterZ, width, length) {
   const g = new THREE.Group();
   const railMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.8, roughness: 0.3 });
-  const rackW = Math.min(0.94, width * 0.52);
-  const rackL = Math.min(1.05, length * 0.25);
+  const rackW = Math.min(0.9, width * 0.5);
+  const rackL = Math.min(0.96, length * 0.22);
 
   [-rackW / 2, rackW / 2].forEach(x => {
-    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, rackL, 8), railMat);
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, rackL, 8), railMat);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(x, roofY + 0.02, roofCenterZ);
+    rail.position.set(x, roofY + 0.018, roofCenterZ);
     g.add(rail);
   });
   for (let i = -1; i <= 1; i++) {
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, rackW, 8), railMat);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, rackW, 8), railMat);
     bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, roofY + 0.02, roofCenterZ + i * (rackL * 0.42));
+    bar.position.set(0, roofY + 0.018, roofCenterZ + i * (rackL * 0.42));
     g.add(bar);
   }
 
   const bags = new THREE.Group();
   bags.name = 'luggageBags';
   const cargo = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.15, rackL * 0.42, 6, 12),
+    new THREE.CapsuleGeometry(0.14, rackL * 0.4, 6, 12),
     new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.82 })
   );
   cargo.rotation.x = Math.PI / 2;
-  cargo.scale.set(1.75, 1, 0.68);
-  cargo.position.set(0, roofY + 0.13, roofCenterZ);
+  cargo.scale.set(1.7, 1, 0.68);
+  cargo.position.set(0, roofY + 0.12, roofCenterZ);
   bags.add(cargo);
 
   const strapMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.6 });
-  [-0.2, 0.2].forEach(zOff => {
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.68, 0.2, 0.035), strapMat);
-    strap.position.set(0, roofY + 0.13, roofCenterZ + zOff);
+  [-0.18, 0.18].forEach(zOff => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(rackW * 0.65, 0.18, 0.032), strapMat);
+    strap.position.set(0, roofY + 0.12, roofCenterZ + zOff);
     bags.add(strap);
   });
 
@@ -607,44 +691,38 @@ async function load3DVehicle(v) {
     sBox.getSize(sSize);
     root.position.set(-sCenter.x, 0.09 - sBox.min.y, -sCenter.z);
 
-    paintMaterials = [];
-    doorNode = null;
-    root.traverse(obj => {
-      const nm = (obj.name || '').toLowerCase();
-      if (!doorNode && (nm.includes('door_fl') || nm.includes('door_l'))) doorNode = obj;
-      if (obj.isMesh && obj.material) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m, idx) => {
-          const n = (m.name || obj.name || '').toLowerCase();
-          if (n.includes('paint') || n.includes('body') || n.includes('carpaint') || (m.metalness > 0.3 && m.roughness < 0.5 && !n.includes('glass') && !n.includes('wheel') && !n.includes('chrome'))) {
-            const cloned = m.clone();
-            if (Array.isArray(obj.material)) obj.material[idx] = cloned;
-            else obj.material = cloned;
-            paintMaterials.push({ mat: cloned, origColor: cloned.color.clone() });
-          }
-        });
-      }
-    });
+    enhanceCarMaterials(root);
 
-    // Multi-point raycast to find flat roof height & center Z (never over windshield)
+    // Detect front-to-rear orientation via plate_front vs plate_rear
+    let rearSign = 1; // +Z is rear by default
+    const pf = root.getObjectByName('plate_front');
+    const pr = root.getObjectByName('plate_rear');
+    if (pf && pr) {
+      const pfPos = new THREE.Vector3();
+      const prPos = new THREE.Vector3();
+      pf.getWorldPosition(pfPos);
+      pr.getWorldPosition(prPos);
+      rearSign = prPos.z >= pfPos.z ? 1 : -1;
+    }
+
+    // Raycast along the rear-half roof (away from front windshield)
     root.updateMatrixWorld(true);
     const raycaster = new THREE.Raycaster();
-    let bestY = 0.09 + sSize.y * 0.92;
-    let bestZ = 0.35;
     const samples = [];
-    for (let z = -0.1; z <= 0.85; z += 0.15) {
+    for (let d = 0.1; d <= 1.05; d += 0.12) {
+      const z = d * rearSign;
       raycaster.set(new THREE.Vector3(0, 5, z), new THREE.Vector3(0, -1, 0));
       const hits = raycaster.intersectObject(root, true);
       if (hits.length > 0 && hits[0].point.y > sSize.y * 0.72) {
         samples.push({ z, y: hits[0].point.y });
       }
     }
+    let bestY = 0.09 + sSize.y * 0.92;
+    let bestZ = 0.45 * rearSign;
     if (samples.length > 0) {
       samples.sort((a, b) => b.y - a.y);
       const maxY = samples[0].y;
-      const flat = samples.filter(s => Math.abs(s.y - maxY) < 0.08);
+      const flat = samples.filter(s => Math.abs(s.y - maxY) < 0.06);
       bestY = maxY;
       bestZ = flat.reduce((acc, s) => acc + s.z, 0) / flat.length;
     }
@@ -658,6 +736,8 @@ async function load3DVehicle(v) {
     scene.add(wrapper);
     apply3DPaint();
     apply3DRoof();
+    apply3DLights();
+    apply3DPlate(getPlateFor(v));
   } catch (err) {
     console.warn('3D model load failed:', v.glb, err);
   } finally {
@@ -665,7 +745,7 @@ async function load3DVehicle(v) {
   }
 }
 
-/* ===== Pure GLB Thumbnail Renderer (zero background/UI) ===== */
+/* ===== Pure GLB Thumbnail Renderer ===== */
 async function generateGlbThumbnails() {
   const thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
   thumbRenderer.setSize(220, 124);
@@ -674,8 +754,8 @@ async function generateGlbThumbnails() {
 
   const tScene = new THREE.Scene();
   tScene.environment = roomEnvTex;
-  tScene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
-  const tLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+  tScene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.15));
+  const tLight = new THREE.DirectionalLight(0xfffbeb, 1.95);
   tLight.position.set(4, 6, 5);
   tScene.add(tLight);
 
@@ -690,6 +770,7 @@ async function generateGlbThumbnails() {
       if (!dataUrl) {
         const gltf = await getLoadedGltf(v.glb);
         const obj = gltf.scene.clone(true);
+        enhanceCarMaterials(obj);
         const box = new THREE.Box3().setFromObject(obj);
         const size = new THREE.Vector3();
         box.getSize(size);
@@ -706,9 +787,7 @@ async function generateGlbThumbnails() {
       }
       const imgEl = document.querySelector(`.carbtn[data-i="${v.i}"] img`);
       if (imgEl) imgEl.src = dataUrl;
-    } catch {
-      // skip if failed
-    }
+    } catch {}
   }
   thumbRenderer.dispose();
 }
@@ -726,53 +805,16 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-/* ===== Boarding Animation on Launch ===== */
-function playBoardingAndLaunch(href) {
-  if (isBoarding) return;
-  isBoarding = true;
-  controls.autoRotate = false;
-  const startPos = driverMesh.position.clone();
-  const targetDoor = new THREE.Vector3(-0.75, 0.09, 0.1);
-  const startTime = performance.now();
-  const duration = 950;
-
-  function step(now) {
-    const t = Math.min(1, (now - startTime) / duration);
-    if (t < 0.5) {
-      const k = t / 0.5;
-      driverMesh.position.lerpVectors(startPos, targetDoor, k);
-      driverMesh.position.y = 0.09 + Math.abs(Math.sin(k * Math.PI * 3)) * 0.06;
-      if (doorNode) doorNode.rotation.y = -k * 0.85;
-    } else if (t < 0.85) {
-      const k = (t - 0.5) / 0.35;
-      driverMesh.position.lerpVectors(targetDoor, new THREE.Vector3(-0.25, 0.32, 0.05), k);
-      driverMesh.scale.setScalar(1 - k * 0.35);
-      if (currentCarGroup) currentCarGroup.rotation.z = -0.02 * Math.sin(k * Math.PI);
-    } else {
-      const k = (t - 0.85) / 0.15;
-      driverMesh.visible = false;
-      if (doorNode) doorNode.rotation.y = -(1 - k) * 0.85;
-    }
-    if (t < 1) {
-      requestAnimationFrame(step);
-    } else {
-      window.location.href = href;
-    }
-  }
-  requestAnimationFrame(step);
-}
-
 /* ===== UI & State Logic ===== */
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
 function readSel(){try{return JSON.parse(localStorage.getItem('__blf_sel')||'null')}catch{return null}}
-function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof,driver:driverGender}))}catch{}}
+function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof}))}catch{}}
 function applySaves(){
   if(!sel)return;
   try{
     localStorage.setItem('blf.car',String(sel.i));
     if(paint!=null) localStorage.setItem('blf.paint',String(paint)); else localStorage.removeItem('blf.paint');
     localStorage.setItem('blf.roof',roof);
-    localStorage.setItem('blf.driver',driverGender);
     let s={};try{s=JSON.parse(localStorage.getItem(YE_SAVE)||'{}')||{}}catch{}
     const vid = sel.kind==='ye' ? sel.yid : 'dz-'+sel.id;
     s.vehicle = vid;
@@ -787,6 +829,26 @@ const isYeRoute = r => (r.group==='ye') || /yemen-simulator/.test(r.href||'');
 function renderSegs(elId, pct, cls){
   const filled = Math.max(1, Math.min(10, Math.round(pct / 10)));
   $(elId).innerHTML = Array.from({length:10}, (_,k)=>`<span class="seg ${k<filled?'on '+cls:''}"></span>`).join('');
+}
+
+function getCustomPlates(){try{return JSON.parse(localStorage.getItem('blf.plates')||'{}')}catch{return {}}}
+function getPlateFor(v){return getCustomPlates()[v.id]||v.plate;}
+
+function updateStatsUI(v) {
+  const ups = getUpgrades()[v.id] || {};
+  const top = v.top + (ups.turbo ? 15 : 0);
+  const br = Math.min(100, v.br + (ups.brakes ? 8 : 0));
+  const hd = Math.min(100, v.hd + (ups.susp ? 8 : 0));
+
+  renderSegs('fSpeed', (top/295)*100, 'sp'); $('tSpeed').textContent = top;
+  renderSegs('fBrakes', br, 'br'); $('tBrakes').textContent = br;
+  renderSegs('fHandling', hd, 'hd'); $('tHandling').textContent = hd;
+
+  $('upTurbo').classList.toggle('done', Boolean(ups.turbo));
+  $('upBrakes').classList.toggle('done', Boolean(ups.brakes));
+  $('upSusp').classList.toggle('done', Boolean(ups.susp));
+  const count = (ups.turbo?1:0)+(ups.brakes?1:0)+(ups.susp?1:0);
+  $('tuneBadge').textContent = count > 0 ? `${count}/3 معدّلة` : 'الأصلي';
 }
 
 function renderStrip(){
@@ -808,9 +870,8 @@ function pickCar(v, keepLooks){
   $('vname').textContent=v.n;
   $('vsub').textContent=v.s;
   $('vcount').textContent=`${String(v.i+1).padStart(2,'0')} / 27`;
-  renderSegs('fSpeed', (v.top/280)*100, 'sp'); $('tSpeed').textContent=v.top;
-  renderSegs('fBrakes', v.br, 'br'); $('tBrakes').textContent=v.br;
-  renderSegs('fHandling', v.hd, 'hd'); $('tHandling').textContent=v.hd;
+  $('plateBadge').textContent = getPlateFor(v);
+  updateStatsUI(v);
   if(!keepLooks){
     $('paintName').textContent='الأصلي';
     $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.k==='0'));
@@ -845,18 +906,41 @@ function renderSwatches(){
     $('roofName').textContent = ROOF_LABELS[roof] || roof;
     apply3DRoof(); applySaves(); saveSel(); refreshLaunch();
   });
-  $('driverRow').querySelectorAll('.roof-btn').forEach(b=>b.onclick=()=>{
-    driverGender = b.dataset.driver;
-    $('driverRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x===b));
-    $('driverName').textContent = DRIVER_LABELS[driverGender];
-    scene.remove(driverMesh);
-    driverMesh = buildDriverMesh(driverGender);
-    driverMesh.position.set(-1.55, 0.09, 0.25);
-    driverMesh.rotation.y = Math.PI * 0.25;
-    scene.add(driverMesh);
-    applySaves(); saveSel();
-  });
 }
+
+/* ===== Money, Fuel, & Tuning Actions ===== */
+function buyUpgrade(key, cost, label) {
+  if (!sel) return;
+  const ups = getUpgrades();
+  ups[sel.id] = ups[sel.id] || {};
+  if (ups[sel.id][key]) { toast('✓ هذا التعديل مركّب مسبقاً'); return; }
+  const purse = getPurse();
+  if (purse < cost) { toast('⚠️ رصيدك غير كافٍ (' + cost + ' دج)'); return; }
+  setPurse(purse - cost);
+  ups[sel.id][key] = true;
+  saveUpgrades(ups);
+  updateStatsUI(sel);
+  toast('🔧 تم تركيب ' + label + ' بنجاح!');
+}
+$('upTurbo').onclick = () => buyUpgrade('turbo', 1500, 'التيربو (+15 كم/س)');
+$('upBrakes').onclick = () => buyUpgrade('brakes', 1000, 'الفرامل الرياضية (+8)');
+$('upSusp').onclick = () => buyUpgrade('susp', 1000, 'التعليق الرياضي (+8)');
+
+$('btnRefuel').onclick = () => {
+  const fuel = getFuel();
+  if (fuel >= 100) { toast('⛽ الخزان ممتلئ (100%)'); return; }
+  const purse = getPurse();
+  if (purse < 500) { toast('⚠️ الرصيد غير كافٍ للتعبئة'); return; }
+  setPurse(purse - 500);
+  setFuel(100);
+  toast('⛽ تم تعبئة الخزان بالكامل!');
+};
+
+$('blights').onclick = () => {
+  lightsOn = !lightsOn;
+  $('blights').classList.toggle('on', lightsOn);
+  apply3DLights();
+};
 
 async function loadConfig(){
   let cfg=null;
@@ -893,9 +977,12 @@ function refreshLaunch(){
 }
 
 $('golink').addEventListener('click',()=>{
+  const fuel = getFuel();
+  if (fuel <= 0) { toast('⛽ الخزان فارغ! اضغط تعبئة بنزين في الأعلى'); return; }
+  setFuel(Math.max(5, fuel - 10)); // consume 10% per trip
   applySaves();
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
-  playBoardingAndLaunch(getLaunchHref());
+  window.location.href = getLaunchHref();
 });
 
 $('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
@@ -920,11 +1007,10 @@ $('mRand').onclick = () => {
   $('mSerial').value = String(Math.floor(10000 + Math.random() * 89999));
   updatePlatePreview();
 };
-function getCustomPlates(){try{return JSON.parse(localStorage.getItem('blf.plates')||'{}')}catch{return {}}}
 $('bmatricule').onclick=()=>{
   if(!sel)return;
   $('cName').textContent=sel.n+' · '+sel.en;
-  const saved = getCustomPlates()[sel.id] || sel.plate;
+  const saved = getPlateFor(sel);
   const parts = saved.trim().split(/\s+/);
   if (parts.length === 3) {
     $('mSerial').value = parts[0];
@@ -945,25 +1031,19 @@ $('cPlateSave').onclick=()=>{
   const plates=getCustomPlates();
   plates[sel.id]=val;
   localStorage.setItem('blf.plates',JSON.stringify(plates));
+  $('plateBadge').textContent = val;
+  apply3DPlate(val);
   $('matricule').close();
-  toast('🪪 تم حفظ الماتريكييل: '+val);
+  toast('🪪 تم حفظ الماتريكييل وتحديثه على السيارة: '+val);
 };
 
 function restore(){
+  setPurse(getPurse());
+  setFuel(getFuel());
   const s=readSel();
   const v=(s&&s.car!=null)?(ALL.find(x=>x.i===s.car)||ALL[0]):ALL[0];
   if(s&&s.paint!=null) paint=s.paint;
   if(s&&s.roof) roof=s.roof;
-  if(s&&s.driver) {
-    driverGender = s.driver;
-    $('driverRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.driver===driverGender));
-    $('driverName').textContent = DRIVER_LABELS[driverGender];
-    scene.remove(driverMesh);
-    driverMesh = buildDriverMesh(driverGender);
-    driverMesh.position.set(-1.55, 0.09, 0.25);
-    driverMesh.rotation.y = Math.PI * 0.25;
-    scene.add(driverMesh);
-  }
   pickCar(v, Boolean(s&&s.car!=null));
   if(s&&s.paint!=null) $('paintName').textContent='#'+s.paint.toString(16).padStart(6,'0').toUpperCase();
   $('roofName').textContent=ROOF_LABELS[roof]||roof;
