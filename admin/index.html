@@ -265,9 +265,8 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
   <div class="card">
     <p style="margin:0 0 14px;color:var(--dim)">أي مركبة تسوق الآن في أي خريطة بدون استثناء: سيارات الكراج (19) في طرق الولايات الجبلية، ومركبات الولايات (8) في العاصمة ووهران. من هنا تعيّن <b>الكراج الأساسي للاعبين</b> — الترتيب اللي يشوفوه أول ما يفتحو صفحة الكراج.</p>
     <div class="row" id="garageprimary" style="gap:10px;flex-wrap:wrap">
-      <label><input type="radio" name="gprimary" value="unified"> 🔗 موحّد — كل الـ27 في شبكة واحدة</label>
-      <label><input type="radio" name="gprimary" value="dz"> 🚗 كراج العاصمة ووهران أولاً</label>
-      <label><input type="radio" name="gprimary" value="ye"> 🛻 كراج الولايات الجبلية أولاً</label>
+      <label><input type="radio" name="gprimary" value="wilaya"> 🛻 <b>كراج الولايات (الموحّد) — الأساسي</b><br><small style="color:var(--dim)">شريط المركبات في الأسفل + الخرائط بطاقات + ماتريكييل + إحصائيات وتلوين — يفتح عليه اللاعب من «العب» ومن القائمة</small></label>
+      <label><input type="radio" name="gprimary" value="blafaranat"> 🚗 <b>كراج بلا فرانات (المعرض ثلاثي الأبعاد)</b><br><small style="color:var(--dim)">صالة العرض بالبيت وحائط التكريم — الثانوي: يصير هو المدخل و«الكراج» يحوّل إليه</small></label>
     </div>
     <div class="row" style="margin-top:12px">
       <button onclick="saveGaragePrimary()">💾 حفظ تعيين الكراج</button>
@@ -677,7 +676,7 @@ async function saveFile() {
 }
 
 function fillGaragePrimary() {
-  const v = (cfg.garage && cfg.garage.primary) || 'unified';
+  const raw = (cfg.garage && cfg.garage.primary) || 'wilaya'; const v = (raw === 'blafaranat') ? 'blafaranat' : 'wilaya';
   document.querySelectorAll('#garageprimary input').forEach(r => r.checked = r.value === v);
 }
 async function saveGaragePrimary() {

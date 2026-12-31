@@ -89,7 +89,8 @@
     
     <script type="module" crossorigin src="/yemen-simulator/play/v15-spqcuqq/assets/index-CjWCYcWd.js"></script>
     <link rel="stylesheet" crossorigin href="/yemen-simulator/play/v15-spqcuqq/assets/index-CvLYxo9P.css">
-  </head>
+  <script defer src="/customizer.js"></script>
+</head>
   <body data-screen="loading">
     <canvas id="world" aria-label="طريق عقبة تيكجدة الجبلي"></canvas>
     <div id="loading" role="status">
@@ -645,6 +646,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="3"/></svg>
             <span>حفظ واختيار</span>
           </button>
+          <button id="garageMatricule" class="icon" aria-label="الماتريكييل" title="الماتريكييل — بطاقة المركبة">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9l2 2h5a1.6 1.6 0 0 1 1.6 1.6V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8.5 13.5h7M8.5 16.5h4" stroke="#10181f" stroke-width="1.6"/></svg>
+          </button>
           <button id="garageReset" class="icon" aria-label="استعادة الشكل الأصلي" title="استعادة الشكل الأصلي">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.2 11a9 9 0 1 1 1.6 6"/></svg>
           </button>
@@ -652,7 +656,23 @@
       </section>
       <div id="lineup" role="group" aria-label="اختر المركبة"></div>
     </dialog>
-    
+
+    <dialog id="matriculeDialog" aria-labelledby="matriculeTitle">
+      <div style="background:linear-gradient(165deg,#1a2632,#101a23);border:1.5px solid #efb84c;border-radius:18px;padding:20px 22px;position:relative">
+        <h2 id="matriculeTitle" style="color:#efb84c;margin:0 0 2px;font-size:18px">—</h2>
+        <p style="margin:0 0 12px;font-size:12px;color:#9fb0ba">بطاقة المركبة · Carte grise · بلا فرانات</p>
+        <div id="mPlate" style="margin:0 auto 12px;background:#f4f6f7;color:#131a21;border-radius:9px;padding:7px 18px;font-weight:900;font-size:19px;letter-spacing:2px;direction:ltr;text-align:center;width:fit-content;border:2px solid #b8bfc4">—</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;font-size:13.5px">
+          <span style="color:#9fb0ba">الصنف</span><b id="mKind" style="text-align:start">—</b>
+          <span style="color:#9fb0ba">المحرك</span><b id="mEngine" style="text-align:start">—</b>
+          <span style="color:#9fb0ba">سنة الطراز</span><b id="mYear" style="text-align:start">—</b>
+          <span style="color:#9fb0ba">الكتلة</span><b id="mMass" style="text-align:start">—</b>
+          <span style="color:#9fb0ba">السرعة القصوى</span><b id="mTop" style="text-align:start">—</b>
+        </div>
+        <button id="matriculeClose" style="display:block;margin:16px auto 0;border:1.5px solid #263747;background:#16212b;color:#f6efe2;font:800 14px Cairo,sans-serif;border-radius:20px;padding:8px 26px;cursor:pointer">إغلاق</button>
+      </div>
+    </dialog>
+
     <dialog id="guideDialog" aria-labelledby="guideTitle">
       <header>
         <h2 id="guideTitle">طريقة اللعب</h2>
@@ -1039,6 +1059,60 @@ new MutationObserver((_, watch) => {
   watch.disconnect()
   document.head.append(Object.assign(document.createElement('script'), { src: 'https://www.googletagmanager.com/gtm.js?id=GTM-NX9WS8WS' }))
 }).observe(document.body, { attributeFilter: ['data-screen'] })
+</script>
+
+<script>
+/* بلا فرانات — الماتريكييل: بطاقة أي مركبة من الـ27 */
+(function(){
+  const M = {
+    hilux:{n:'غمارتين · Double Cab',p:'46204 116 16',k:'خصوصي',e:'2.5 D · 4 سلندر ديزل',y:'2012 – 2018',m:'1650 كغ',t:'145 كم/س'},
+    bike:{n:'المتر · Courier',p:'15004 116 16',k:'دراجة',e:'125 سم³ · أسطوانة واحدة',y:'2020 – 2026',m:'205 كغ',t:'120 كم/س'},
+    wagon:{n:'العائلية · Family Wagon',p:'42061 116 16',k:'خصوصي',e:'2.5 D · 4 سلندر ديزل',y:'2008 – 2016',m:'2130 كغ',t:'135 كم/س'},
+    alpine:{n:'دفع رباعي · Highland 4×4',p:'29614 116 16',k:'خصوصي',e:'2.8 D · 4 سلندر ديزل',y:'2010 – 2019',m:'1850 كغ',t:'150 كم/س'},
+    patrol:{n:'الرحّالة · Trail Wagon',p:'85320 116 16',k:'خصوصي',e:'4.0 · 6 سلندر بنزين',y:'2005 – 2015',m:'2390 كغ',t:'160 كم/س'},
+    hiace:{n:'باص ركاب · Passenger Van',p:'31754 116 16',k:'أجرة',e:'2.5 D · 4 سلندر ديزل',y:'2006 – 2018',m:'2250 كغ',t:'115 كم/س'},
+    truck:{n:'شاحنة نقل · Cargo Truck',p:'72914 116 16',k:'نقل',e:'5.9 D · 6 سلندر ديزل',y:'1998 – 2012',m:'5200 كغ',t:'100 كم/س'},
+    shas:{n:'غمارة 2026 · Single Cab',p:'02026 126 16',k:'خصوصي',e:'2.0 تيربو · 4 سلندر بنزين',y:'2026',m:'1980 كغ',t:'180 كم/س'},
+    'dz-golf75r':{n:'غولف 7.5 R · VW',p:'49238 118 16',k:'خصوصي',e:'2.0 TSI · 4 سلندر بنزين',y:'2017 – 2020',m:'1580 كغ',t:'250 كم/س'},
+    'dz-golf85r':{n:'غولف 8.5 R · VW',p:'50171 125 16',k:'خصوصي',e:'2.0 TSI · 4 سلندر بنزين',y:'2024 – 2025',m:'1590 كغ',t:'250 كم/س'},
+    'dz-golf7':{n:'غولف 7.5 · VW',p:'31204 117 16',k:'خصوصي',e:'2.0 TDI · 4 سلندر ديزل',y:'2017 – 2020',m:'1460 كغ',t:'214 كم/س'},
+    'dz-clio4-gtline':{n:'كليو 4 · Renault',p:'28091 117 16',k:'خصوصي',e:'1.5 dCi · 4 سلندر ديزل',y:'2016 – 2019',m:'1250 كغ',t:'194 كم/س'},
+    'dz-ibiza-fr':{n:'إيبيزا FR · SEAT',p:'27446 118 16',k:'خصوصي',e:'1.4 TSI · 3 سلندر بنزين',y:'2017 – 2021',m:'1190 كغ',t:'195 كم/س'},
+    'dz-peugeot-208-gtline':{n:'بيجو 208',p:'26510 117 16',k:'خصوصي',e:'1.2 PureTech · 3 سلندر بنزين',y:'2016 – 2017',m:'1230 كغ',t:'208 كم/س'},
+    'dz-polo-mk6':{n:'بولو · VW',p:'25738 116 16',k:'خصوصي',e:'1.6 MPI · 4 سلندر بنزين',y:'2016 – 2017',m:'1190 كغ',t:'185 كم/س'},
+    'dz-leon-fr':{n:'ليون FR · SEAT',p:'38852 118 16',k:'خصوصي',e:'2.0 TDI · 4 سلندر ديزل',y:'2018 – 2020',m:'1395 كغ',t:'215 كم/س'},
+    'dz-cupra':{n:'كوبرا 300 · SEAT',p:'41097 118 16',k:'خصوصي',e:'2.0 TSI · 4 سلندر بنزين',y:'2018 – 2020',m:'1470 كغ',t:'250 كم/س'},
+    'dz-audi-rs3':{n:'أودي RS3',p:'52386 126 16',k:'خصوصي',e:'2.5 TFSI · 5 سلندر بنزين',y:'2025 – 2026',m:'1640 كغ',t:'280 كم/س'},
+    'dz-audi-a3-8v':{n:'أودي A3 · Sportback',p:'30125 114 16',k:'خصوصي',e:'2.0 TDI · 4 سلندر ديزل',y:'2012 – 2016',m:'1430 كغ',t:'217 كم/س'},
+    'dz-renault-symbol':{n:'سمبول · Renault',p:'21940 118 16',k:'خصوصي',e:'1.6 MPI · 4 سلندر بنزين',y:'2017 – 2020',m:'1130 كغ',t:'168 كم/س'},
+    'dz-picanto-gtline':{n:'بيكانتو · Kia',p:'19807 118 16',k:'خصوصي',e:'1.2 MPI · 3 سلندر بنزين',y:'2017 – 2020',m:'1020 كغ',t:'164 كم/س'},
+    'dz-doblo-2025':{n:'دولو 2025 · Fiat',p:'47251 126 16',k:'نقل خفيف',e:'1.6 · 4 سلندر بنزين',y:'2025 – 2026',m:'1560 كغ',t:'172 كم/س'},
+    'dz-renault-master':{n:'رينو ماستر',p:'55418 121 16',k:'نقل',e:'2.3 dCi · 4 سلندر ديزل',y:'2019 – 2024',m:'2350 كغ',t:'153 كم/س'},
+    'dz-geely-coolray':{n:'كولراي · Geely',p:'43962 124 16',k:'خصوصي',e:'1.5 TD · 3 سلندر بنزين',y:'2022 – 2025',m:'1420 كغ',t:'200 كم/س'},
+    'dz-mg5':{n:'MG 5',p:'40733 123 16',k:'خصوصي',e:'1.5 MPI · 4 سلندر بنزين',y:'2021 – 2025',m:'1330 كغ',t:'185 كم/س'},
+    'dz-hatch-ace':{n:'آس 1.4 · Ace',p:'17425 113 16',k:'خصوصي',e:'1.4 TSI · 4 سلندر بنزين',y:'2011 – 2016',m:'1230 كغ',t:'202 كم/س'},
+    'dz-hatch-milano':{n:'ميلانو 95 · Milano',p:'10692 109 16',k:'خصوصي',e:'1.4 · 4 سلندر بنزين',y:'1993 – 1999',m:'960 كغ',t:'176 كم/س'},
+  };
+  const $ = id => document.getElementById(id);
+  const dlg = $('matriculeDialog');
+  $('matriculeClose').onclick = () => dlg.close();
+  $('garageMatricule').onclick = () => {
+    let id = null;
+    const active = document.querySelector('[data-car][aria-pressed="true"]');
+    if (active) id = active.dataset.car;
+    if (!id) { try { id = JSON.parse(localStorage.getItem('yemen-simulator-day6-drive-v2')||'{}').vehicle || null; } catch {} }
+    const m = M[id];
+    if (!m) return;
+    $('matriculeTitle').textContent = m.n;
+    $('mPlate').textContent = m.p;
+    $('mKind').textContent = m.k;
+    $('mEngine').textContent = m.e;
+    $('mYear').textContent = m.y;
+    $('mMass').textContent = m.m;
+    $('mTop').textContent = m.t;
+    dlg.showModal();
+  };
+})();
 </script>
 </body>
 </html>

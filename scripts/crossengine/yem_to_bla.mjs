@@ -256,9 +256,9 @@ for (const [id, name, blurb, yemId, props] of VEHICLES) {
   if (paint) { const c = paint.col; for (let i = 0; i < c.length; i += 4) { c[i] = 255; c[i + 1] = 255; c[i + 2] = 255; c[i + 3] = 255; } }
   addMesh('body', paint, 'paint');
   addMesh('glass', merge([...bySlot('glass'), ...fork.filter(p => p.slot === 'glass')]), 'glass_tint');
-  addMesh('headlights', merge(bySlot('head')), 'headlight_emissive');
+  addMesh('headlights', merge([...bySlot('head'), ...fork.filter(p => p.slot === 'head')]), 'headlight_emissive');
   addMesh('brake_lights', merge(bySlot('stop')), 'brakelight_emissive');
-  const trimParts = [...bySlot('trim'), ...fork.filter(p => p.slot === 'trim'), ...fork.filter(p => p.slot === 'head'), ...loads];
+  const trimParts = [...bySlot('trim'), ...fork.filter(p => p.slot === 'trim'), ...loads];
   addMesh('trim', merge(trimParts), 'yem_trim');
   addMesh('cabin', merge(crew), 'yem_trim');
   // عقدة cabin فارغة إن لم يوجد طاقم (تفعيل وضع الزجاج الشفاف)

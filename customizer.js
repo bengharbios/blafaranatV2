@@ -97,7 +97,37 @@
   // ============ شريط التصفح ============
   function buildNav(c, path, isEn, yem) {
     // داخل إطار اللعبة نفسه لا شريط (البوابة الأم توفر التصفح)
-    if (path === '/game' || path === '/admin' || path.includes('/play/v15')) return;
+    const buildDock = (langHref) => {
+    const CSS_DOCK = `
+#blf-dock{position:fixed;bottom:18px;inset-inline-start:18px;z-index:99990;display:flex;gap:8px;flex-wrap:wrap;
+ font:600 13px/1 Cairo,'IBM Plex Sans Arabic',system-ui,sans-serif}
+#blf-dock a{color:#f2ece0;text-decoration:none;background:rgba(18,28,39,.94);border:1px solid #33475a;
+ border-radius:22px;padding:10px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ box-shadow:0 6px 18px rgba(0,0,0,.42)}
+#blf-dock a:hover{border-color:#efb84c;color:#efb84c}`;
+      const s = document.createElement('style');
+      s.textContent = CSS_DOCK;
+      document.head.append(s);
+      const dock = document.createElement('div');
+      dock.id = 'blf-dock';
+      dock.innerHTML = `
+        <a href="${isEn ? '/en' : '/'}">🏠 ${isEn ? 'BlaFranat' : 'بلا فرانات'}</a>
+        <a href="/maps/">🗺️ ${isEn ? 'All routes' : 'كل الطرق'}</a>
+        <a href="/garage/">🚗 ${isEn ? 'Garage' : 'الكراج'}</a>
+        ${langHref ? `<a href="${esc(langHref)}">${isEn ? '🇩🇿 عربي' : '🇬🇧 English'}</a>` : ''}`;
+      document.body.append(dock);
+    };
+    if (path === '/admin') return;
+    // صفحتا اللعبة (المحركان): نفس الأزرار العائمة في كل الخرائط
+    if (path === '/game' || path.includes('/play/v15')) {
+      let langHref = null;
+      if (path.includes('/yemen-simulator'))
+        langHref = path.startsWith('/yemen-simulator/en')
+          ? path.replace('/yemen-simulator/en', '/yemen-simulator')
+          : path.replace(/^\/yemen-simulator/, '/yemen-simulator/en');
+      buildDock(langHref);
+      return;
+    }
 
     const items = (c.nav?.items || []).filter(i => i && i.href);
     const labelOf = i => (isEn ? (i.labelEn || i.label) : i.label) || '';
@@ -124,6 +154,7 @@
         return path.replace(/^\/yemen-simulator(\/.*)?$/, (m, rest) => '/yemen-simulator/en' + (rest || ''));
       return null;
     })();
+
 
     const CSS = `
 #blf-nav{position:fixed;top:0;left:0;right:0;height:46px;z-index:99998;display:flex;align-items:center;gap:12px;
@@ -166,19 +197,8 @@
     style.textContent = CSS;
     document.head.append(style);
 
-    // صفحات محاكي اليمن لها قائمتها الخاصة: نكتفي بزر عائم للعودة
-    if (yem) {
-      const dock = document.createElement('div');
-      dock.id = 'blf-dock';
-      dock.innerHTML = `
-        <a href="${isEn ? '/en' : '/'}">🏠 ${isEn ? 'BlaFranat' : 'بلا فرانات'}</a>
-        <a href="/maps/">🗺️ ${isEn ? 'All routes' : 'كل الطرق'}</a>
-        <a href="/game/">🚗 ${isEn ? 'Garage' : 'الكراج'}</a>
-        <a href="/admin/">🛠️ ${isEn ? 'Admin' : 'اللوحة'}</a>
-        ${langTarget ? `<a href="${esc(langTarget)}">${isEn ? '🇩🇿 عربي' : '🇬🇧 English'}</a>` : ''}`;
-      document.body.append(dock);
-      return;
-    }
+    // صفحات الولايات: نفس الأزرار العائمة
+    if (yem) { buildDock(langTarget); return; }
 
     // البوابة: شريط علوي كامل
     const MAX_INLINE = 4;

@@ -294,7 +294,7 @@
     ]
   },
   "garage": {
-    "primary": "unified",
-    "hint": "unified = شبكة واحدة موحّدة · dz = سيارات الكراج أولاً · ye = مركبات الولايات أولاً"
+    "primary": "wilaya",
+    "hint": "wilaya = كراج الولايات الموحد هو الأساسي · blafaranat = المعرض ثلاثي الأبعاد"
   }
 }

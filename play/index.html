@@ -36,6 +36,14 @@
 <meta name="robots" content="noindex">
 
 <script>
+/* بلا فرانات — الكراج الأساسي: إذا كان كراج الولايات هو الافتراضي نوجه اللاعب إليه */
+(async()=>{try{
+  if(window.top!==window.self||location.search)return;
+  const cfg=await(await fetch('/config.json')).json();
+  if(cfg&&cfg.garage&&cfg.garage.primary==='wilaya')location.replace('/garage/');
+}catch{}})();
+</script>
+<script>
 (() => {
   const preview = location.pathname.startsWith('/_preview/')
   const live = !preview && !window._xhhcvq && self === top && window.origin === 'https://tekhyat.wiki'
