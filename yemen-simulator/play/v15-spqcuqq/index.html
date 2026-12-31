@@ -31,14 +31,8 @@
     };
     window.addEventListener('error', e => showErr(e.message || 'خطأ غير معروف'));
     window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || e.reason || 'خطأ غير معروف'));
-    const home = location.origin + '/yemen-simulator/', from = document.referrer;
-    let started = from.startsWith(home);
-    try { started = started || !!sessionStorage.getItem('start') } catch { started = true }
-    const start = (from.startsWith(home + 'en/') ? '/yemen-simulator/en' : '/yemen-simulator') + '/play/' + location.search;
-    if (location.protocol === 'http:' || location.protocol === 'https:') {
-      if (started) history.replaceState(null, '', start);
-      else location.replace(start);
-    }
+    // Direct load from unified garage without bouncing to /yemen-simulator/play/
+    try { sessionStorage.setItem('start', '1'); } catch {}
   }
 }
 </script>
@@ -1101,10 +1095,11 @@ new MutationObserver((_, watch) => {
     const active = document.querySelector('[data-car][aria-pressed="true"]');
     if (active) id = active.dataset.car;
     if (!id) { try { id = JSON.parse(localStorage.getItem('yemen-simulator-day6-drive-v2')||'{}').vehicle || null; } catch {} }
+    const savedPlates = (() => { try { return JSON.parse(localStorage.getItem('blf.plates') || '{}'); } catch { return {}; } })();
     const m = M[id];
     if (!m) return;
     $('matriculeTitle').textContent = m.n;
-    $('mPlate').textContent = m.p;
+    $('mPlate').textContent = savedPlates[id] || savedPlates[id?.replace('dz-','')] || m.p;
     $('mKind').textContent = m.k;
     $('mEngine').textContent = m.e;
     $('mYear').textContent = m.y;
@@ -1112,6 +1107,73 @@ new MutationObserver((_, watch) => {
     $('mTop').textContent = m.t;
     dlg.showModal();
   };
+})();
+</script>
+
+<!-- Unified Driving HUD + Rearview Mirror (طروفيزور) matching Algiers/Oran maps -->
+<style>
+#blf-unified-hud{position:fixed;top:58px;inset-inline:14px;z-index:85;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:Cairo,system-ui,sans-serif}
+body[data-screen="play"] #blf-unified-hud,body[data-screen="drive"] #blf-unified-hud{display:flex}
+#blf-mirror-wrap{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:86;display:none;flex-direction:column;align-items:center;pointer-events:none}
+body[data-screen="play"] #blf-mirror-wrap,body[data-screen="drive"] #blf-mirror-wrap{display:flex}
+.blf-mirror-bezel{width:240px;height:66px;border-radius:14px 14px 20px 20px;background:#0b1117;border:2.5px solid #334155;box-shadow:0 10px 26px rgba(0,0,0,.6);overflow:hidden;position:relative}
+#blf-mirror-canvas{width:100%;height:100%;display:block;filter:brightness(0.92) contrast(1.08)}
+.blf-mirror-label{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:9.5px;color:rgba(239,184,76,.85);background:rgba(11,17,23,.7);padding:0 7px;border-radius:6px;letter-spacing:.5px}
+.blf-hud-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:auto}
+.blf-hud-btn{border:1px solid rgba(255,255,255,.16);background:rgba(16,24,31,.82);color:#f8fafc;backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.blf-hud-btn:hover{border-color:#efb84c;color:#efb84c}
+.blf-hud-stat{border:1px solid rgba(239,184,76,.35);background:rgba(16,24,31,.85);color:#efb84c;border-radius:10px;padding:5px 10px;font:800 12px Cairo,system-ui,sans-serif}
+@media(max-width:720px){.blf-mirror-bezel{width:170px;height:48px}#blf-unified-hud{top:52px;inset-inline:8px}}
+</style>
+<div id="blf-mirror-wrap">
+  <div class="blf-mirror-bezel">
+    <canvas id="blf-mirror-canvas" width="240" height="66"></canvas>
+    <span class="blf-mirror-label">طروفيزور</span>
+  </div>
+</div>
+<div id="blf-unified-hud">
+  <div class="blf-hud-group">
+    <a class="blf-hud-btn" href="/garage/">🏠 الكراج الموحّد</a>
+    <span class="blf-hud-stat" id="blfHudPurse">💰 5 000 دج</span>
+    <span class="blf-hud-stat" id="blfHudFuel">⛽ 100%</span>
+  </div>
+  <div class="blf-hud-group">
+    <button class="blf-hud-btn" data-key="KeyC" title="الكاميرا (C)">📷</button>
+    <button class="blf-hud-btn" data-key="KeyF" title="إشارة أضواء (F)">🔦</button>
+    <button class="blf-hud-btn" data-key="KeyH" title="كلاكسون (H)">📢</button>
+    <button class="blf-hud-btn" data-key="KeyX" title="أضواء الخطر (X)">⚠️</button>
+    <button class="blf-hud-btn" data-key="KeyN" title="الراديو (N)">📻</button>
+  </div>
+</div>
+<script>
+(()=>{
+  const purse = Number(localStorage.getItem('tekhyat.purse') || 5000);
+  const fuel = Number(localStorage.getItem('blf.fuel') || 100);
+  const pEl = document.getElementById('blfHudPurse');
+  const fEl = document.getElementById('blfHudFuel');
+  if(pEl) pEl.textContent = '💰 ' + Math.round(purse).toLocaleString('fr-FR') + ' دج';
+  if(fEl) fEl.textContent = '⛽ ' + Math.round(fuel) + '%';
+  document.querySelectorAll('#blf-unified-hud [data-key]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.dataset.key;
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code.replace('Key','').toLowerCase(), bubbles: true }));
+      setTimeout(() => window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code.replace('Key','').toLowerCase(), bubbles: true })), 120);
+    });
+  });
+  const mCanvas = document.getElementById('blf-mirror-canvas');
+  const mCtx = mCanvas?.getContext('2d');
+  const worldCanvas = document.getElementById('world');
+  function drawMirror() {
+    requestAnimationFrame(drawMirror);
+    if (!mCtx || !worldCanvas || !worldCanvas.width) return;
+    const scr = document.body?.dataset?.screen;
+    if (scr !== 'play' && scr !== 'drive') return;
+    mCtx.save();
+    mCtx.scale(-1, 1);
+    mCtx.drawImage(worldCanvas, worldCanvas.width * 0.25, worldCanvas.height * 0.35, worldCanvas.width * 0.5, worldCanvas.height * 0.25, -240, 0, 240, 66);
+    mCtx.restore();
+  }
+  drawMirror();
 })();
 </script>
 </body>
