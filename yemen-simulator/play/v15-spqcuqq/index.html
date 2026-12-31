@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script>
+{
+  const home = location.origin + '/yemen-simulator/', from = document.referrer
+  let started = from.startsWith(home)
+  try { started = started || !!sessionStorage.getItem('start') } catch { started = true }
+  const start = (from.startsWith(home + 'en/') ? '/yemen-simulator/en' : '/yemen-simulator') + '/play/' + location.search
+  if (started) history.replaceState(null, '', start)
+  else location.replace(start)
+}
+</script>
+    <link rel="preload" as="fetch" type="application/wasm" crossorigin href="/yemen-simulator/play/v15-spqcuqq/assets/physics-C72kQGu2.wasm">
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b1d1c" />
+    <title>محاكي اليمن · ذمار — Yemen Simulator V15 · Dhamar</title>
+    <link rel="canonical" href="/yemen-simulator/yemen-simulator/play/">
+    <meta name="game-version" content="15.0.0" />
+    <meta name="ysr-version" content="13.0.4" />
+    <meta name="description" content="سُق على طرق اليمن الحقيقية، من متصفحك ومجانًا." />
+    <link rel="icon" type="image/png" href="/yemen-simulator/play/v15-spqcuqq/icon.png" />
+    <link rel="apple-touch-icon" href="/yemen-simulator/play/v15-spqcuqq/icon.png" />
+    <meta property="og:title" content="محاكي اليمن · ذمار — Yemen Simulator V15 · Dhamar" />
+    <meta property="og:description" content="سُق على طرق اليمن الحقيقية، من متصفحك ومجانًا." />
+    <meta property="og:image" content="/yemen-simulator/yemen-simulator/play/v15-spqcuqq/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="محاكي اليمن" />
+    
+    <script type="module" crossorigin src="/yemen-simulator/play/v15-spqcuqq/assets/index-CjWCYcWd.js"></script>
+    <link rel="stylesheet" crossorigin href="/yemen-simulator/play/v15-spqcuqq/assets/index-CvLYxo9P.css">
+  </head>
+  <body data-screen="loading">
+    <canvas id="world" aria-label="طريق عقبة ثرة الجبلي"></canvas>
+    <div id="loading" role="status">
+      <div class="loadPass">
+        <svg viewBox="0 0 280 78" aria-hidden="true">
+          <path d="M0 72 52 40 63 43 93 25 145 65M116 43 166 5 186 26 200 22 216 38 231 34 280 70" />
+          <path d="m136 35 25-12 7 6 5-4 28 20m-131-3 19-3 16 7" opacity=".5" />
+          <path d="M35 77c33-20 121-7 126-18 4-8-44-3-43-10 1-4 23-8 32-8" stroke-width="3" />
+        </svg>
+        <b data-say="game">محاكي اليمن</b>
+        <progress id="loadingProgress" max="100" value="5"></progress>
+        <span id="loadingStep">جارٍ تحميل اللعبة…</span>
+      </div>
+    </div>
+    <svg class="symbols" width="0" height="0" aria-hidden="true">
+      <defs>
+        
+        <path id="expandIcon" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>
+        <path id="restoreIcon" d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>
+        
+        <linearGradient id="gold" x2=".3" y2="1">
+          <stop stop-color="#ffe18c"/><stop offset=".44" stop-color="#ffc13c"/><stop offset="1" stop-color="#e58b08"/>
+        </linearGradient>
+        <path id="rail" d="M35 70Q122 14 209 70"/>
+        <g id="marks" stroke="#f4f7fa">
+          <path d="M31 64l8 12m39-34 4 14" stroke-width="3"/>
+          <path d="M42 62l3 5m5-10 3 5m6-9 2 5m6-9 2 5m18-10 1.5 6m7.5-7 1 6m7.5-8 .6 6m8.4-7v6" stroke-width="1.6" opacity=".72"/>
+        </g>
+        <linearGradient id="chrome" x1=".12" x2=".85" y1=".1" y2=".94">
+          <stop stop-color="#ecf3f9"/><stop offset=".22" stop-color="#8d999f"/><stop offset=".43" stop-color="#edf0f2"/>
+          <stop offset=".67" stop-color="#576068"/><stop offset="1" stop-color="#cfd2d0"/>
+        </linearGradient>
+        <linearGradient id="rubber" x2="0" y2="1"><stop stop-color="#32393e"/><stop offset="1" stop-color="#101416"/></linearGradient>
+        <path id="brakeShape" d="M9 18Q47 3 88 11Q96 12 96 21L88 65Q86 72 79 72H21Q13 72 12 66L4 29Q2 21 9 18Z"/>
+        <g id="brakeRib">
+          <path d="M19 30q30-6 59-2" stroke="#080b0e" stroke-width="7.7"/>
+          <path d="M19 29q30-6 59-2" stroke="#4b5157" stroke-width="4.9"/>
+          <path d="M19 28q30-6 59-2" stroke="#acb0b3" stroke-width=".8"/>
+        </g>
+        <path id="gasShape" d="M24 6Q41 3 65 10Q72 12 71 21L58 113Q56 123 48 123L12 120Q3 119 5 110L15 15Q16 7 24 6Z"/>
+        <g id="gasRib">
+          <path d="M23 25h29" stroke="#07090b" stroke-width="7"/>
+          <path d="M23 24h29" stroke="#495056" stroke-width="4.8"/>
+          <path d="M23 22.6h29" stroke="#a4a6a2" stroke-width=".85"/>
+        </g>
+        <g id="gearIcon">
+          <path d="m9.5 3 .5-1h4l.6 2.2 2.2 1.3 2.2-.6 2 3.5-1.6 1.7v3.8l1.6 1.7-2 3.5-2.2-.6-2.2 1.3L14 22h-4l-.6-2.2-2.2-1.3-2.2.6-2-3.5 1.6-1.7v-3.8L3 8.4l2-3.5 2.2.6 2.2-1.3Z"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </g>
+        
+        <g id="garageIcon">
+          <path d="M2 21V7l10-5 10 5v14M5.5 19v-4l1.4-1.8 1.2-3.4h7.8l1.2 3.4 1.4 1.8v4zM7 13.5h10M7 19v2m10-2v2M8 16.3h1m6 0h1"/>
+        </g>
+        
+        <g id="radioIcon">
+          <rect x="2" y="8" width="20" height="13" rx="3"/><path d="M4 8 19 2M6 12h5m-5 4h4"/><circle cx="16.5" cy="14.5" r="2.5"/>
+        </g>
+        <path id="nextIcon" d="M18 5v14M6 5l10 7-10 7Z"/>
+        
+        
+        <g id="roadIcon">
+          <path d="M12 14S7 10 7 6.6a5 5 0 0 1 10 0C17 10 12 14 12 14ZM12 6.6h.01M8 13H5l-3 8.5h20L19 13h-3M12 17.5v1m0 2.5v.5"/>
+        </g>
+        
+        <g id="lockIcon">
+          <rect x="4" y="10" width="16" height="11" rx="2.6"/>
+          <path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 14.5v2"/>
+        </g>
+        
+        <!-- Shared by the controls and their previews in Settings. -->
+        <linearGradient id="rim" x2=".2" y2="1">
+          <stop stop-color="#484d50"/><stop offset=".24" stop-color="#202327"/><stop offset=".74" stop-color="#0c0e11"/><stop offset="1" stop-color="#282d31"/>
+        </linearGradient>
+        <linearGradient id="tint" x2=".35" y2="1">
+          <stop stop-color="#313942" stop-opacity=".88"/><stop offset="1" stop-color="#101417" stop-opacity=".72"/>
+        </linearGradient>
+        <radialGradient id="hub" fx=".4" fy=".2">
+          <stop stop-color="#495159"/><stop offset=".8" stop-color="#20262b"/><stop offset="1" stop-color="#111618"/>
+        </radialGradient>
+        <pattern id="grip" stroke="none" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <circle cx="2.25" cy="2.25" r="1" fill="#000" opacity=".6"/>
+        </pattern>
+        <path id="peak" d="M-13 4.5-6-4.8 2.4 4.5M-2.4-1 2.5-7.1 13 4.5M-8 4.5-5.7 1.6" stroke="#ffcb56" stroke-width="2.45"/>
+        <g id="spoke">
+          <path d="M22 77Q48 75 68 78L73 96Q56 97 41 92L24 90Z" fill="url(#chrome)" stroke="#090b0e" stroke-width="2"/>
+          <path d="M22 75Q43 70 69 77L69 93Q57 93 43 88L25 86Z" stroke="#474a4c" fill="url(#rim)"/>
+          <path d="M43 82h16" stroke="#080a0b" stroke-width="4"/><path d="M43 82h5" stroke="#adb3b5"/>
+        </g>
+        <g id="wheelArt">
+          <path d="M75 104Q84 131 76 159H104Q96 131 105 104" stroke="#06080a" stroke-width="3" fill="url(#chrome)"/>
+          <path d="M84 107L87 153H93L96 107" fill="#131619"/>
+          <use href="#spoke"/><use href="#spoke" transform="translate(180 0) scale(-1 1)"/>
+          <circle cx="90" cy="90" r="76" stroke="#090b0c" stroke-width="21"/><circle cx="90" cy="90" r="76.5" stroke="url(#rim)" stroke-width="17"/>
+          <circle cx="90" cy="90" r="84" stroke="#dbe2e8" stroke-width=".9" opacity=".45"/>
+          <circle cx="90" cy="90" r="69.5" stroke="#a5a4a0" stroke-width="1.4" stroke-dasharray="2.8 2" opacity=".64"/>
+          <path d="M27 48Q5 75 21 119M153 48Q175 75 159 119" stroke="#101418" stroke-width="16"/>
+          <path d="M27 48Q5 75 21 119M153 48Q175 75 159 119" stroke="url(#grip)" stroke-width="16"/>
+          <path d="M84 4.5q6-1 12 0L95 24H85Z" fill="url(#gold)" stroke="#12161b" stroke-width="1.3"/>
+          <circle cx="90" cy="90" r="29" stroke="#0c1014" stroke-width="2" fill="url(#rim)"/>
+          <circle cx="90" cy="90" r="24" stroke="url(#chrome)" stroke-width="1.7" fill="#15171a"/>
+          <circle cx="90" cy="90" r="20.5" fill="url(#hub)" stroke="#555b5d"/><use href="#peak" transform="translate(90 90)"/>
+        </g>
+        <g id="stickBase">
+          <circle cx="80" cy="80" r="76" stroke="#ebf2f6ad" fill="url(#tint)" stroke-width="1.5"/>
+          <circle cx="80" cy="80" r="66" stroke="#ffffff9c" stroke-width="6" stroke-dasharray="1.4 10.12" stroke-linecap="butt"/>
+          <path d="M11 80h11m116 0h11" stroke="#ffbd41" stroke-width="3"/>
+          <rect x="20" y="74" width="120" height="12" rx="6" fill="#11181c" opacity=".68"/>
+        </g>
+        <g id="stickKnob">
+          <circle cx="80" cy="82" r="38" fill="#0c0f10"/><circle cx="80" cy="80" r="36" fill="url(#rim)" stroke="#ffc54e" stroke-width="2.6"/>
+          <circle cx="80" cy="80" r="29" fill="url(#hub)" stroke="#0b1013" stroke-width="2"/>
+          <circle cx="80" cy="80" r="28.5" fill="url(#grip)"/><use href="#peak" transform="translate(80 80) scale(1.24)"/>
+        </g>
+        <g id="tiltBase">
+          <rect x="3" y="3" width="168" height="42" rx="21" fill="url(#tint)" stroke="#ffffff75"/>
+          <path d="M15 18v12m9-9v6m9-6v6m9-6v6m9-9v12m9-9v6m54-6v6m9-9v12m9-9v6m9-6v6m9-6v6m9-9v12" stroke="#fffa"/>
+        </g>
+        <g id="tiltPhone">
+          <rect x="69" y="13" width="36" height="22" rx="4" stroke="white" stroke-width="2.4" fill="#192127"/>
+          <path d="M77 24H97" stroke="#ffbf3d" stroke-width="3.2"/>
+        </g>
+        
+        <g id="stopIcon" stroke="currentColor" stroke-width="3.2">
+          <circle r="14.7"/><path d="M0-7v8m-16-15.5a22 22 0 0 0 0 29m32-29a22 22 0 0 1 0 29"/><circle cy="6.3" r="1.8" fill="currentColor" stroke="none"/>
+        </g>
+        <g id="speedIcon" stroke="currentColor" stroke-width="3.2">
+          <path d="M-18 12a21.6 21.6 0 1 1 36 0M-17 0h3m-1-9 2.7 1.4M-8.2-15l1.3 2.5M0-17v3M17 0h-3M0 4l12-16"/>
+          <circle cy="4" r="3.2" fill="currentColor"/>
+        </g>
+        
+        <g id="discArt">
+          <circle cx="48" cy="48" r="45" fill="url(#tint)" stroke="currentColor" stroke-width="1.7" stroke-opacity=".85" class="edge"/>
+          <circle cx="48" cy="48" r="38.5" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-dasharray="1.4 5.32" stroke-opacity=".6"/>
+        </g>
+        <g id="roundBrake"><use href="#discArt"/><use class="ribs" href="#stopIcon" x="48" y="49"/></g>
+        <g id="roundGas"><use href="#discArt"/><use href="#speedIcon" x="48" y="49"/></g>
+        <g id="arrowArt">
+          <use href="#discArt"/>
+          <path d="M57 29 38 48l19 19" stroke="currentColor" stroke-width="8"/>
+        </g>
+        <g id="capsule">
+          <rect x="3" y="3" width="66" height="114" rx="33" fill="#131719bb" stroke="#fff3c7" stroke-width="1.5"/>
+          <rect x="7" y="7" width="58" height="106" rx="29" fill="url(#gold)" stroke="#ffe6aa"/>
+          <use href="#speedIcon" x="36" y="42" color="#252322"/>
+          <path d="M19 69h34m-32 7h30m-29 7h28m-26 7h24" stroke="#382b15" stroke-width="3.2"/>
+        </g>
+        <g id="corner">
+          <path d="M-5 8C68 8 133 68 137 148H-5Z" fill="url(#tint)" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M-5 8C68 8 133 68 137 148H-5Z" fill="currentColor" fill-opacity=".1"/>
+          <path d="M7 18Q88 26 119 104" stroke="currentColor" stroke-width="4" stroke-dasharray="1.5 7" opacity=".74"/>
+        </g>
+        
+        <g id="skyIcon">
+          <path d="M7 20a4.6 4.6 0 1 1 .6-9.2 5.5 5.5 0 0 1 10.2 1.8A3.7 3.7 0 1 1 18 20Z"/>
+          <path d="M12 5.2a4 4 0 0 1 6.7 3.4M14.8 1v1m5 1 1-1m.1 6H23M9 3l-1-1"/>
+        </g>
+        
+        <g id="cupIcon">
+          <path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 15v5m-5 1h10"/>
+        </g>
+        <g id="wheelIcon">
+          <circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.2"/>
+          <path d="m3 10 6.8 1.4M21 10l-6.8 1.4M12 14.5v7"/>
+        </g>
+        <path id="closeIcon" d="m6 6 12 12M18 6 6 18"/>
+      </defs>
+    </svg>
+    <section id="title" aria-label="نزلة العقبة">
+      <div id="titleBar">
+        <button id="graphics" class="icon" aria-label="الإعدادات" title="الإعدادات" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gearIcon"/></svg>
+        </button>
+        
+        <button class="icon screenSize" aria-label="ملء الشاشة" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expandIcon"/></svg>
+        </button>
+        
+        <button id="playerName" aria-label="اسم اللاعب" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8.5 7 0 0 1 16 0v1"/></svg>
+          <bdi></bdi>
+        </button>
+      </div>
+      <div id="intro">
+        <div class="pass">
+          <svg viewBox="0 0 48 24" aria-hidden="true"><path d="m2 21 12-15 5 6 8-10 18 19M13 21l6-9 4 5m-3-6 7 1 3-6"/></svg>
+          <span data-say="above">عقبة ثرة</span>
+        </div>
+        <h1><span data-say="first">نزلة</span> <em data-say="gold">العقبة</em></h1>
+        <p id="spec">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 3-4 18M18 3l4 18M12 3v3m0 5v3m0 4v3"/></svg><bdi data-say="km">9.22 كم</bdi></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21V9A7 7 0 0 0 5 9v7m-4-4 4 4 4-4"/></svg><bdi data-say="bends">33 لفّة</bdi></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path id="slope" d="m3 5 17 14M11 19h9v-9"/></svg><bdi data-say="height">1,036 م</bdi></span>
+        </p>
+        <p id="record"></p>
+      </div>
+      <div id="launch">
+        
+        
+        <button id="roads" aria-haspopup="dialog" aria-controls="roadsDialog" aria-labelledby="roadsLabel" aria-describedby="roadName">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#roadIcon"/></svg>
+          <span id="roadsLabel">الطريق</span>
+          <span id="roadName" data-say="name"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        
+        
+        <button id="garage" aria-haspopup="dialog" aria-controls="garageDialog" aria-keyshortcuts="G"
+                aria-labelledby="garageLabel" aria-describedby="garageCar" title="الكراج (G)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#garageIcon"/></svg>
+          <span id="garageLabel">الكراج</span>
+          <span id="garageCar" aria-live="polite"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        
+        <button class="primary" id="start">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 22V3m0 1q4-3 8-1t8 0v11q-4 2-8 0t-8 1Z"/>
+            <path d="M4 4q2-1.5 4-1.5V8q-2 0-4 1.5Zm4 4q2 0 4 1v5.1q-2-1-4-1Zm4-5q2 1 4 1v5q-2 0-4-.7Zm4 6q2 0 4-1v6q-2 1-4 1Z" fill="currentColor" stroke="none"/>
+          </svg>
+          ابدأ النزلة
+        </button>
+        <div id="options">
+          
+          <button id="conditions" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#skyIcon"/></svg>الوقت والطقس
+          </button>
+          
+          <button id="leaders" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cupIcon"/></svg><span>الترتيب</span>
+          </button>
+          <button id="guide" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wheelIcon"/></svg>طريقة اللعب
+          </button>
+          
+          <button id="titleControls" aria-haspopup="dialog" aria-controls="controllersDialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wheelIcon"/></svg><span>التحكّم: <b id="titleController"></b></span>
+          </button>
+          
+        </div>
+      </div>
+    </section>
+    <!-- The HUD and touch controls keep their left-to-right layout. -->
+    <section id="hud" aria-label="القيادة" dir="ltr">
+      <div id="instruments">
+        <canvas id="map" width="320" height="320" aria-label="الطريق القريب، والأمام للأعلى"></canvas>
+        <div id="speed">
+          <span id="gear" aria-label="الغيار">1</span>
+          <b id="kmh">0</b> <span dir="rtl">كم/س</span>
+          <div id="revBar" role="meter" aria-label="دورات المحرك في الدقيقة" aria-valuemin="0"><i></i></div>
+        </div>
+        
+        <div id="forecast"><time id="clock"></time><span id="weather" dir="rtl"></span></div>
+        
+      </div>
+      <div id="navigation">
+        <div id="turn">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M25 28V13a9 9 0 0 0-18 0v11m-6-6 6 7 6-7" />
+            <path class="bend" display="none" fill="currentColor" stroke="none" d="M27 29V17Q27 8 18 8h-5V2L1 11.5 13 21v-6h4q3 0 3 3v11Z"/>
+          </svg>
+          <span dir="rtl"><small id="next">لفّة 1</small><b id="away">148 م</b></span>
+        </div>
+        <div id="timing">
+          <div><span id="metres">0.00 / 9.22 كم</span>
+            <svg class="watch" display="none" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8.4"/><path d="M10 2h4m-2 0v3m6.8 2.3 1.4-1.6M12 13.5l3.4-4.2"/></svg>
+            <b id="time">00:00.0</b>
+          </div>
+          <div id="progress"><i></i></div>
+        </div>
+      </div>
+      <div id="alert" role="status" dir="rtl"></div>
+      <div id="controls">
+        
+        <div id="tiltRoad" aria-hidden="true"></div>
+        <div id="arrows">
+          <button data-control="left" aria-label="لفّ يسار"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#arrowArt"/></svg></button>
+          <button data-control="right" aria-label="لفّ يمين"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#arrowArt" transform="translate(96 0) scale(-1 1)"/></svg></button>
+        </div>
+        
+        <div id="steer" data-control="steer" role="slider" tabindex="0" aria-label="التوجيه"
+             aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+          
+          <svg class="wheel" viewBox="0 0 180 180" aria-hidden="true"><use id="rotor" href="#wheelArt"/></svg>
+          <svg class="stick" viewBox="0 0 160 160" aria-hidden="true"><use href="#stickBase"/><use id="stickSlide" href="#stickKnob"/></svg>
+          <svg class="tilt" viewBox="0 0 174 48" aria-hidden="true"><use href="#tiltBase"/><use id="tiltRoll" href="#tiltPhone"/></svg>
+          
+          <svg class="arc" viewBox="0 0 244 110" aria-hidden="true">
+            <g id="arcArt">
+              <use href="#rail" stroke="#f4f7fb" stroke-opacity=".72" stroke-width="40"/>
+              <use href="#rail" stroke="#11191e" stroke-opacity=".87" stroke-width="37"/>
+              <use href="#marks"/><use href="#marks" transform="translate(244 0) scale(-1 1)"/>
+              <path d="M122 5v7m0 23v14" stroke="#ffbf3b" stroke-width="4"/>
+              <g id="thumb">
+                <circle cx="122" cy="43" r="28" fill="#12171b" stroke="#06070977" stroke-width="3"/>
+                <circle cx="122" cy="42" r="25" fill="url(#gold)" stroke="#ffe397" stroke-width="1.5"/>
+                <g stroke="#201f1e" stroke-width="2.9">
+                  <circle cx="122" cy="42" r="15.5"/><circle cx="122" cy="42" r="3.5"/>
+                  <path d="m107 39 11.5 2m7 0 11.5-2m-15 7v11"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div id="pedals">
+          
+          <button id="horn" data-control="horn" aria-label="البوري" aria-keyshortcuts="H" title="البوري (H)">
+            <svg viewBox="0 0 56 56" aria-hidden="true">
+              <circle cx="28" cy="28" r="26" fill="url(#rim)" stroke="#0a1016" stroke-width="2"/>
+              <circle class="edge" cx="28" cy="28" r="23.5" stroke="url(#chrome)" stroke-width="1.6" fill="url(#hub)"/>
+              <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6">
+                <path d="M10 24v6m.5-3H29m-12 0v5a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4v-5"/>
+                <path fill="currentColor" d="M28 27q7-.6 10-8.5v17q-3-7.9-10-8.5z"/>
+                <path class="waves" d="m42.5 20.5 3-2M43.5 27H47m-4.5 6.5 3 2"/>
+              </g>
+            </svg>
+          </button>
+          
+          <button data-control="brake" aria-label="فرامل">
+            
+            <svg class="round mixed" viewBox="0 0 96 96" aria-hidden="true"><use href="#discArt"/><use class="ribs" href="#stopIcon" x="48" y="49"/></svg>
+            <svg class="corners" viewBox="0 0 145 142" aria-hidden="true"><use href="#corner"/><use class="ribs" href="#stopIcon" transform="translate(45 97) scale(1.22)"/></svg>
+            
+            <svg class="sport" viewBox="0 0 100 78" aria-hidden="true">
+              <g id="sportBrake">
+                <use href="#brakeShape" stroke="#0c1015" stroke-width="5" y="1"/>
+                <use href="#brakeShape" class="edge" fill="url(#chrome)" stroke="#eef2f4" stroke-width="1.2"/>
+                <path d="M13 24Q48 12 86 19L79 63H22Z" fill="url(#rubber)" stroke="#080a0b" stroke-width="2.5"/>
+                <g class="ribs">
+                  <use href="#brakeRib"/><use href="#brakeRib" transform="translate(2 9) scale(.96 1)"/>
+                  <use href="#brakeRib" transform="translate(4 18) scale(.92 1)"/><use href="#brakeRib" transform="translate(6 27) scale(.88 1)"/>
+                </g>
+              </g>
+            </svg>
+            <span aria-hidden="true">R</span>
+          </button>
+          <button data-control="gas" aria-label="ادعس">
+            
+            <svg class="mixed" viewBox="0 0 72 120" aria-hidden="true"><use href="#capsule"/></svg>
+            <svg class="round" viewBox="0 0 96 96" aria-hidden="true"><use href="#roundGas"/></svg>
+            <svg class="corners" viewBox="0 0 145 142" aria-hidden="true"><use href="#corner" transform="translate(145 0) scale(-1 1)"/><use href="#speedIcon" transform="translate(100 97) scale(1.22)"/></svg>
+            
+            <svg class="sport" viewBox="0 0 78 128" aria-hidden="true">
+              <g id="sportGas">
+                <use href="#gasShape" stroke="#0c1015" stroke-width="5" y="1"/>
+                <use href="#gasShape" class="edge" fill="url(#gold)" stroke="#ffbf3d" stroke-width="1.2"/>
+                <path d="M26 13 61 17 49 115 14 112Z" fill="url(#rubber)" stroke="#080a0b" stroke-width="2.5"/>
+                <g transform="rotate(7 42 65)">
+                  <use href="#gasRib"/><use href="#gasRib" y="12"/><use href="#gasRib" y="24"/>
+                  <use href="#gasRib" y="36"/><use href="#gasRib" y="48"/><use href="#gasRib" y="60"/><use href="#gasRib" y="72"/>
+                </g>
+              </g>
+            </svg>
+          </button>
+        </div>
+        
+        <div id="shifter" role="group" aria-label="تبديل الغيار" hidden>
+          <button id="shiftDown" aria-label="خفّض الغيار" aria-keyshortcuts="Q">
+            <svg viewBox="0 4 78 52" aria-hidden="true">
+              <defs>
+                <!-- One blade for both sides. The dial covers its inner end. -->
+                <g id="blade">
+                  <use href="#bladeShape" stroke="#0c1015" stroke-width="4.5" y="1"/>
+                  <use href="#bladeShape"/>
+                  <use href="#bladeFace" fill="url(#rubber)" stroke="#080a0b" stroke-width="2"/>
+                </g>
+                <path id="bladeShape" d="M12 6Q46 1.5 84 5V55H22Q14 55.5 12.6 48L5.2 15Q3.6 7 12 6Z"/>
+                <path id="bladeFace" d="M15.5 12Q48 8 84 11V49H23.5Q18.6 49.2 17.8 45L11.6 17Q10.6 12.6 15.5 12Z"/>
+              </defs>
+              <g class="edge" fill="url(#chrome)" stroke="#eef2f4"><use href="#blade"/></g>
+              <path class="sign" d="M20 30h21"/>
+            </svg>
+          </button>
+          <button id="shiftUp" aria-label="ارفع الغيار" aria-keyshortcuts="E">
+            <svg viewBox="0 4 78 52" aria-hidden="true">
+              <g class="edge" fill="url(#gold)" stroke="#ffbf3d" transform="translate(78) scale(-1 1)">
+                <use href="#blade"/><use class="lit" href="#bladeFace" stroke="none"/>
+              </g>
+              <path class="sign" d="M36.5 30h22M47.5 19v22"/>
+            </svg>
+          </button>
+          <!-- The revs, with the red line near the end, around the gear that is in. -->
+          <div id="revDial">
+            <svg viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="29.2" fill="url(#rim)" stroke="#0a1016" stroke-width="1.6"/>
+              <circle cx="30" cy="30" r="27.2" fill="url(#hub)" stroke="url(#chrome)" stroke-width="1.7"/>
+              <circle class="alarm" cx="30" cy="30" r="26.3"/>
+              <path class="track" d="M14.4 45.6A22 22 0 1 1 45.6 45.6"/><path class="red" d="M50.6 37.7A22 22 0 0 1 45.6 45.6"/>
+              <path id="revArc" d="M14.4 45.6A22 22 0 1 1 45.6 45.6"/><path class="gaps" d="M14.4 45.6A22 22 0 1 1 45.6 45.6"/>
+            </svg>
+            <b id="shiftGear" aria-label="الغيار الحالي"></b>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+    <div id="wreck" role="status"><b id="damage"></b><span id="skip"></span></div>
+    <div id="actions" dir="ltr">
+      
+      <button id="moreTools" class="icon" aria-label="أدوات القيادة" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="4"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg>
+      </button>
+      
+      
+      <button id="stereo" class="icon" aria-label="الراديو" aria-expanded="false" aria-controls="deck" title="الراديو">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#radioIcon"/></svg>
+      </button>
+      
+      <button id="camera" class="icon" aria-label="منظور السائق" aria-pressed="false" title="منظور السائق (C)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </button>
+      
+      <button class="icon screenSize" aria-label="ملء الشاشة" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expandIcon"/></svg>
+      </button>
+      
+      <button id="pause" class="icon" aria-label="إيقاف مؤقت" title="إيقاف مؤقت (P)">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4" /></svg>
+      </button>
+    </div>
+    
+    <!-- Music buttons keep the same order in every language. -->
+    <div id="deck" role="group" aria-label="الراديو" dir="ltr" hidden>
+      <button id="deckPower" aria-label="تشغيل الراديو" aria-pressed="true" title="تشغيل وإيقاف (N)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M7 6.2a8 8 0 1 0 10 0"/></svg>
+      </button>
+      <div aria-live="polite"><b id="deckTitle" dir="auto"></b><small id="deckArtist" dir="auto"></small></div>
+      <button id="deckPrev" aria-label="الأغنية السابقة" title="الأغنية السابقة (,)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nextIcon" transform="translate(24) scale(-1 1)"/></svg>
+      </button>
+      <button id="deckNext" aria-label="الأغنية التالية" title="الأغنية التالية (.)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nextIcon"/></svg>
+      </button>
+      <label class="radioVolume">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+        <input id="deckVolume" type="range" min="0" max="100" aria-label="صوت الموسيقى" />
+        <output for="deckVolume"></output>
+      </label>
+    </div>
+    
+    <section id="menu" role="dialog" aria-labelledby="heading">
+      <div class="sheet">
+        
+        <button class="icon screenSize" aria-label="ملء الشاشة" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#expandIcon"/></svg>
+        </button>
+        
+        <small id="status"></small>
+        <h2 id="heading"></h2>
+        <p id="result"></p>
+        <p id="syncStatus" role="status"></p>
+        <button class="primary" id="continue">كمّل</button>
+        <div class="menuTools">
+          <button id="pauseSettings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gearIcon"/></svg>الإعدادات</button>
+          
+          <button id="pauseConditions" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#skyIcon"/></svg>الوقت والطقس</button>
+          <button id="menuGarage" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#garageIcon"/></svg>
+            <span>الكراج</span>
+            <span id="unlockReward" role="status" hidden>
+              <img loading="lazy" alt="" />
+              <span><strong>فتحت <span data-reward-name></span>!</strong><span data-reward-action></span></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </span>
+          </button>
+          
+          <button id="again">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.2 11a9 9 0 1 1 1.6 6"/></svg>إعادة
+          </button>
+          <button id="resultsBoard" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cupIcon"/></svg><span>الترتيب</span></button>
+          <button id="home">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10"/></svg>الرئيسية
+          </button>
+        </div>
+      </div>
+    </section>
+    
+    <dialog id="roadsDialog" aria-labelledby="roadsTitle">
+      <header>
+        <h2 id="roadsTitle">اختر الطريق</h2>
+        <button id="roadsClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <div id="atlas"></div>
+      <div id="roadList" role="group" aria-labelledby="roadsTitle"></div>
+    </dialog>
+    
+    
+    <dialog id="garageDialog" aria-labelledby="garageTitle">
+      <div id="garageHeader">
+        <h2 id="garageTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#garageIcon"/></svg>الكراج</h2>
+        <button id="garageClose" class="icon" aria-label="إغلاق بدون حفظ" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#closeIcon"/></svg>
+        </button>
+      </div>
+      <div id="turntable" role="group" aria-label="معاينة ثلاثية الأبعاد">
+        <div class="previewControls">
+          <button id="garageRotate" aria-label="تدوير المركبة">
+            <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M8 6C-2 8 0 15 14 15S30 8 20 6M10 11l4 4-4 4"/><path d="M10 5l4-2 4 2v4l-4 2-4-2z"/></svg>
+            <span>اسحب للتدوير</span>
+          </button>
+          <button id="garageZoom" aria-label="تقريب" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5M7.5 10.5h6"/><path class="zoomIn" d="M10.5 7.5v6"/></svg>
+          </button>
+        </div>
+      </div>
+      <section id="tuning" aria-label="تخصيص المركبة">
+        <div class="carHeading">
+          <h3 id="garageName" aria-live="polite"></h3>
+          <span id="garageIndex" dir="ltr"></span>
+        </div>
+        <div id="garageStats" role="group" aria-label="أداء المركبة">
+          <div id="statSpeed" role="meter" aria-label="السرعة القصوى" aria-valuemin="0">
+            <span><svg viewBox="-25 -29 50 50" aria-hidden="true"><use href="#speedIcon"/></svg>السرعة</span>
+            <div class="statTrack"><div class="statFill"></div></div>
+            <b><span></span> <small>كم/س</small></b>
+          </div>
+          <div id="statBrakes" role="meter" aria-label="الفرامل" aria-valuemin="0">
+            <span><svg viewBox="-25 -25 50 50" aria-hidden="true"><use href="#stopIcon"/></svg>الفرامل</span>
+            <div class="statTrack"><div class="statFill"></div></div>
+            <b dir="ltr"><span></span><small> / 100</small></b>
+          </div>
+          <div id="statHandling" role="meter" aria-label="التحكّم" aria-valuemin="0">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wheelIcon"/></svg>التحكّم</span>
+            <div class="statTrack"><div class="statFill"></div></div>
+            <b dir="ltr"><span></span><small> / 100</small></b>
+          </div>
+        </div>
+        <div id="garageLocked" hidden>
+          <strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lockIcon"/></svg>مكافأة النزلة</strong>
+          <p>كمّل نزلة عقبة ثرة مرّة واحدة بأي مركبة عشان تفتح <span data-reward-name="short"></span>.</p>
+          <div class="garageLabel"><span>أبعد مسافة لك</span><bdi id="rewardDistance"></bdi></div>
+          <progress id="rewardProgress" aria-label="أبعد مسافة لك"></progress>
+        </div>
+        <div id="paintOptions">
+          <div class="garageLabel"><span>لون الهيكل</span><bdi id="paintName"></bdi></div>
+          <div id="swatches" role="group" aria-label="لون الهيكل">
+            <label id="mix" title="لون مخصص">
+              <input id="customPaint" type="color" aria-label="لون مخصص" />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l5 5M4 20l4-1 12-12a2.1 2.1 0 0 0-3-3L5 16Z"/></svg>
+            </label>
+          </div>
+        </div>
+        <div id="styleOptions">
+          <div class="garageLabel" id="styleLabel"></div>
+          <div id="styles" role="group" aria-labelledby="styleLabel"></div>
+        </div>
+        <div class="applyRow">
+          <button id="garageApply" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" stroke-width="3"/></svg>
+            <span>حفظ واختيار</span>
+          </button>
+          <button id="garageReset" class="icon" aria-label="استعادة الشكل الأصلي" title="استعادة الشكل الأصلي">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.2 11a9 9 0 1 1 1.6 6"/></svg>
+          </button>
+        </div>
+      </section>
+      <div id="lineup" role="group" aria-label="اختر المركبة"></div>
+    </dialog>
+    
+    <dialog id="guideDialog" aria-labelledby="guideTitle">
+      <header>
+        <h2 id="guideTitle">طريقة اللعب</h2>
+        <button id="guideClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <p data-say="guide">انزل عقبة ثرة بأسرع وقت. خفّف قبل كل لفّة وانتبه للسيارات القادمة.</p>
+      <div class="instructions">
+        
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#roadIcon"/></svg>افتح «الطريق» واختر على خريطة اليمن الطريق اللي تبغى تسوق فيه.</p>
+        
+        
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#garageIcon"/></svg><span>افتح «الكراج» واختر مركبتك ولونها وتجهيزاتها قبل <span data-say="run">النزلة</span>.</span></p>
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cupIcon"/></svg><span><span data-say="reward">كمّل النزلة</span> بأي مركبة عشان تفتح <span data-reward-name></span>.</span></p>
+        
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wheelIcon"/></svg><span id="steerGuide">اسحب المقود للّف واتركه ليرجع للوسط.</span></p>
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3 9 1-3 17-9-1zM12 7l4 1m-5 3 4 1m-5 3 4 1"/></svg>ادعس الدوّاسة الذهبية للتسارع.</p>
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8v5m0 3h.01M4 4.5a11 11 0 0 0 0 15M20 4.5a11 11 0 0 1 0 15"/></svg>الفضية للفرامل. استمرّ بالضغط بعد التوقف للرجوع.</p>
+        
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#radioIcon"/></svg>اضغط زر الراديو فوق لتشغيله وتغيير الأغنية وأنت تسوق.</p>
+        
+      </div>
+      <dl class="keyboard">
+        
+        <div><dt>فتح الكراج من القائمة</dt><dd>G</dd></div>
+        
+        <div><dt>التوجيه</dt><dd dir="ltr">← → / A D</dd></div>
+        <div><dt>التسارع</dt><dd>↑ / W</dd></div>
+        <div><dt>الفرامل والرجوع</dt><dd>↓ / S</dd></div>
+        <div><dt>تثبيت الفرامل</dt><dd>Space</dd></div>
+        
+        <div><dt>خفض ورفع الغيار (يدوي)</dt><dd>Q / E</dd></div>
+        
+        
+        <div><dt>البوري</dt><dd>H</dd></div>
+        
+        <div><dt>الكاميرا</dt><dd>C</dd></div>
+        <div><dt>إيقاف مؤقت</dt><dd>P</dd></div>
+        <div><dt>فرامل تلقائية</dt><dd>B</dd></div>
+        <div><dt>الصوت والموسيقى</dt><dd>M / N</dd></div>
+        
+        <div><dt>الأغنية السابقة والتالية</dt><dd>, / .</dd></div>
+        
+      </dl>
+      <details id="credits">
+        <summary>الحقوق</summary>
+        <p><span id="songCredits">YSR · راديو محاكي اليمن</span>
+          
+          <br />
+          لطلبات الترخيص أو إزالة تسجيل، <a href="https://www.instagram.com/madyanmalfi" target="_blank" rel="noopener">راسلنا على إنستغرام</a>.</p>
+        <p><a href="/yemen-simulator/licences/" target="_blank" rel="noopener">التراخيص</a></p>
+      </details>
+      <button class="primary" id="guideDone">تم</button>
+    </dialog>
+    
+    <dialog id="conditionsDialog" aria-labelledby="conditionsTitle">
+      <header>
+        <h2 id="conditionsTitle">الوقت والطقس</h2>
+        <button id="conditionsClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <fieldset>
+        <legend>وقت الرحلة</legend>
+        <label><input type="radio" name="time" value="cycle" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8a9.5 9.5 0 1 1 .2 8.5M3 3.5V8h4.5M12 7v5l3.5 2"/>
+          </svg>متغيّر</label>
+        <label><input type="radio" name="time" value="dawn" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 9V2.5m-3 3 3-3 3 3M6.5 17a5.5 5.5 0 0 1 11 0M2 17h20M6 21h12M4 10l1.5 1.5M20 10l-1.5 1.5"/>
+          </svg>شروق</label>
+        <label><input type="radio" name="time" value="day" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+          </svg>نهار</label>
+        <label><input type="radio" name="time" value="sunset" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5V9M9 6l3 3 3-3M6.5 17a5.5 5.5 0 0 1 11 0M2 17h20M6 21h12M4 10l1.5 1.5M20 10l-1.5 1.5"/>
+          </svg>غروب</label>
+        <label><input type="radio" name="time" value="night" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 2.8a9.4 9.4 0 1 0 11.2 11.3A8.5 8.5 0 0 1 10 2.8ZM18 3v5m-2.5-2.5h5"/>
+          </svg>ليل</label>
+      </fieldset>
+      <fieldset>
+        <legend>الطقس</legend>
+        <label><input type="radio" name="weather" value="auto" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10a9.2 9.2 0 0 1 18-1M21 4v5h-5M21 14a9.2 9.2 0 0 1-18 1m0 5v-5h5"/>
+          </svg>متغيّر</label>
+        <label><input type="radio" name="weather" value="clear" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+          </svg>صافٍ</label>
+        <label><input type="radio" name="weather" value="cloudy" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.5 19a4.5 4.5 0 0 1-.4-9 6.3 6.3 0 0 1 12.4.6A4.2 4.2 0 0 1 18 19Z"/>
+          </svg>غائم</label>
+        <label><input type="radio" name="weather" value="mist" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 6h9m4 0h2M2 10h5m4 0h11M3 14h12m4 0h2M6 18h2m4 0h6"/>
+          </svg>ضباب</label>
+        <label><input type="radio" name="weather" value="rain" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 14.5a4 4 0 0 1-.2-8 6.3 6.3 0 0 1 12.3.4 3.8 3.8 0 1 1 .2 7.6ZM8 18l-1 2m6-2-2 4m7-4-1 2"/>
+          </svg>مطر</label>
+      </fieldset>
+      <p>اختر «متغيّر» ليتبدّل الوقت أو الطقس أثناء القيادة.</p>
+      <button class="primary" id="conditionsDone">تم</button>
+    </dialog>
+    
+    
+    <dialog id="screenHelp" aria-labelledby="screenHelpTitle">
+      <header><h2 id="screenHelpTitle">ملء الشاشة</h2></header>
+      <p>في سفاري، اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية». فعّل «فتح كتطبيق ويب» إذا ظهر الخيار، وافتح اللعبة من أيقونتها.</p>
+      <form method="dialog"><button class="primary">تم</button></form>
+    </dialog>
+    
+    <dialog id="graphicsDialog" aria-labelledby="graphicsTitle">
+      <header>
+        <h2 id="graphicsTitle">الإعدادات</h2>
+        <button id="graphicsClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <div class="toggles">
+        
+        <button id="controllers" class="switch" aria-haspopup="dialog" aria-controls="controllersDialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wheelIcon"/></svg>
+          التحكّم <b id="currentController"></b>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        
+        
+        <div id="transmission" role="radiogroup" aria-labelledby="gearLabel">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7v10m7-10v10m7-10v5H5"/>
+            <circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/>
+            <circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/>
+          </svg>
+          <span>
+            <b id="gearLabel">ناقل الحركة</b>
+            <small id="gearHint" hidden>ارفع الغيار بـ <bdi>E</bdi> وخفّضه بـ <bdi>Q</bdi></small>
+          </span>
+          <div>
+            <label><input type="radio" name="transmission" id="gearAuto" value="automatic" checked /><b>تلقائي</b></label>
+            <label><input type="radio" name="transmission" id="gearManual" value="manual" aria-describedby="gearHint" /><b>يدوي</b></label>
+          </div>
+        </div>
+        
+        <button class="switch assist" aria-pressed="false" title="الفرامل التلقائية (B)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M9.5 15 12 9l2.5 6m-4-2h3M4 4.5a11 11 0 0 0 0 15M20 4.5a11 11 0 0 1 0 15"/></svg>
+          الفرامل التلقائية<span></span>
+        </button>
+        <button id="music" class="switch" aria-label="الموسيقى" aria-pressed="true" title="الموسيقى (N)">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" />
+            <path id="unsung" d="m3 3 18 18" />
+          </svg>
+          الموسيقى<span></span>
+        </button>
+        
+        <button id="radio" class="switch" aria-haspopup="dialog" aria-controls="radioDialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#radioIcon"/></svg>
+          الراديو <b id="radioTrack" dir="auto"></b>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        
+        <button id="mute" class="switch" aria-pressed="false" aria-label="كتم الصوت" title="كتم الصوت (M)">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-5v16l-5-5H3Z" />
+            <path id="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+            <path id="silent" d="m16 9 6 6m0-6-6 6" />
+          </svg>
+          كتم الصوت<span></span>
+        </button>
+      </div>
+      <fieldset>
+        <legend>جودة الرسومات</legend>
+        <label><input type="radio" name="quality" value="auto" />تلقائي <span>تتغيّر الدقّة حسب سرعة الجهاز</span></label>
+        <label><input type="radio" name="quality" value="performance" />أداء <span>دقّة أقل وظلال أخف</span></label>
+        <label><input type="radio" name="quality" value="balanced" />متوازن <span>توازن بين الوضوح والسلاسة</span></label>
+        <label><input type="radio" name="quality" value="high" />عالٍ <span>أعلى دقّة وأوضح ظلال</span></label>
+      </fieldset>
+      <button class="primary" id="graphicsDone">تم</button>
+    </dialog>
+    
+    <dialog id="radioDialog" aria-labelledby="radioTitle">
+      <header>
+        <h2 id="radioTitle">راديو اليمن</h2>
+        <button id="radioClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <label id="ysrControls" hidden>محطة YSR
+        <select id="ysrMode" aria-label="اختيار محطة الراديو"></select>
+      </label>
+      <div class="tuner" dir="ltr">
+        <button id="radioPrev" class="icon" aria-label="الأغنية السابقة">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nextIcon" transform="translate(24) scale(-1 1)"/></svg>
+        </button>
+        <div aria-live="polite"><b id="songTitle" dir="auto"></b><small id="songArtist" dir="auto"></small></div>
+        <button id="radioNext" class="icon" aria-label="الأغنية التالية">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#nextIcon"/></svg>
+        </button>
+      </div>
+      <label class="radioVolume" dir="ltr">
+        <output for="radioVolume"></output>
+        <input id="radioVolume" type="range" min="0" max="100" aria-label="صوت الموسيقى" />
+        <span dir="rtl">صوت الموسيقى</span>
+      </label>
+      <p id="ysrDownload" role="status" hidden></p>
+      <p id="radioState" role="status" hidden></p>
+      <div id="songList"></div>
+      <button class="primary" id="radioDone">تم</button>
+    </dialog>
+    
+    
+    <dialog id="controllersDialog" aria-labelledby="controllersTitle">
+      <header>
+        <h2 id="controllersTitle">طريقة التحكّم</h2>
+        <button id="controllersClose" class="icon" aria-label="إغلاق" autofocus>
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <div id="layouts" role="group" aria-labelledby="controllersTitle">
+        <button data-mode="wheel">
+          <svg viewBox="0 0 180 180" aria-hidden="true"><use href="#wheelArt"/></svg>
+          دركسون
+        </button>
+        <button data-mode="arc">
+          <svg viewBox="0 0 244 110" aria-hidden="true"><use href="#arcArt"/></svg>
+          قوس الإبهام
+        </button>
+        <button data-mode="stick">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><use href="#stickBase"/><use href="#stickKnob"/></svg>
+          عصا التحكّم
+        </button>
+        <button data-mode="tilt">
+          <svg viewBox="0 0 174 66" aria-hidden="true"><use href="#tiltBase" y="9"/><use href="#tiltPhone" transform="translate(0 9) rotate(-26 87 24)"/></svg>
+          إمالة الجوال
+        </button>
+        <button data-mode="arrows">
+          <svg viewBox="0 0 204 96" aria-hidden="true"><use href="#arrowArt"/><use href="#arrowArt" transform="translate(204 0) scale(-1 1)"/></svg>
+          أسهم
+        </button>
+      </div>
+      <p id="controlHint" role="status"></p>
+      <div id="controllerActions">
+        <button id="swapPedals">
+          <svg viewBox="0 0 200 128" aria-hidden="true" dir="ltr">
+            <g class="sport"><use href="#sportBrake" y="50"/><use href="#sportGas" x="117"/></g>
+            <g class="mixed"><use href="#roundBrake" y="32"/><use href="#capsule" x="118" y="8"/></g>
+            <g class="round"><use href="#roundBrake" y="32"/><use href="#roundGas" x="105" y="32" color="#ffca57"/></g>
+          </svg>
+          بدّل الدوّاسات
+        </button>
+        <button class="primary" id="controllersDone">تم</button>
+      </div>
+    </dialog>
+    
+    <dialog id="playerDialog" aria-labelledby="playerTitle" aria-describedby="nameNotice">
+      <header>
+        <div><small data-say="game">عقبة ثرة</small><h2 id="playerTitle">اسم اللاعب</h2></div>
+        <button id="playerClose" class="icon" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <form id="playerForm" novalidate>
+        <p id="nameNotice">سيظهر اسمك وأفضل نتيجة لك تلقائيًا في لوحة المتصدرين العامة.</p>
+        <label for="nickname">اختر اسمًا مستعارًا <span>من 2 إلى 16 حرفًا</span></label>
+        <input id="nickname" type="text" dir="auto" required autofocus autocomplete="off" spellcheck="false"
+               enterkeyhint="go" aria-describedby="nameError" placeholder="اسم اللاعب" />
+        <p id="nameError" role="alert"></p>
+        <button type="submit" class="primary">ابدأ النزلة</button>
+      </form>
+      
+      <button id="nameSignIn" hidden>عندك حساب؟ <b>ادخل</b></button>
+      
+    </dialog>
+    
+    <dialog id="accountDialog" aria-labelledby="accountTitle">
+      <header>
+        <div><small data-say="game">عقبة ثرة</small><h2 id="accountTitle">حساب جديد</h2></div>
+        <button id="accountClose" class="icon" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <form id="accountForm" novalidate>
+        <p id="accountText"></p><p id="accountNotice" class="hint">نستخدم رقمك للدخول، وممكن نتواصل معك عليه. <a id="accountPrivacy" href="/yemen-simulator/privacy/#accounts" target="_blank" rel="noopener noreferrer">كيف نحفظ بياناتك؟</a></p>
+        <div id="accountStatus" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8.5 7 0 0 1 16 0v1"/></svg>
+          <div><strong></strong><span role="status"></span></div>
+        </div>
+        <div id="accountFields">
+          <label>الاسم
+            <span class="field"><input id="accountName" type="text" dir="auto" autocomplete="nickname" spellcheck="false" maxlength="24" enterkeyhint="next" aria-describedby="accountError"></span>
+            <p class="hint">هذا اللي يظهر في الترتيب.</p>
+          </label>
+          <label>رقم الجوال <span id="accountCountryName"></span>
+            <span class="field">
+              <input id="accountPhone" type="tel" inputmode="tel" autocomplete="username" placeholder="7XX XXX XXX" maxlength="24" enterkeyhint="next" aria-describedby="accountError">
+              <span class="dial" dir="ltr">+<input id="accountCode" type="tel" inputmode="tel" value="967" autocomplete="off" maxlength="6" enterkeyhint="next" aria-label="مفتاح الدولة" aria-describedby="accountError"></span>
+              <span class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="accountCountry" aria-label="اختر الدولة"></select></span>
+            </span>
+            <p id="accountEcho" hidden>هذا رقمك؟ <bdi dir="ltr"></bdi></p>
+          </label>
+          <label>كلمة السر
+            <span class="field"><input id="accountPassword" type="password" dir="auto" autocapitalize="none" spellcheck="false" maxlength="100" enterkeyhint="go" aria-describedby="accountError"><button id="accountEye" type="button">إظهار</button></span>
+            <p id="accountHint" class="hint">8 حروف أو أرقام على الأقل.</p>
+          </label>
+        </div>
+        <button id="accountForgot" type="button">نسيت كلمة السر؟</button>
+        <p id="accountReset" hidden>إذا حسابك مفتوح في جهاز ثاني، اضغط على اسمك وغيّر كلمة السر من هناك. إذا خرجت من كل الأجهزة، <a href="https://www.instagram.com/madyanmalfi" target="_blank" rel="noopener noreferrer">راسلنا على إنستغرام</a> برقمك ونساعدك.</p>
+        <p id="accountError" role="alert"></p>
+        <button type="submit" class="primary">سوّي الحساب</button>
+        <button id="accountOther" type="button" class="quiet"></button>
+        <button id="accountExtra" type="button" class="quiet"></button>
+      </form>
+    </dialog>
+    
+    <dialog id="board" aria-labelledby="boardTitle">
+      <header>
+        <div><small data-say="game">عقبة ثرة</small><h2 id="boardTitle">لوحة المتصدرين</h2></div>
+        <button id="boardClose" class="icon" autofocus aria-label="إغلاق">
+          <svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg>
+        </button>
+      </header>
+      <div class="filters" role="group" aria-label="المركبة">
+        <button data-rank-vehicle="hilux"></button>
+        <button data-rank-vehicle="bike">متر</button>
+      </div>
+      <section id="personal" hidden>
+        <div id="bestRow"><strong>أفضل نتيجة لك</strong><bdi id="bestScore"></bdi></div>
+        <p id="saveStatus" role="status"></p>
+        
+        <button id="publishBest" class="secondary" hidden>انشر نتيجتي باسمي في الترتيب العام</button>
+        
+      </section>
+      <p id="rules">الأبعد أولًا، وعند التعادل يفوز الأسرع</p>
+      <table hidden>
+        <thead><tr><th scope="col">#</th><th scope="col">الاسم</th><th scope="col">المسافة</th><th scope="col">الوقت</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <p id="boardStatus" role="status"></p>
+      <button id="boardMore" class="secondary" hidden>عرض المزيد</button>
+      <button id="boardRetry" class="secondary" hidden>أعد المحاولة</button>
+    </dialog>
+    
+    <div id="sideways" role="note">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="5" width="12" height="22" rx="2.5"/></svg>
+      <span>لفّ جوالك بالعرض<small>لو ما لفّت الشاشة، افتح قفل الدوران</small></span>
+    </div>
+    
+    
+    <section id="outside" aria-labelledby="outsideTitle" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h14v-5M14 4h6v6m0-6-9 9"/></svg>
+      <h2 id="outsideTitle">افتح اللعبة في المتصفح</h2>
+      <p id="outsideWhy"></p>
+      <p id="outsideSaves">نتائجك المحفوظة هنا تبقى في هذا التطبيق وما تنتقل للمتصفح.</p>
+      <ol id="outsideSteps">
+        <li><span>١. اضغط النقاط الثلاث أو زر المشاركة في التطبيق</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></li>
+        <li><span>٢. اختر «فتح في المتصفح»</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h14v-5M14 4h6v6m0-6-9 9"/></svg></li>
+      </ol>
+      <a id="outsideGo" class="primary"></a>
+      <button id="outsideCopy">انسخ الرابط</button>
+      <button id="outsideStay"></button>
+    </section>
+    
+  <script>
+window.dataLayer = window.dataLayer || []
+function gtag() { dataLayer.push(arguments) }
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CH"] })
+gtag('js', new Date())
+for (const name of ['sign_up', 'guest_drive', 'account_drive', 'cloud_save']) {
+  window.addEventListener('ys:' + name, () => gtag('event', name, { send_to: 'G-ZV10NH756V' }))
+}
+new MutationObserver((_, watch) => {
+  if (document.body.dataset.screen === 'loading') return
+  watch.disconnect()
+  document.head.append(Object.assign(document.createElement('script'), { src: 'https://www.googletagmanager.com/gtm.js?id=GTM-NX9WS8WS' }))
+}).observe(document.body, { attributeFilter: ['data-screen'] })
+</script>
+</body>
+</html>

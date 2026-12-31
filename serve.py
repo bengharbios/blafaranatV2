@@ -125,7 +125,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        if self.path.startswith("/api/"):
+        if self.path.startswith("/api/") or self.path.startswith("/yemen-simulator/api/"):
             return self.api_post()
         self.jsend(405, {"error": "method not allowed"})
 
@@ -160,6 +160,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     # ---------- POST APIs ----------
     def api_post(self):
+        # yemen-simulator static API stubs (board/submit/account...)
+        if self.path.startswith("/yemen-simulator/api/"):
+            return self.yem_api()
         route = urllib.parse.urlsplit(self.path).path[len("/api/"):]
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         if not write_allowed(self):
@@ -194,6 +197,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.jsend(404, {"error": "مسار API غير معروف"})
         except Exception as e:
             return self.jsend(500, {"error": str(e)})
+
+    def yem_api(self):
+        """Static stub responses for محاكي اليمن API calls (POST/GET)."""
+        rel = urllib.parse.urlsplit(self.path).path[len("/yemen-simulator/api/"):]
+        stub = safe_path(os.path.join("yemen-simulator", "api", rel.strip("/")))
+        body = None
+        if stub and os.path.isfile(stub):
+            try:
+                with io.open(stub, encoding="utf-8") as f:
+                    body = f.read()
+                json.loads(body)  # only serve valid JSON
+            except Exception:
+                body = None
+        if body is None:
+            body = "{}"
+        data = body.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
 
     # ---------- stats/tree ----------
     def tree(self):

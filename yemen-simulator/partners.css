@@ -1,0 +1,80 @@
+/* Inquiries share the mountain scene, palette and type with the main site. */
+.enquiry-hero img { height: clamp(255px, 26vw, 440px); object-position: 50% 44%; }
+.enquiry-hero > .wrap { inset-block-end: 0; }
+.enquiry-hero .wrap > div { width: min(43%, 30rem); }
+.enquiry-hero h1 { font-size: clamp(2rem, 3.9vw, 3.6rem); }
+.enquiry-hero p { color: #ffead2; line-height: 1.55; text-shadow: 0 1px 4px #140c0a; }
+.enquiries { padding-block: clamp(24px, 3vw, 48px) var(--band); }
+.enquiries [hidden] { display: none !important; }
+#enquiry { display: grid; grid-template-columns: 1.22fr 1fr; gap: clamp(32px, 6vw, 90px); }
+.enquiries section { min-width: 0; }
+.enquiries h2 { font-size: clamp(1.45rem, 2.2vw, 1.85rem); margin-bottom: 1.25rem; }
+.enquiries h2 span { color: var(--glow); margin-inline-end: .45rem; }
+.enquiries button, .enquiries input, .enquiries textarea { font: inherit; font-size: 1rem; color: inherit; }
+.enquiries button, .enquiries label:has(input) { cursor: pointer; }
+.enquiries fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+.enquiries legend, .enquiries label { font-size: .98rem; line-height: 1.45; font-weight: 600; padding: 0; display: block; }
+.enquiries :is(legend, label[for]) { margin-bottom: .48rem; }
+.enquiries :is(.variant,.enquiry-details fieldset,.enquiry-details label[for=contact],.enquiry-details label[for=note],#spend) { margin-top: 1.1rem; }
+.enquiries .choices { display: flex; gap: 8px; }
+.enquiries .choices label { flex: 1; position: relative; display: flex; }
+.enquiries .choices input { position: absolute; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.enquiries .choices input:focus-visible + span { outline: 2px solid var(--sand); outline-offset: 2px; }
+.enquiries .choices span, .price-inputs button, .money, .enquiries :is(input[type=text], input[type=tel], textarea) {
+  background: var(--dusk); border: 1px solid var(--edge); border-radius: 12px;
+}
+.enquiries .choices span { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 46px; padding: .5rem; text-align: center; font-size: .94rem; font-weight: 500; }
+.enquiries .placements span { flex-direction: column; padding-block: 1rem; gap: .2rem; }
+.enquiries .placements svg { margin-bottom: .35rem; }
+.enquiries .placements strong { font-size: 1rem; }
+.enquiries .choices input:checked + span, .price-inputs button[aria-pressed=true] { color: var(--glow); border-color: var(--glow); background: #36220e; }
+.enquiries .choices label:hover span, .price-inputs button:hover { border-color: var(--glow); }
+.enquiries .help, .enquiries small { font-weight: 400; color: var(--quiet); line-height: 1.5; font-size: .9rem; }
+.enquiries small { font-size: .83rem; }
+.enquiries label[for=note] small { margin-inline-start: .4rem; }
+#description { margin-top: .6rem; }
+.enquiries :is(input[type=text], input[type=tel], textarea) { width: 100%; padding: .6rem .85rem; display: block; }
+.enquiries ::placeholder { opacity: 1; color: #ad9480; }
+.enquiries textarea { resize: vertical; line-height: 1.45; min-height: 5rem; }
+.price-inputs { display: grid; grid-template-columns: minmax(98px,1.8fr) repeat(3, 1fr); gap: 8px; }
+.price-inputs button { min-width: 0; font-weight: 500; }
+.money { background: var(--night); border-color: #fbeedb60; display: flex; padding: .42rem .8rem; align-items: center; gap: .32rem; font-weight: 600; }
+.money input { min-width: 0; flex: 1; color: var(--sand); background: none; border: 0; padding: 0; font-size: 1.18rem; }
+.money:focus-within { outline: 2px solid var(--glow); }
+.money input:focus { outline: 0; }
+.estimate { margin-top: 1.5rem; border-block: 1px solid var(--edge); padding-block: 1.15rem; display: grid; grid-template-columns: auto auto; gap: .9rem 1.1rem; }
+.estimate div { display: grid; gap: .3rem; font-weight: 500; font-size: .92rem; }
+.estimate div + div { padding-inline-start: 1.35rem; border-inline-start: 1px dashed #fbeedb44; }
+.estimate bdi { display: block; font-weight: 700; font-size: clamp(1.3rem, 2.5vw, 1.9rem); line-height: 1.25; }
+.estimate #cost, #reference { color: var(--glow); }
+[dir=rtl] .estimate bdi { text-align: right; }
+#terms { grid-column: 1 / -1; }
+.consent { margin-top: .85rem; }
+.enquiries .go { font-weight: 750; font-size: 1.05rem; color: var(--ink); border: 0; margin-top: 1.15rem; }
+#sendRequest { width: 100%; }
+#sendRequest:disabled { opacity: .68; cursor: progress; }
+#submissionError { color: #ffb6a0; font-size: .95rem; margin-block-start: .7rem; }
+#receipt { max-width: 34rem; margin: auto; text-align: center; }
+#reference { font: 700 1.45rem/1.4 var(--text); display: block; margin: 1rem auto; }
+.enquiry-help { text-align: center; color: var(--quiet); margin: 2rem auto 0; font-size: .95rem; }
+.enquiry-help a { font-weight: 600; color: var(--sand); }
+@media (max-width: 820px) {
+  .enquiry-hero img { height: auto; aspect-ratio: 2.25; object-position: 50% 48%; }
+  .enquiry-hero > picture::after { background: linear-gradient(transparent 55%, var(--night) 100%); }
+  .enquiry-hero > .wrap { position: relative; inset: auto; margin-top: -1rem; display: block; padding-block: 0; }
+  .enquiry-hero .wrap > div { width: auto; }
+  .enquiry-hero p { font-size: 1rem; color: var(--quiet); }
+  .enquiries { max-width: 630px; }
+  #enquiry { grid-template-columns: 1fr; }
+}
+@media (max-width: 460px) {
+  .enquiry-hero h1 { font-size: 1.68rem; }
+  .enquiries .placements strong { font-size: .9rem; }
+  .enquiries .choices, .price-inputs { gap: 6px; }
+  .enquiries .choices span { font-size: .86rem; padding-inline: .24rem; }
+  .enquiries .placements small { font-size: .73rem; }
+  .enquiries .placements span { padding-block: .7rem; }
+  .money { padding-inline: .55rem; }
+  .estimate div + div { padding-inline-start: 1rem; }
+  .price-inputs button { font-size: .9rem; padding-inline: 0; }
+}

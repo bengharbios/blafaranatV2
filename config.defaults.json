@@ -55,6 +55,42 @@
       "/game/": {
         "title": "بلا فرانات",
         "description": "قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟"
+      },
+      "/yemen-simulator/": {
+        "title": "محاكي اليمن | سُق من صنعاء إلى ذمار",
+        "description": "لعبة قيادة مجانية على طرق اليمن الحقيقية. سُق 85.4 كم من حزيز إلى ذمار من متصفح جوالك أو كمبيوترك."
+      },
+      "/yemen-simulator/en/": {
+        "title": "Yemen Simulator | Drive from Sana'a to Dhamar",
+        "description": "A free driving game on real Yemeni roads. Drive 85.4 km from Hizyaz to Dhamar in your browser."
+      },
+      "/yemen-simulator/play/": {
+        "title": "العب الآن | محاكي اليمن",
+        "description": "ابدأ محاكي اليمن من متصفحك مجانًا: اختر طريقك، وشوف أسرع السائقين، واعرف التحكم."
+      },
+      "/yemen-simulator/roads/": {
+        "title": "الطرق | محاكي اليمن",
+        "description": "طرق اليمن الحقيقية: حزيز – ذمار، الثيرة، وحجة."
+      },
+      "/yemen-simulator/vehicles/": {
+        "title": "المركبات | محاكي اليمن",
+        "description": "اختر غمارتين أو الدفع الرباعي أو الشاحنة وشقّ الطريق."
+      },
+      "/yemen-simulator/leaderboard/": {
+        "title": "الترتيب | محاكي اليمن",
+        "description": "أسرع السائقين على طرق اليمن."
+      },
+      "/yemen-simulator/guide/": {
+        "title": "الدليل | محاكي اليمن",
+        "description": "طريقة اللعب والتحكم والنصائح."
+      },
+      "/yemen-simulator/about/": {
+        "title": "عن اللعبة | محاكي اليمن",
+        "description": "قصة محاكي اليمن وصناعه."
+      },
+      "/yemen-simulator/privacy/": {
+        "title": "الخصوصية | محاكي اليمن",
+        "description": "سياسة الخصوصية."
       }
     }
   },
