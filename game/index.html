@@ -91,5 +91,19 @@
     clearTimeout(slow);
   }
 </script>
+<script>
+  // رابط عميق: /game/?map=n11|vallon|oran — يختار الطريق في الكراج
+  (() => {
+    const map = new URLSearchParams(location.search).get('map');
+    if (!map) return;
+    let tries = 0;
+    const pick = () => {
+      const g = window.__tekhyat?.game;
+      if (g && g.state === 'showroom') { try { g.chooseMap(map); } catch {} return; }
+      if (++tries < 120) setTimeout(pick, 400);
+    };
+    pick();
+  })();
+</script>
 </body>
 </html>

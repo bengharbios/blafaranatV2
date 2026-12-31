@@ -57,12 +57,12 @@
         "description": "قُد سيارتك على الطريق الوطني رقم 11 وسط الزحام والحواجز ومواكب الأعراس. أيّ ولاية تضم أفضل السائقين؟"
       },
       "/yemen-simulator/": {
-        "title": "محاكي اليمن | سُق من صنعاء إلى ذمار",
-        "description": "لعبة قيادة مجانية على طرق اليمن الحقيقية. سُق 85.4 كم من حزيز إلى ذمار من متصفح جوالك أو كمبيوترك."
+        "title": "طرق اليمن · بلا فرانات | سُق من حزيز إلى ذمار",
+        "description": "قُد على طرق اليمن الحقيقية ضمن بلا فرانات: 85.4 كم من حزيز إلى ذمار من متصفح جوالك أو كمبيوترك، مع الراديو اليمني."
       },
       "/yemen-simulator/en/": {
-        "title": "Yemen Simulator | Drive from Sana'a to Dhamar",
-        "description": "A free driving game on real Yemeni roads. Drive 85.4 km from Hizyaz to Dhamar in your browser."
+        "title": "Yemen Roads · BlaFranat | Drive Hizyaz to Dhamar",
+        "description": "Drive real Yemeni roads inside BlaFranat: 85.4 km from Hizyaz to Dhamar in your browser, with local radio."
       },
       "/yemen-simulator/play/": {
         "title": "العب الآن | محاكي اليمن",
@@ -91,6 +91,10 @@
       "/yemen-simulator/privacy/": {
         "title": "الخصوصية | محاكي اليمن",
         "description": "سياسة الخصوصية."
+      },
+      "/maps/": {
+        "title": "اختر طريقك | بلا فرانات",
+        "description": "ستة طرق حقيقية في لعبة واحدة: الصابلات وباب الواد ووهران في الجزائر، وحزيز–ذمار وعقبة ثرة وهيجة العبد في اليمن."
       }
     }
   },
@@ -148,5 +152,136 @@
   },
   "admin": {
     "pin": ""
+  },
+  "nav": {
+    "items": [
+      {
+        "label": "العب بلا فرانات",
+        "labelEn": "Play BlaFranat",
+        "href": "/play"
+      },
+      {
+        "label": "🗺️ الخرائط",
+        "labelEn": "🗺️ Maps",
+        "href": "/maps"
+      },
+      {
+        "label": "محاكي اليمن",
+        "labelEn": "Yemen Simulator",
+        "href": "/yemen-simulator/"
+      },
+      {
+        "label": "Highway Rush",
+        "labelEn": "Highway Rush",
+        "href": "/highway-rush"
+      },
+      {
+        "label": "Nitro Cars",
+        "labelEn": "Nitro Cars",
+        "href": "/nitro-cars"
+      },
+      {
+        "label": "Traffic Racer 3D",
+        "labelEn": "Traffic Racer 3D",
+        "href": "/traffic-racer-3d"
+      },
+      {
+        "label": "النسخة الخفيفة",
+        "labelEn": "Lite Version",
+        "href": "/blafaranat-lite"
+      },
+      {
+        "label": "الدليل والأسئلة",
+        "labelEn": "Guide & FAQ",
+        "href": "/#guide"
+      },
+      {
+        "label": "لوحة التحكم",
+        "labelEn": "Admin Panel",
+        "href": "/admin/"
+      }
+    ]
+  },
+  "maps": {
+    "groups": [
+      {
+        "id": "dz",
+        "label": "🇩🇿 الجزائر — بلا فرانات",
+        "hint": "19 سيارة في الكراج · قُد من الصابلات إلى وهران"
+      },
+      {
+        "id": "ye",
+        "label": "🇾🇪 اليمن — طرق اليمن",
+        "hint": "8 مركبات يمنية · راديو محلي حسب المنطقة"
+      }
+    ],
+    "routes": [
+      {
+        "id": "n11",
+        "group": "dz",
+        "game": "blafaranat",
+        "title": "الطريق الوطني 11 · الصابلات",
+        "sub": "N11 · Les Sablettes",
+        "km": "70 كم",
+        "desc": "كل الجزائر العاصمة في طريق واحد: الصابلات، الجامع الكبير، رويبة، الجنوبية، فري فالون، باب الواد والميناء.",
+        "img": "/img/routes/n11.png",
+        "href": "/game/?map=n11"
+      },
+      {
+        "id": "vallon",
+        "group": "dz",
+        "game": "blafaranat",
+        "title": "باب الواد · الكورنيش الغربي",
+        "sub": "Bab El Oued · Corniche ouest",
+        "km": "32 كم",
+        "desc": "باب الواد، فري فالون، شيرغا، ثم الكورنيش على حافة البحر: 32 كم من المنعطفات.",
+        "img": "/img/routes/vallon.png",
+        "href": "/game/?map=vallon"
+      },
+      {
+        "id": "oran",
+        "group": "dz",
+        "game": "blafaranat",
+        "title": "وهران · طريق الميناء",
+        "sub": "Oran · Route du port",
+        "km": "28 كم",
+        "desc": "البحر تحت الصخرة، نفقان، ثم الدائري الرابع: 28 كم على ساحل وهران.",
+        "img": "/img/routes/oran.png",
+        "href": "/game/?map=oran"
+      },
+      {
+        "id": "hizyaz",
+        "group": "ye",
+        "game": "yemen",
+        "title": "حزيز – ذمار",
+        "sub": "Hizyaz – Dhamar",
+        "km": "85.4 كم",
+        "desc": "الرحلة الكبرى: 85.4 كم و76 لفّة و52 محطة من صنعاء الجديدة إلى ذمار عبر الجبال.",
+        "img": "/yemen-simulator/scene/dhamar-wide.webp",
+        "href": "/yemen-simulator/play/v15-spqcuqq/?road=hizyaz"
+      },
+      {
+        "id": "thirah",
+        "group": "ye",
+        "game": "yemen",
+        "title": "عقبة ثرة",
+        "sub": "Thirah Pass",
+        "km": "9.2 كم",
+        "desc": "9.2 كم و33 لفّة ونزول 1,036 متر بين البيضاء وأبين — أخطر عقبة في اللعبة.",
+        "img": "/yemen-simulator/scene/thirah-wide.webp",
+        "href": "/yemen-simulator/play/v15-spqcuqq/?road=thirah"
+      },
+      {
+        "id": "hayjat",
+        "group": "ye",
+        "game": "yemen",
+        "title": "هيجة العبد",
+        "sub": "Hayjat Al-Aabd",
+        "km": "2.5 كم",
+        "desc": "2.5 كم و11 لفّة بين تعز ولحج — سباق قصير وحاسم ضد الساعة.",
+        "img": "/yemen-simulator/scene/hayjat-wide.webp",
+        "href": "/yemen-simulator/play/v15-spqcuqq/?road=hayjat"
+      }
+    ]
   }
 }

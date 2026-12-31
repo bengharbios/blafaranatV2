@@ -111,6 +111,15 @@ section.on{display:block}
   background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px}
 .wallrow input[type=text]{padding:7px 10px}
 .wallrow input[type=color]{height:38px}
+
+/* nav links editor */
+.navrow{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 34px 34px 34px;gap:8px;align-items:center;margin-bottom:9px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px}
+.navrow input[type=text]{padding:7px 10px}
+.maprow{display:grid;grid-template-columns:1.3fr .9fr 64px 2fr 1fr 64px 34px;gap:8px;align-items:center;
+  margin-bottom:9px;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px}
+.maprow input[type=text]{padding:7px 10px;font-size:13px}
+.maprow select{padding:7px 10px}
 .prevwrap{background:#a39a8c;border-radius:12px;margin-top:12px;display:block;width:100%;border:1px solid var(--line2)}
 
 /* file editor */
@@ -145,6 +154,8 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
   <button data-s="identity"><span class="ic">🎨</span>الهوية والألوان</button>
   <button data-s="seo"><span class="ic">🔎</span>SEO والعناوين<span class="cnt" id="cnt-seo"></span></button>
   <button data-s="share"><span class="ic">📤</span>المشاركة والتواصل</button>
+  <button data-s="navsec"><span class="ic">🔗</span>القائمة والروابط</button>
+  <button data-s="mapssec"><span class="ic">🗺️</span>الطرق والخرائط<span class="cnt" id="cnt-maps"></span></button>
   <div class="group">الألعاب</div>
   <button data-s="wall"><span class="ic">🖌️</span>حائط التكريم</button>
   <button data-s="game"><span class="ic">🚗</span>لعبة بلا فرانات</button>
@@ -217,6 +228,34 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
     <label>Invite question (English)</label>
     <input type="text" data-path="share.inviteEn">
     <p class="hint">لتغيير البريد: قسم الهوية ← بريد التواصل.</p>
+  </div>
+</section>
+
+<!-- ============ القائمة والروابط ============ -->
+<section id="navsec">
+  <h2>القائمة والروابط — شريط التصفح</h2>
+  <div class="card">
+    <p style="margin:0 0 14px;color:var(--dim)">هذه الروابط تظهر في شريط التصفح أعلى كل صفحة في الموقع. أول رابطين يظهران مباشرة، والبقية داخل قائمة «المزيد ▾». رتّبها بالأسهم، وعدّل التسميات والمسارات كما تشاء.</p>
+    <div id="navitems"></div>
+    <div class="row" style="margin-top:12px">
+      <button onclick="addNavItem()">＋ إضافة رابط</button>
+      <button onclick="location='/'" class="small">👁️ معاينة في الموقع</button>
+    </div>
+    <p class="hint">في الصفحات الإنجليزية تُستخدم تسمية <b>Label EN</b> وتُحوَّل روابط /play و/privacy و/terms تلقائياً إلى /en/... — ومحاكي اليمن له زر عائم منفصل (الرئيسية + اللوحة).</p>
+  </div>
+</section>
+
+<!-- ============ الطرق والخرائط ============ -->
+<section id="mapssec">
+  <h2>الطرق والخرائط — النظام الموحّد</h2>
+  <div class="card">
+    <p style="margin:0 0 14px;color:var(--dim)">هذه الطرق الستة تظهر في صفحة «اختر طريقك» <a href="/maps/" target="_blank" rel="noopener">/maps/</a> — ثلاثة في الجزائر (محرك بلا فرانات، روابط عميقة <code>?map=</code>) وثلاثة في اليمن (محرك طرق اليمن، روابط <code>?road=</code>). عدّل الأسماء والأوصاف والصور والمسارات كما تشاء.</p>
+    <div id="mapitems"></div>
+    <div class="row" style="margin-top:12px">
+      <button onclick="addMapItem()">＋ إضافة طريق</button>
+      <button onclick="openGame('/maps/')" class="small">👁️ فتح صفحة الطرق</button>
+    </div>
+    <p class="hint">المجموعة: <b>dz</b> = الجزائر (تظهر تحت مجموعة بلا فرانات) · <b>ye</b> = اليمن. المسار النموذجي: لعبتك <code>/game/?map=n11|vallon|oran</code> — طرق اليمن <code>/yemen-simulator/play/v15-spqcuqq/?road=hizyaz|thirah|hayjat</code>.</p>
   </div>
 </section>
 
@@ -387,7 +426,8 @@ async function loadAll() {
   cfg = c; STATS = st; FILES = fl.files || [];
   $('#cnt-seo').textContent = Object.keys(cfg.seo?.pages || {}).length;
   $('#cnt-files').textContent = FILES.length;
-  bindInputs(); renderStats(); renderSEO(); renderNames(); renderTree();
+  bindInputs(); renderStats(); renderSEO(); renderNames(); renderTree(); renderNavItems(); renderMapItems();
+  $('#cnt-maps').textContent = (cfg.maps?.routes || []).length;
   refreshCfgView(); previewWall();
 }
 
@@ -485,6 +525,62 @@ function renderNames() {
 function addName() {
   cfg.wall.names.push({ text: 'اسم جديد', color: '#ff9d5c', glow: '#ffc89b', badge: '', col: cfg.wall.names.length % 2 });
   renderNames(); markDirty(); refreshCfgView(); previewWall();
+}
+
+/* ---------- nav links editor ---------- */
+function renderNavItems() {
+  const items = cfg.nav?.items ?? [];
+  $('#navitems').innerHTML = items.map((it, i) => `
+    <div class="navrow">
+      <input type="text" value="${esc(it.label || '')}" data-i="${i}" data-f="label" placeholder="التسمية (عربي)">
+      <input type="text" value="${esc(it.labelEn || '')}" data-i="${i}" data-f="labelEn" placeholder="Label (EN)">
+      <input type="text" value="${esc(it.href || '')}" data-i="${i}" data-f="href" placeholder="/المسار" dir="ltr">
+      <button class="small" data-i="${i}" data-mv="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button class="small" data-i="${i}" data-mv="1" ${i === items.length - 1 ? 'disabled' : ''}>↓</button>
+      <button class="small danger" data-i="${i}" data-del="1">✕</button>
+    </div>`).join('');
+  $$('#navitems [data-f]').forEach(el => el.oninput = el.onclick = () => {
+    const i = +el.dataset.i;
+    if (el.dataset.del) { cfg.nav.items.splice(i, 1); renderNavItems(); markDirty(); refreshCfgView(); return; }
+    if (el.dataset.mv) {
+      const j = i + (+el.dataset.mv);
+      if (j < 0 || j >= cfg.nav.items.length) return;
+      [cfg.nav.items[i], cfg.nav.items[j]] = [cfg.nav.items[j], cfg.nav.items[i]];
+      renderNavItems(); markDirty(); refreshCfgView(); return;
+    }
+    cfg.nav.items[i][el.dataset.f] = el.value;
+    markDirty(); refreshCfgView();
+  });
+}
+function addNavItem() {
+  (cfg.nav.items ??= []).push({ label: 'رابط جديد', labelEn: 'New link', href: '/' });
+  renderNavItems(); markDirty(); refreshCfgView();
+}
+
+/* ---------- unified routes editor ---------- */
+function renderMapItems() {
+  const routes = cfg.maps?.routes || [];
+  $('#mapitems').innerHTML = routes.map((r, i) => `
+    <div class="maprow">
+      <input type="text" value="${esc(r.title || '')}" data-i="${i}" data-f="title" placeholder="اسم الطريق">
+      <input type="text" value="${esc(r.sub || '')}" data-i="${i}" data-f="sub" placeholder="الاسم اللاتيني">
+      <input type="text" value="${esc(r.km || '')}" data-i="${i}" data-f="km" placeholder="كم">
+      <input type="text" value="${esc(r.desc || '')}" data-i="${i}" data-f="desc" placeholder="الوصف">
+      <input type="text" value="${esc(r.href || '')}" data-i="${i}" data-f="href" placeholder="/game/?map=..." dir="ltr">
+      <select data-i="${i}" data-f="group"><option value="dz" ${r.group === 'dz' ? 'selected' : ''}>🇩🇿 الجزائر</option><option value="ye" ${r.group === 'ye' ? 'selected' : ''}>🇾🇪 اليمن</option></select>
+      <button class="small danger" data-i="${i}" data-del="1">✕</button>
+    </div>`).join('');
+  $$('#mapitems [data-f]').forEach(el => el.oninput = el.onclick = () => {
+    const i = +el.dataset.i;
+    if (el.dataset.del) { cfg.maps.routes.splice(i, 1); renderMapItems(); $('#cnt-maps').textContent = cfg.maps.routes.length; markDirty(); refreshCfgView(); return; }
+    cfg.maps.routes[i][el.dataset.f] = el.value;
+    markDirty(); refreshCfgView();
+  });
+}
+function addMapItem() {
+  (cfg.maps.routes ??= []).push({ id: 'route' + (cfg.maps.routes.length + 1), group: 'dz', game: 'blafaranat', title: 'طريق جديد', sub: 'New route', km: '', desc: '', img: '/img/routes/n11.png', href: '/game/?map=n11' });
+  renderMapItems(); $('#cnt-maps').textContent = cfg.maps.routes.length;
+  markDirty(); refreshCfgView();
 }
 
 function previewWall() {
