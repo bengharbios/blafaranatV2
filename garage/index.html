@@ -35,21 +35,31 @@ h1 b{color:var(--gold)}
 .panel h2 small{color:var(--dim);font-weight:500;font-size:12.5px}
 /* معاينة المركبة */
 .shot{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1117}
-.shot img{width:100%;aspect-ratio:25/13;object-fit:cover;display:block}
+.shot img{width:100%;aspect-ratio:25/13;object-fit:cover;display:block;transition:transform .25s}
+.shot img.dz-preview{transform:scale(1.85);transform-origin:57% 60%}
 .shot .tag{position:absolute;top:10px;inset-inline-start:10px;background:rgba(11,17,23,.85);color:var(--dim);
- border:1px solid var(--line);border-radius:12px;padding:2px 11px;font-size:11px;backdrop-filter:blur(4px)}
+ border:1px solid var(--line);border-radius:12px;padding:2px 11px;font-size:11px;backdrop-filter:blur(4px);z-index:2}
 .shot .tag.ye{color:var(--ye)}
 .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:13px 0 2px;flex-wrap:wrap}
 .vhead h3{font-size:21px;font-weight:900;margin:0}
 .vhead .en{color:var(--dim);font-size:13px;direction:ltr}
 .vsub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
-/* إحصائيات مثل كراج الولايات */
+/* إحصائيات مقطعة مثل كراج الولايات */
 .stat{display:grid;grid-template-columns:64px 1fr 74px;align-items:center;gap:10px;margin:9px 0}
 .stat span{font-size:13px;font-weight:700}
-.stat .track{height:9px;border-radius:6px;background:#0b1117;border:1px solid var(--line);overflow:hidden}
-.stat .fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#c98f2f,var(--gold));width:0;transition:width .5s}
+.stat .segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:10px}
+.stat .seg{border-radius:3px;background:#0b1117;border:1px solid var(--line);transition:background .25s}
+.stat .seg.on.sp{background:var(--gold);border-color:transparent}
+.stat .seg.on.br{background:#55e6c2;border-color:transparent}
+.stat .seg.on.hd{background:#38bdf8;border-color:transparent}
 .stat b{font-size:13px;direction:ltr;text-align:end;color:var(--txt)}
 .stat b small{color:var(--dim);font-weight:500}
+/* تجهيز السقف */
+.roof-row{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 14px}
+.roof-btn{flex:1;min-width:84px;border:1.5px solid var(--line);background:rgba(11,17,23,.55);color:var(--dim);
+ font:800 12.5px Cairo,CairoL,sans-serif;border-radius:10px;padding:7px 10px;cursor:pointer;transition:.15s}
+.roof-btn:hover{border-color:#3a5064;color:var(--txt)}
+.roof-btn.on{border-color:var(--gold);background:rgba(239,184,76,.14);color:var(--gold)}
 /* التلوين */
 .swatches{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 4px}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;transition:.15s;position:relative;padding:0}
@@ -98,6 +108,7 @@ h1 b{color:var(--gold)}
 .carbtn{flex:0 0 auto;width:106px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
  background:var(--panel);color:inherit;padding:0;text-align:center;transition:.15s;position:relative}
 .carbtn img{width:100%;aspect-ratio:25/13;object-fit:cover;display:block;background:#0b1117;pointer-events:none}
+.carbtn img.dz-thumb{transform:scale(2.35);transform-origin:57% 62%}
 .carbtn .nm{display:block;font-size:11.5px;font-weight:800;padding:4px 6px 6px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .carbtn:hover{border-color:#3a5064;transform:translateY(-2px)}
 .carbtn.on{border-color:var(--gold);box-shadow:0 0 0 2.5px rgba(239,184,76,.2)}
@@ -141,14 +152,21 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.72);backdrop-filter:blur(3px)
       <div class="vhead"><h3 id="vname">اختار مركبة من الأسفل ↓</h3><span class="en" id="ven"></span></div>
       <p class="vsub" id="vsub">الشريط في أسفل الشاشة فيه كل الـ27 — سيارات الكراج ومركبات الولايات</p>
       <div id="vstats">
-        <div class="stat"><span>السرعة</span><div class="track"><div class="fill" id="fSpeed"></div></div><b><span id="tSpeed">—</span> <small>كم/س</small></b></div>
-        <div class="stat"><span>الفرامل</span><div class="track"><div class="fill" id="fBrakes"></div></div><b><span id="tBrakes">—</span><small> / 100</small></b></div>
-        <div class="stat"><span>التحكّم</span><div class="track"><div class="fill" id="fHandling"></div></div><b><span id="tHandling">—</span><small> / 100</small></b></div>
+        <div class="stat"><span>السرعة</span><div class="segs" id="fSpeed"></div><b><span id="tSpeed">—</span> <small>كم/س</small></b></div>
+        <div class="stat"><span>الفرامل</span><div class="segs" id="fBrakes"></div><b><span id="tBrakes">—</span><small> / 100</small></b></div>
+        <div class="stat"><span>التحكّم</span><div class="segs" id="fHandling"></div><b><span id="tHandling">—</span><small> / 100</small></b></div>
       </div>
       <p class="swlab">لون الهيكل: <b id="paintName">الأصلي</b></p>
       <div class="swatches" id="swatches"></div>
+      <p class="swlab" style="margin-top:10px">تجهيز السقف: <b id="roofName">عفش</b></p>
+      <div class="roof-row" id="roofRow">
+        <button class="roof-btn on" data-roof="luggage">عفش</button>
+        <button class="roof-btn" data-roof="rack">شبك فقط</button>
+        <button class="roof-btn" data-roof="none">بدون شبك</button>
+      </div>
       <div class="vbtns">
         <button class="vbtn" id="bmatricule">🪪 الماتريكييل</button>
+        <button class="vbtn" id="breset">↺ افتراضي</button>
         <button class="vbtn" id="brotate">🔄 بدّل المركبة</button>
       </div>
       <div class="launch">
@@ -230,36 +248,39 @@ const YE_SAVE = 'yemen-simulator-day6-drive-v2';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
 
-let routes = [], sel = null, route = null, paint = null;
+let routes = [], sel = null, route = null, paint = null, roof = 'luggage';
+const ROOF_LABELS = { luggage: 'عفش', rack: 'شبك فقط', none: 'بدون شبك' };
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
 function readSel(){try{return JSON.parse(localStorage.getItem('__blf_sel')||'null')}catch{return null}}
-function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint}))}catch{}}
+function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof}))}catch{}}
 function applySaves(){
   if(!sel)return;
   try{
     localStorage.setItem('blf.car',String(sel.i));
+    if(paint!=null) localStorage.setItem('blf.paint',String(paint)); else localStorage.removeItem('blf.paint');
+    localStorage.setItem('blf.roof',roof);
     let s={};try{s=JSON.parse(localStorage.getItem(YE_SAVE)||'{}')||{}}catch{}
-    s.vehicle = sel.kind==='ye' ? sel.yid : 'dz-'+sel.id;
-    if(paint && sel.kind==='ye'){ s.looks=s.looks||{}; s.looks[sel.yid]={...(s.looks[sel.yid]||{}),paint}; }
+    const vid = sel.kind==='ye' ? sel.yid : 'dz-'+sel.id;
+    s.vehicle = vid;
+    s.looks=s.looks||{};
+    s.looks[vid]={...(s.looks[vid]||{}), roof};
+    if(paint!=null) s.looks[vid].paint=paint; else delete s.looks[vid].paint;
     localStorage.setItem(YE_SAVE,JSON.stringify(s));
   }catch{}
 }
 const carImg = v => v.i < 19 ? `/img/cars/car${v.i}.png` : `/yemen-simulator/img/${v.img}.webp`;
 const isYeRoute = r => (r.group==='ye') || /yemen-simulator/.test(r.href||'');
-const GAME_GLB_IDS = new Set(['yem-hilux','yem-bike','yem-alpine','yem-hiace']);
-const isCarSupportedOnRoute = (v, r) => {
-  if (!v || !r) return true;
-  if (v.i < 19) return true; // all 19 DZ cars exist in both /game/ and /yemen-simulator/
-  if (isYeRoute(r)) return true; // all 8 YE cars exist in /yemen-simulator/
-  return GAME_GLB_IDS.has(v.id); // only 4 YE .glb models exist in /game/models/cars/
-};
+function renderSegs(elId, pct, cls){
+  const filled = Math.max(1, Math.min(10, Math.round(pct / 10)));
+  $(elId).innerHTML = Array.from({length:10}, (_,k)=>`<span class="seg ${k<filled?'on '+cls:''}"></span>`).join('');
+}
 
 /* ===== الشريط السفلي ===== */
 function renderStrip(){
   $('strip').innerHTML = ALL.map(v=>`
     <button class="carbtn" data-i="${v.i}">
-      <img src="${esc(carImg(v))}" alt="" loading="lazy" decoding="async">
+      <img class="${v.i<19?'dz-thumb':''}" src="${esc(carImg(v))}" alt="" loading="lazy" decoding="async">
       <span class="nm">${esc(v.n)}</span>
     </button>`).join('');
   $('strip').querySelectorAll('.carbtn').forEach(b=>b.onclick=()=>{
@@ -267,35 +288,55 @@ function renderStrip(){
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   });
 }
-function pickCar(v){
+function pickCar(v, keepLooks){
   sel={...v,kind:v.i>=19?'ye':'dz'};sel.cls=v.cls;
-  paint=null;
+  if(!keepLooks){ paint=null; roof='luggage'; }
   $('strip').querySelectorAll('.carbtn').forEach(x=>x.classList.toggle('on',+x.dataset.i===v.i));
+  $('vimg').className = v.i < 19 ? 'dz-preview' : '';
   $('vimg').src=carImg(v); $('vimg').alt=v.n;
   const tag=$('vtag'); tag.textContent = sel.kind==='ye'?'🛻 الولايات':'🚗 الكراج'; tag.classList.toggle('ye',sel.kind==='ye');
   $('vname').textContent=v.n; $('ven').textContent=v.en; $('vsub').textContent=v.s;
   $('vcount').textContent=`${v.i+1} / 27`;
-  $('fSpeed').style.width=Math.min(100,v.top/2.8)+'%'; $('tSpeed').textContent=v.top;
-  $('fBrakes').style.width=v.br+'%'; $('tBrakes').textContent=v.br;
-  $('fHandling').style.width=v.hd+'%'; $('tHandling').textContent=v.hd;
-  $('paintName').textContent='الأصلي';
-  $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.k==='0'));
+  renderSegs('fSpeed', (v.top/280)*100, 'sp'); $('tSpeed').textContent=v.top;
+  renderSegs('fBrakes', v.br, 'br'); $('tBrakes').textContent=v.br;
+  renderSegs('fHandling', v.hd, 'hd'); $('tHandling').textContent=v.hd;
+  if(!keepLooks){
+    $('paintName').textContent='الأصلي';
+    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.k==='0'));
+    $('roofName').textContent=ROOF_LABELS[roof];
+    $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
+  }
   applySaves(); refreshLaunch(); saveSel();
   document.getElementById('st2').classList.add('on');
-  if(route) toast('✅ '+v.n+' على '+route.title+' — انطلق!');
+  if(route && !keepLooks) toast('✅ '+v.n+' على '+route.title+' — انطلق!');
 }
-/* ===== التلوين ===== */
+/* ===== التلوين وتجهيز السقف ===== */
 function renderSwatches(){
   $('swatches').innerHTML = PAINTS.map((p,k)=>
-    `<button class="sw${p.cls?' '+p.cls:''}${k===0?' on':''}" data-k="${k}" title="${esc(p.n)}" style="${p.v!=null?`background:#${p.v.toString(16).padStart(6,'0')}`:''}">${p.tx||''}</button>`).join('');
-  $('swatches').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{
+    `<button class="sw${p.cls?' '+p.cls:''}${k===0?' on':''}" data-k="${k}" title="${esc(p.n)}" style="${p.v!=null?`background:#${p.v.toString(16).padStart(6,'0')}`:''}">${p.tx||''}</button>`).join('') +
+    `<label class="sw" title="لون مخصص" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;font-size:12px;">🎨<input type="color" id="customPaint" style="opacity:0;position:absolute;inset:0;cursor:pointer;"></label>`;
+  $('swatches').querySelectorAll('.sw[data-k]').forEach(b=>b.onclick=()=>{
     const k=+b.dataset.k, p=PAINTS[k];
     $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
     $('paintName').textContent=p.n;
     if(!sel){toast('اختار مركبة أولاً');return;}
-    if(p.v==null){paint=null;saveSel();return;}
-    if(sel.kind==='ye'){paint=p.v;applySaves();toast('🎨 '+sel.n+' → '+p.n);}
-    else toast('لون سيارات الكراج يُختار داخل المعرض ثلاثي الأبعاد');
+    paint = p.v==null ? null : p.v;
+    applySaves(); saveSel(); refreshLaunch();
+    if(paint!=null) toast('🎨 '+sel.n+' → '+p.n);
+  });
+  const cp = $('customPaint');
+  if(cp) cp.oninput = () => {
+    if(!sel){toast('اختار مركبة أولاً');return;}
+    paint = parseInt(cp.value.slice(1), 16);
+    $('paintName').textContent = cp.value.toUpperCase();
+    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));
+    applySaves(); saveSel(); refreshLaunch();
+  };
+  $('roofRow').querySelectorAll('.roof-btn').forEach(b=>b.onclick=()=>{
+    roof = b.dataset.roof;
+    $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x===b));
+    $('roofName').textContent = ROOF_LABELS[roof] || roof;
+    applySaves(); saveSel(); refreshLaunch();
   });
 }
 /* ===== الخرائط ===== */
@@ -325,22 +366,19 @@ function refreshLaunch(){
     combo.innerHTML=`المركبة: <b>${sel?esc(sel.n):'—'}</b> · الخريطة: <b>${route?esc(route.title):'—'}</b>`;
     mode.textContent = !sel&&!route ? 'اختار مركبة من الأسفل وخريطة من البطاقات' : (!sel?'بقات لك المركبة ↓' : 'بقات لك الخريطة ↖');
     return;}
-  if(!isCarSupportedOnRoute(sel, route)){
-    go.setAttribute('aria-disabled','true');
-    go.href='#';
-    combo.innerHTML=`المركبة: <b>${esc(sel.n)}</b> · الخريطة: <b>${esc(route.title)}</b>`;
-    mode.innerHTML='<b style="color:#ff6b6b">⚠️ هذه المركبة لا تملك نموذجاً مكتملاً في خرائط العاصمة/وهران — اختر خريطة ولايات جبلية أو بدّل المركبة</b>';
-    return;
-  }
   let href=route.href||'#';
-  if(!isYeRoute(route)) href+=(href.includes('?')?'&':'?')+'car='+sel.i;
+  if(!isYeRoute(route)){
+    const gameCarIdx = (sel.i >= 19 && !['yem-hilux','yem-bike','yem-alpine','yem-hiace'].includes(sel.id)) ? 19 : sel.i;
+    href+=(href.includes('?')?'&':'?')+'car='+gameCarIdx;
+  }
   go.removeAttribute('aria-disabled'); go.href=href;
   combo.innerHTML=`المركبة: <b>${esc(sel.n)}</b> · الخريطة: <b>${esc(route.title)}</b> <span style="color:var(--gold)">(${esc(route.km)})</span>`;
   mode.innerHTML = isYeRoute(route)
     ? '<b>⏱️ نزلة على الوقت</b> — انزل من رأس العقبة، أبعد مسافة وأحسن وقت يدخل الترتيب، والراديو يغني معك'
     : '<b>🛣️ قيادة حرة مفتوحة</b> — زحمة حقيقية وخيّط بين الطوموبيلات، جرب المطر والليل والتحديات';
 }
-$('golink').addEventListener('click',()=>{ if(isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}} });
+$('golink').addEventListener('click',()=>{ applySaves(); if(isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}} });
+$('breset').onclick=()=>{ if(!sel)return; paint=null; roof='luggage'; pickCar(sel, false); toast('↺ تم استعادة الإعدادات الافتراضية'); };
 $('brotate').onclick=()=>{document.getElementById('lineup').scrollIntoView({behavior:'smooth'});};
 $('bmatricule').onclick=()=>{
   if(!sel){toast('اختار مركبة أولاً');return;}
@@ -355,11 +393,19 @@ $('bmatricule').onclick=()=>{
 };
 /* ===== استرجاع ===== */
 function restore(){
-  const s=readSel(); if(!s||s.car==null)return;
-  const v=ALL.find(x=>x.i===s.car); if(!v)return;
-  pickCar(v);
-  if(s.route){const b=$('maps').querySelector(`.map`);const ix=routes.findIndex(r=>String(r.id)===String(s.route));
-    if(ix>=0)$('maps').querySelectorAll('.map')[ix].click();}
+  const s=readSel();
+  const v=(s&&s.car!=null)?(ALL.find(x=>x.i===s.car)||ALL[0]):ALL[0];
+  if(s&&s.paint!=null) paint=s.paint;
+  if(s&&s.roof) roof=s.roof;
+  pickCar(v, Boolean(s&&s.car!=null));
+  if(s&&s.paint!=null){
+    $('paintName').textContent='#'+s.paint.toString(16).padStart(6,'0').toUpperCase();
+  }
+  $('roofName').textContent=ROOF_LABELS[roof]||roof;
+  $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
+  const ix=s&&s.route ? routes.findIndex(r=>String(r.id)===String(s.route)) : 0;
+  const mapBtns=$('maps').querySelectorAll('.map');
+  if(mapBtns.length>0) mapBtns[ix>=0?ix:0].click();
 }
 loadConfig().then(()=>{renderStrip();renderSwatches();setTimeout(restore,60)});
 </script>
