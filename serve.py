@@ -85,15 +85,27 @@ def read_config():
         return {}
 
 
+def public_config(cfg):
+    """نسخة عامة بلا رقم PIN — لا يغادر الخادم أبداً"""
+    import copy
+    out = copy.deepcopy(cfg)
+    admin = dict(out.get("admin") or {})
+    if "pin" in admin:
+        admin["pinSet"] = bool(admin.get("pin"))
+        admin.pop("pin", None)
+    out["admin"] = admin
+    return out
+
+
 def is_local(handler):
     return handler.client_address[0] in ("127.0.0.1", "::1")
 
 
 def write_allowed(handler):
+    if is_local(handler):
+        return True  # الجهاز المضيف موثوق دائماً
     cfg = read_config()
     pin = str(cfg.get("admin", {}).get("pin", "") or "")
-    if is_local(handler) and not pin:
-        return True
     sent = handler.headers.get("X-Admin-Pin", "")
     return bool(pin) and pin == sent
 
@@ -122,6 +134,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/api/"):
             return self.api_get()
+        pure = urllib.parse.urlsplit(self.path).path
+        if pure in ("/config.json", "/config.defaults.json"):
+            name = "config.json" if pure == "/config.json" else "config.defaults.json"
+            try:
+                with io.open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                    return self.jsend(200, public_config(json.load(f)))
+            except Exception:
+                return self.jsend(500, {"error": "تعذر قراءة " + name})
         return super().do_GET()
 
     def do_POST(self):
@@ -135,10 +155,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
         try:
             if route == "config":
-                return self.jsend(200, read_config())
+                return self.jsend(200, public_config(read_config()))
             if route == "defaults":
                 with io.open(os.path.join(ROOT, "config.defaults.json"), encoding="utf-8") as f:
-                    return self.jsend(200, json.load(f))
+                    return self.jsend(200, public_config(json.load(f)))
             if route == "stats":
                 return self.jsend(200, self.stats())
             if route == "files":
@@ -172,6 +192,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 data = json.loads(self.body_bytes().decode("utf-8"))
                 if not isinstance(data, dict):
                     raise ValueError("الإعدادات يجب أن تكون كائن JSON")
+                # PIN لا يغادر الخادم: أنقله من الإعداد القائم إن لم يُضبط جديد
+                if isinstance(data.get("admin"), dict) and not data["admin"].get("pin"):
+                    old_pin = (read_config().get("admin") or {}).get("pin")
+                    if old_pin:
+                        data["admin"]["pin"] = old_pin
                 with io.open(os.path.join(ROOT, "config.json"), "w", encoding="utf-8") as f:
                     json.dump(data, f, ensure_ascii=False, indent=2)
                     f.write("\n")

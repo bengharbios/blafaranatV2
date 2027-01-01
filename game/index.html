@@ -120,7 +120,7 @@
               try { g.select(car); } catch {}
               if (sessionStorage.getItem('blf_autostart') === '1') {
                 sessionStorage.removeItem('blf_autostart');
-                try { g.eager = true; g.action('enter'); } catch {}
+                try { g.action('enter'); } catch {}
               }
             }, 400);
             return;
@@ -137,5 +137,39 @@
 </script>
 
 
+
+<script>
+/* بلا فرانات — تعديلات الكراج تؤثر فعلاً في القيادة:
+   التيربو يرفع العزم والقوة، الفرامل تزيد التماسك، التعليق يقلل الميل */
+(() => {
+  const IDS = ['golf75r','golf85r','golf7','clio4-gtline','ibiza-fr','peugeot-208-gtline','polo-mk6','leon-fr','cupra','audi-rs3','audi-a3-8v','renault-symbol','picanto-gtline','doblo-2025','renault-master','geely-coolray','mg5','hatch-ace','hatch-milano','yem-hilux','yem-bike','yem-wagon','yem-alpine','yem-patrol','yem-hiace','yem-truck','yem-shas'];
+  try {
+    const q = new URLSearchParams(location.search);
+    const carIdx = q.get('car') ?? localStorage.getItem('blf.car');
+    if (carIdx == null) return;
+    const id = IDS[Math.max(0, Math.min(26, parseInt(carIdx, 10) || 0))];
+    const upg = (JSON.parse(localStorage.getItem('blf.upgrades') || '{}'))[id] || {};
+    if (!upg.turbo && !upg.brakes && !upg.susp) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const spec = window.__tekhyat?.game?.view?.spec;
+      if (spec && spec.id === id) {
+        if (upg.turbo) { spec.powerKW = Math.round(spec.powerKW * 1.12); spec.torqueNm = Math.round(spec.torqueNm * 1.12); spec.topSpeedKmh = Math.min(295, spec.topSpeedKmh + 15); }
+        if (upg.brakes) spec.grip = +(spec.grip * 1.06).toFixed(2);
+        if (upg.susp) { spec.rollDeg = +(spec.rollDeg * 0.72).toFixed(2); spec.pitchDeg = +(spec.pitchDeg * 0.72).toFixed(2); spec.corneringStiffness = +(spec.corneringStiffness * 1.12).toFixed(1); }
+        clearInterval(t);
+      }
+      if (++tries > 240) clearInterval(t);
+    }, 400);
+  } catch {}
+})();
+/* حفظ دوري أثناء القيادة: البنزين المستهلك يُكتب في المتجر الموحد (tekhyat.purse) */
+setInterval(() => {
+  try {
+    const g = window.__tekhyat?.game;
+    if (g?.purse?.save && g.state === 'driving') g.purse.save();
+  } catch {}
+}, 5000);
+</script>
 </body>
 </html>

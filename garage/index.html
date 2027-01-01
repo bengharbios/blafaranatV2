@@ -355,6 +355,10 @@ const PAINTS = [
  {n:'أحمر',v:12853039},{n:'ذهبي',v:16756264},{n:'أخضر',v:1667685},{n:'أزرق',v:2383009},
 ];
 const ROOF_LABELS = { luggage: 'عفش', rack: 'شبك فقط', none: 'بدون شبك' };
+/* لوحة ألوان كل سيارة كراج كما في محرك بلا فرانات — تُكتب بفهرسها في المتجر الموحد
+   فيصل اللون المختار هنا إلى العاصمة ووهران فعلياً */
+const M_ENG = {white:[0xe9ebec,'أبيض'],steel:[6252141,'رمادي معدني'],silver:[0x9ea4a8,'فضي'],grey:[3883335,'رمادي غامق'],black:[790032,'أسود'],red:[0x9c1216,'أحمر'],blue:[1723020,'أزرق'],lapiz:[664680,'أزرق لابيز'],yellow:[0xcf9512,'أصفر'],lime:[0xb4b81e,'ليموني'],beige:[0xb6a789,'بيج رملي'],kyalami:[4165419,'أخضر فاتح'],petrol:[2051942,'أزرق بترولي'],sky:[3114669,'سماوي'],green:[4016698,'أخضر زيتوني']};
+const ENGINE_PAINTS = {"golf75r":["lapiz","white","black","grey","silver"],"golf85r":["lime","white","lapiz","black","grey"],"golf7":["white","grey","black","blue","red"],"clio4-gtline":["red","white","black","silver","blue"],"ibiza-fr":["red","white","grey","black","blue"],"peugeot-208-gtline":["yellow","white","blue","black","grey"],"polo-mk6":["grey","white","red","black","blue"],"leon-fr":["blue","white","red","black","silver"],"cupra":["grey","white","black","red","blue"],"audi-rs3":["kyalami","grey","white","black","red"],"audi-a3-8v":["grey","black","white","silver","blue"],"renault-symbol":["white","silver","beige","blue","black"],"picanto-gtline":["white","red","yellow","silver","blue"],"doblo-2025":["petrol","white","silver","grey","green"],"renault-master":["white","silver","grey","blue","yellow"],"geely-coolray":["sky","white","grey","red","black"],"mg5":["white","grey","red","black","silver"],"hatch-ace":["yellow","white","red","black","blue"],"hatch-milano":["green","red","white","grey","black"],"yem-hilux":["white","black","silver","grey","beige"],"yem-bike":["red","black","white","blue","yellow"],"yem-wagon":["white","beige","silver","black","grey"],"yem-alpine":["green","white","black","grey","beige"],"yem-patrol":["white","black","silver","blue","grey"],"yem-hiace":["white","beige","blue","silver","black"],"yem-truck":["blue","white","beige","grey","green"],"yem-shas":["white","black","red","grey","blue"]};
 const YE_SAVE = 'yemen-simulator-day6-drive-v2';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
@@ -368,12 +372,11 @@ const thumbCache = new Map();
 function getFavs() { try { return JSON.parse(localStorage.getItem('blf.favs') || '[]'); } catch { return []; } }
 function saveFavs(arr) { localStorage.setItem('blf.favs', JSON.stringify(arr)); }
 function getHealth() {
-  return sel ? getVState(sel.id).engine : 100;
+  return sel ? Math.round((1 - Math.min(1, getCarState(sel.id).wear || 0)) * 100) : 100;
 }
 function setHealth(val) {
   const clean = Math.max(0, Math.min(100, Math.round(val)));
-  if (sel) setVState(sel.id, { engine: clean });
-  localStorage.setItem('blf.engine', String(clean));
+  if (sel) setCarState(sel.id, { wear: (100 - clean) / 100 });
   renderSegs('fEngine', clean, 'br');
   $('tEngine').textContent = clean;
   updateStatusBadge();
@@ -392,18 +395,42 @@ function updateStatusBadge() {
 }
 
 /* ===== Purse (Money), Fuel, & Tuning Persistence ===== */
-function getPurse() {
-  const v = Number(localStorage.getItem('tekhyat.purse'));
-  if (!Number.isFinite(v) || localStorage.getItem('tekhyat.purse') === null) {
-    localStorage.setItem('tekhyat.purse', '5000');
-    return 5000;
-  }
-  return Math.max(0, Math.round(v));
+/* ===== المتجر الموحد مع محرك بلا فرانات =====
+   المحرك يخزّن في tekhyat.purse كائناً: {cash, debt, heat, papers,
+   cars:{id:{fuel(0..1), wear(0..1), paint, sticker, tint, xenon}}}
+   وبقراءة/كتابة نفس المتجر يصبح المال والبنزين والصيانة واللون حقيقيين
+   في العاصمة ووهران: المحرك يستهلك البنزين فعلاً أثناء القيادة ويطبّق اللون المحفوظ */
+function getEngineStore(){
+  try{
+    const raw = localStorage.getItem('tekhyat.purse');
+    if(raw != null){
+      const o = JSON.parse(raw);
+      if(o && typeof o === 'object') return o;
+      if(typeof o === 'number' && Number.isFinite(o)) return {cash:Math.max(0,Math.round(o)),debt:0,heat:0,papers:0,cars:{}};
+    }
+  }catch{}
+  return {cash:5000,debt:0,heat:0,papers:0,cars:{}};
 }
-function setPurse(val) {
-  const clean = Math.max(0, Math.round(val));
-  localStorage.setItem('tekhyat.purse', String(clean));
-  $('purseVal').textContent = clean.toLocaleString('fr-FR');
+function setEngineStore(o){ try{ localStorage.setItem('tekhyat.purse', JSON.stringify(o)); }catch{} }
+function getCarState(id){
+  const o = getEngineStore();
+  return (o.cars && o.cars[id]) || {fuel:.7, wear:0, paint:0};
+}
+function setCarState(id, patch){
+  const o = getEngineStore(); o.cars = o.cars || {};
+  o.cars[id] = {...{fuel:.7, wear:0, paint:0}, ...(o.cars[id] || {}), ...patch};
+  setEngineStore(o);
+}
+function getPurse(){
+  const o = getEngineStore();
+  const cash = (typeof o.cash === 'number' && Number.isFinite(o.cash)) ? o.cash : 5000;
+  o.cash = Math.max(0, Math.round(cash)); setEngineStore(o);
+  return o.cash;
+}
+function setPurse(val){
+  const o = getEngineStore();
+  o.cash = Math.max(0, Math.round(val || 0)); setEngineStore(o);
+  $('purseVal').textContent = o.cash.toLocaleString('fr-FR');
 }
 function getAllVState() {
   try { return JSON.parse(localStorage.getItem('blf.vstate') || '{}'); } catch { return {}; }
@@ -426,12 +453,11 @@ function saveCarLook(carId, paintVal, roofVal) {
   localStorage.setItem('blf.looks', JSON.stringify(all));
 }
 function getFuel() {
-  return sel ? getVState(sel.id).fuel : 100;
+  return sel ? Math.round((getCarState(sel.id).fuel ?? .7) * 100) : 70;
 }
 function setFuel(val) {
   const clean = Math.max(0, Math.min(100, Math.round(val)));
-  if (sel) setVState(sel.id, { fuel: clean });
-  localStorage.setItem('blf.fuel', String(clean));
+  if (sel) setCarState(sel.id, { fuel: clean / 100 });
   renderSegs('fFuel', clean, 'fu');
   $('tFuel').textContent = clean;
   updateStatusBadge();
@@ -985,8 +1011,17 @@ function pickCar(v, keepLooks){
   sel={...v,kind:v.i>=19?'ye':'dz'};sel.cls=v.cls;
   const savedLook = getAllLooks()[v.id];
   if(!keepLooks){
-    paint = savedLook ? (savedLook.paint ?? null) : null;
     roof = savedLook ? (savedLook.roof || 'none') : 'none';
+    if(v.i >= 19){
+      paint = savedLook ? (savedLook.paint ?? null) : null;
+    } else {
+      /* سيارات الكراج: اللون من متجر المحرك (فهرس في لوحة السيارة نفسها) */
+      const names = ENGINE_PAINTS[v.id] || [];
+      const st = getCarState(v.id);
+      const idx = Math.max(0, Math.min(st.paint | 0, names.length - 1));
+      paint = names.length ? M_ENG[names[idx]][0] : null;
+    }
+    renderSwatches();
   }
   $('strip').querySelectorAll('.carbtn').forEach(x=>x.classList.toggle('on',+x.dataset.i===v.i));
   $('vname').textContent=v.n;
@@ -1004,45 +1039,55 @@ function pickCar(v, keepLooks){
   $('roofName').textContent = hasFixedRoof ? (v.yid === 'bike' ? 'غير متاح' : 'مدمج في الهيكل') : (ROOF_LABELS[roof] || 'بدون شبك');
   $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
 
-  if(paint != null){
-    const pObj = PAINTS.find(p => p.v === paint);
-    $('paintName').textContent = pObj ? pObj.n : '#' + paint.toString(16).padStart(6,'0').toUpperCase();
-    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', pObj && PAINTS[+x.dataset.k]?.v === paint));
-  } else {
-    $('paintName').textContent='الأصلي';
-    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.k==='0'));
-  }
+  const palNow = activePalette();
+  const pObjNow = palNow.find(p => p.v === paint);
+  if(pObjNow){ $('paintName').textContent = pObjNow.n; }
+  else if(paint != null){ $('paintName').textContent = '#' + paint.toString(16).padStart(6,'0').toUpperCase(); }
+  else { $('paintName').textContent = 'الأصلي'; }
+  $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', x.dataset.v === String(paint ?? 'orig')));
   applySaves(); refreshLaunch(); saveSel();
   load3DVehicle(v);
 }
 
+function activePalette(){
+  if(!sel || sel.i >= 19) return PAINTS.filter(p => p.v != null);  /* الولايات: اللوحة العامة (بدون خانة الأصلي الفارغة) */
+  const names = ENGINE_PAINTS[sel.id] || [];           /* سيارات الكراج: لوحة المحرك الحقيقية */
+  return names.map(n => ({n: M_ENG[n][1], v: M_ENG[n][0], key: n}));
+}
 function renderSwatches(){
-  $('swatches').innerHTML = PAINTS.map((p,k)=>
-    `<button class="sw${p.cls?' '+p.cls:''}${k===0?' on':''}" data-k="${k}" title="${esc(p.n)}" style="${p.v!=null?`background:#${p.v.toString(16).padStart(6,'0')}`:''}">${p.tx||''}</button>`).join('') +
-    `<label class="sw" title="لون مخصص" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;font-size:12px;">🎨<input type="color" id="customPaint" style="opacity:0;position:absolute;inset:0;cursor:pointer;"></label>`;
-  $('swatches').querySelectorAll('.sw[data-k]').forEach(b=>b.onclick=()=>{
-    const k=+b.dataset.k, p=PAINTS[k];
-    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));
-    $('paintName').textContent=p.n;
-    paint = p.v==null ? null : p.v;
-    if(sel) saveCarLook(sel.id, paint, roof);
-    apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
+  const isYe = !sel || sel.i >= 19;
+  const pal = activePalette();
+  let html = (isYe ? `<button class="sw none" data-v="orig" title="الأصلي">↺</button>` : ``) +
+    pal.map(p => `<button class="sw" data-v="${p.v}" title="${esc(p.n)}" style="background:#${p.v.toString(16).padStart(6,'0')}"></button>`).join('');
+  if(isYe) html += `<label class="sw" title="لون مخصص" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);display:grid;place-items:center;font-size:12px;">🎨<input type="color" id="customPaint" style="opacity:0;position:absolute;inset:0;cursor:pointer;"></label>`;
+  $('swatches').innerHTML = html;
+  $('swatches').querySelectorAll('.sw[data-v]').forEach(b => b.onclick = () => {
+    if(!sel) return;
+    $('swatches').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b));
+    if(b.dataset.v === 'orig'){
+      paint = null; $('paintName').textContent = 'الأصلي';
+      saveCarLook(sel.id, null, roof); apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
+      return;
+    }
+    const v = +b.dataset.v;
+    const p = pal.find(x => x.v === v);
+    paint = v;
+    $('paintName').textContent = p ? p.n : '#' + v.toString(16).padStart(6,'0').toUpperCase();
+    if(sel.i < 19){
+      const names = ENGINE_PAINTS[sel.id] || [];
+      const idx = names.indexOf(p.key);
+      if(idx >= 0) setCarState(sel.id, { paint: idx });   /* ← يصل إلى العاصمة ووهران */
+    }
+    saveCarLook(sel.id, paint, roof); apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
   });
   const cp = $('customPaint');
   if(cp) cp.oninput = () => {
     paint = parseInt(cp.value.slice(1), 16);
     $('paintName').textContent = cp.value.toUpperCase();
-    $('swatches').querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));
+    $('swatches').querySelectorAll('.sw').forEach(x => x.classList.remove('on'));
     if(sel) saveCarLook(sel.id, paint, roof);
     apply3DPaint(); applySaves(); saveSel(); refreshLaunch();
   };
-  $('roofRow').querySelectorAll('.roof-btn').forEach(b=>b.onclick=()=>{
-    roof = b.dataset.roof;
-    $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x===b));
-    $('roofName').textContent = ROOF_LABELS[roof] || roof;
-    if(sel) saveCarLook(sel.id, paint, roof);
-    apply3DRoof(); applySaves(); saveSel(); refreshLaunch();
-  });
 }
 
 /* ===== Money, Fuel, & Tuning Actions ===== */
@@ -1112,8 +1157,7 @@ function getLaunchHref() {
   if (!sel || !route) return '#';
   let href = route.href || '#';
   if (!isYeRoute(route)) {
-    const gameCarIdx = (sel.i >= 19 && !['yem-hilux','yem-bike','yem-alpine','yem-hiace'].includes(sel.id)) ? 19 : sel.i;
-    href += (href.includes('?') ? '&' : '?') + 'car=' + gameCarIdx;
+    href += (href.includes('?') ? '&' : '?') + 'car=' + sel.i;
   }
   return href;
 }
@@ -1125,11 +1169,8 @@ function refreshLaunch(){
 }
 
 $('golink').addEventListener('click',()=>{
-  const fuel = getFuel();
-  const eng = getHealth();
-  if (fuel <= 0) { toast('⛽ الخزان فارغ! اضغط تعبئة بنزين في الأعلى'); return; }
-  setFuel(Math.max(5, fuel - 10));
-  setHealth(Math.max(15, eng - 5));
+  /* البنزين يُستهلك فعلياً أثناء القيادة داخل المحرك — لا خصم وهمي هنا */
+  if (getFuel() <= 0) toast('⛽ الخزان فارغ — المحرك يمنحك بيدون عند أول توقف، مرّ على نفطال!');
   applySaves();
   try{ sessionStorage.setItem('blf_autostart','1'); }catch{}
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
@@ -1194,10 +1235,9 @@ function restore(){
   setHealth(getHealth());
   const s=readSel();
   const v=(s&&s.car!=null)?(ALL.find(x=>x.i===s.car)||ALL[0]):ALL[0];
-  if(s&&s.paint!=null) paint=s.paint;
   if(s&&s.roof) roof=s.roof;
-  pickCar(v, Boolean(s&&s.car!=null));
-  if(s&&s.paint!=null) $('paintName').textContent='#'+s.paint.toString(16).padStart(6,'0').toUpperCase();
+  /* pickCar يحمّل اللون من المصدر الصحيح: متجر المحرك لسيارات الكراج، Looks لمركبات الولايات */
+  pickCar(v, false);
   $('roofName').textContent=ROOF_LABELS[roof]||roof;
   $('roofRow').querySelectorAll('.roof-btn').forEach(x=>x.classList.toggle('on',x.dataset.roof===roof));
   const urlRoad = new URLSearchParams(location.search).get('road');
