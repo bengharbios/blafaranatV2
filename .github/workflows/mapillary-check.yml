@@ -17,7 +17,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           set -o pipefail
-          test -n "$MAPILLARY_TOKEN" || { echo "MAPILLARY_TOKEN secret is missing"; exit 1; }
+          test -n "$MAPILLARY_TOKEN" || { echo "::error::MAPILLARY_TOKEN secret is missing"; exit 1; }
           mkdir -p tools/mapillary && cd tools/mapillary
           cat > /tmp/check.py <<'PY'
           """فحص تغطية صور Mapillary على طول طريق. يحتاج Python 3 فقط."""
@@ -89,7 +89,7 @@ jobs:
           if __name__ == "__main__":
               main()
           PY
-          python /tmp/check.py | tr '\r' '\n' | grep -vE '^[0-9]+/[0-9]+$' | tee result.txt
+          python /tmp/check.py 2>&1 | tr '\r' '\n' | grep -vE '^[0-9]+/[0-9]+$' | tee result.txt || { echo "::error::$(tail -n 3 result.txt | tr '\n' ' ')"; exit 1; }
       - name: Save result
         run: |
           git config user.name "github-actions"
