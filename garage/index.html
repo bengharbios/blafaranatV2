@@ -686,13 +686,12 @@ async function loadGarageEnvironment(wallCfg) {
     const roomCenter = new THREE.Vector3();
     roomBox.getCenter(roomCenter);
 
-    // Shrink oversized desk, laptop, books, and back-wall shelf props
-    const DESK_PROPS = /^(display_|key_?board|body1|book\d|lamp_?base|shelves1001|círculo|circulo|cabinet1)/i;
+    // Hide the back-wall desk and all items on it completely
+    const HIDE_DESK_PROPS = /^(display_|key_?board|keyboard_frame|body1|book\d|lamp_?base|shelves1001|círculo|circulo|mug|port_|power_btn|cam_glass|handle)/i;
     gScene.traverse(o => {
       const clean = (o.name || '').toLowerCase().replace(/[._\s]/g, '');
-      if (DESK_PROPS.test(clean)) {
-        o.scale.multiplyScalar(0.55);
-        o.position.y *= 0.55;
+      if (HIDE_DESK_PROPS.test(clean) || HIDE_DESK_PROPS.test(o.name || '')) {
+        o.visible = false;
       }
       if (o.isMesh) {
         o.receiveShadow = true;
@@ -751,7 +750,7 @@ function createPlateTexture(plateText, isRear = false) {
   ctx.textBaseline = 'middle';
   ctx.fillText(plateText, 512, 134);
   const tex = new THREE.CanvasTexture(c);
-  tex.flipY = false;
+  tex.flipY = true;
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
