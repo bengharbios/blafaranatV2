@@ -493,39 +493,31 @@ scene.environment = roomEnvTex;
 scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0.9, 1.85, 7.4);
+camera.position.set(3.8, 1.85, 5.2);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
+controls.enablePan = false;
 controls.target.set(0, 0.72, 0);
-controls.minDistance = 3.4;
-controls.maxDistance = 9.2;
-controls.maxPolarAngle = Math.PI * 0.47;
-controls.minPolarAngle = 0.15;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 0.55;
+controls.minDistance = 3.2;
+controls.maxDistance = 6.2;
+controls.maxPolarAngle = Math.PI * 0.46;
+controls.minPolarAngle = 0.18;
+controls.autoRotate = false;
 
 scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.0));
 const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.15);
-keyLight.position.set(5, 8, 6);
+keyLight.position.set(4, 7.5, 5);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
-const rimBlue = new THREE.PointLight(0x38bdf8, 14, 20);
+const rimBlue = new THREE.PointLight(0x38bdf8, 12, 18);
 rimBlue.position.set(-5.5, 3.2, -3.6);
 scene.add(rimBlue);
 const rimGold = new THREE.PointLight(0xefb84c, 10, 18);
 rimGold.position.set(5.5, 2.8, -3.6);
 scene.add(rimGold);
-
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(60, 60),
-  new THREE.MeshStandardMaterial({ color: 0x0f1822, roughness: 0.55, metalness: 0.35 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
 
 const turntable = new THREE.Mesh(
   new THREE.CylinderGeometry(2.9, 3.05, 0.1, 64),
@@ -535,78 +527,14 @@ turntable.position.y = 0.04;
 turntable.receiveShadow = true;
 scene.add(turntable);
 
-/* ===== جدار التكريم — نفس أسماء جدار بيت الكراج داخل اللعبة (من config.wall) ===== */
+/* ===== جدار التكريم — يُعرض على لوحة الجدار داخل الكراج الجديد ===== */
 let wallMesh = null;
 function buildWall(wallCfg){
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
-  const x = c.getContext('2d');
-  x.fillStyle = '#a39a8c'; x.fillRect(0, 0, 2048, 1024);
-  x.strokeStyle = 'rgba(58,48,40,.15)'; x.lineWidth = 3;
-  for (let ry = 0, r = 0; ry < 1024; ry += 64, r++) {
-    x.beginPath(); x.moveTo(0, ry); x.lineTo(2048, ry); x.stroke();
-    for (let bx = (r % 2) * 64; bx < 2048; bx += 128) { x.beginPath(); x.moveTo(bx, ry); x.lineTo(bx, ry + 64); x.stroke(); }
-  }
-  let seed = 201313; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  x.globalAlpha = .12;
-  for (let i = 0; i < 240; i++) { x.fillStyle = rnd() < .5 ? '#463e36' : '#e6ded0'; x.fillRect(rnd() * 2048, rnd() * 1024, 2, 2); }
-  x.globalAlpha = 1;
-  x.fillStyle = 'rgba(40,34,28,.28)'; x.fillRect(0, 1000, 2048, 24);
-  const dx = 850, dw = 348, dy = 300;
-  x.fillStyle = '#1b2833'; x.fillRect(dx - 16, dy - 16, dw + 32, 1024 - dy + 16);
-  x.fillStyle = '#2c3f4e'; x.fillRect(dx, dy, dw, 1024 - dy);
-  x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 4;
-  for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(dx + i * dw / 5, dy); x.lineTo(dx + i * dw / 5, 1024); x.stroke(); }
-  for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(dx, dy + i * (1024 - dy) / 4); x.lineTo(dx + dw, dy + i * (1024 - dy) / 4); x.stroke(); }
-  const spray = (txt, cx, cy, size, color, glow) => {
-    x.font = `900 ${size}px Cairo, sans-serif`; x.textAlign = 'center';
-    x.globalAlpha = .3; x.shadowBlur = 0; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(txt, cx + size * .018, cy + size * .028);
-    x.shadowColor = glow; x.globalAlpha = .1; x.shadowBlur = size; x.fillStyle = color; x.fillText(txt, cx, cy);
-    x.globalAlpha = 1; x.shadowBlur = size * .1; x.fillText(txt, cx, cy);
-    x.shadowBlur = 0; x.globalAlpha = 1;
-    for (let i = 0; i < 14; i++) {
-      x.globalAlpha = .10 + rnd() * .12; x.fillStyle = color;
-      x.beginPath(); x.arc(cx + (rnd() - .5) * size * 3.4, cy + (rnd() - .5) * size * 1.1, 1.5 + rnd() * 3.5, 0, 7); x.fill();
-    }
-    x.globalAlpha = 1;
-  };
-  const names = (wallCfg && wallCfg.names) || [];
-  const cols = [[], []]; names.forEach(n => cols[Math.min(1, n.col | 0)].push(n));
-  const mr = Math.max(cols[0].length, cols[1].length, 1);
-  /* الأسماء بجانب باب الكراج — مثل جدار بيت اللعبة الأصلي */
-  const sz = mr > 3 ? 120 : mr > 2 ? 150 : 200, gp = mr > 2 ? 165 : 300, y0 = mr > 2 ? 160 : 520;
-  cols.forEach((col, ci) => {
-    const X = ci === 0 ? 1500 : 548;
-    col.forEach((n, ri) => {
-      const Y = y0 + ri * gp;
-      spray(n.text || '؟', X, Y, sz, n.color || '#ff6fae', n.glow || '#fff');
-      if (n.badge) {
-        x.strokeStyle = n.color; x.lineWidth = 10; x.shadowColor = n.glow; x.shadowBlur = 8;
-        x.beginPath(); x.arc(X - sz * 1.15, Y - sz * .34, sz * .28, 0, 7); x.stroke();
-        x.shadowBlur = 0; spray(n.badge, X - sz * 1.15, Y - sz * .34 + sz * .13, sz * .42, n.color, n.glow);
-      }
-      if ((wallCfg && wallCfg.hearts !== false) && ri < col.length - 1) {
-        const hx = X, hy = Y + gp / 2;
-        x.save(); x.translate(hx, hy); x.fillStyle = '#fff6e8'; x.shadowColor = '#fff6e8'; x.shadowBlur = 14;
-        x.beginPath(); x.moveTo(0, 10); x.bezierCurveTo(-16, -4, -8, -18, 0, -6.5); x.bezierCurveTo(8, -18, 16, -4, 0, 10); x.fill(); x.restore();
-      }
-    });
-  });
-  if (wallCfg && wallCfg.title) { x.globalAlpha = .95; spray(wallCfg.title, 1024, 272, 64, '#fff6e8', 'rgba(255,246,232,.9)'); x.globalAlpha = 1; }
-  const tex = new THREE.CanvasTexture(c);
-  try { tex.colorSpace = THREE.SRGBColorSpace; } catch { tex.encoding = 2101; }
-  tex.anisotropy = 8;
-  if (!wallMesh) {
-    wallMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 4.9),
-      new THREE.MeshStandardMaterial({ map: tex, roughness: .92, metalness: 0 }));
-    wallMesh.position.set(0, 2.45, -4.4);
-    wallMesh.receiveShadow = true;
-    scene.add(wallMesh);
-  } else {
-    wallMesh.material.map.dispose();
-    wallMesh.material.map = tex;
-    wallMesh.material.needsUpdate = true;
-  }
-  try { window.__blfWall = { mesh: wallMesh, canvas: c }; } catch {}
+  const existing = garageEnv.getObjectByName('wallTributeSign');
+  if (existing) garageEnv.remove(existing);
+  const sign = buildWallTributeSign(wallCfg);
+  garageEnv.add(sign);
+  wallMesh = sign;
 }
 
 const ringBlue = new THREE.Mesh(
@@ -703,7 +631,7 @@ function buildWallTributeSign(wallCfg) {
     new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })
   );
   signMesh.name = 'wallTributeSign';
-  signMesh.position.set(0, 3.15, -6.8);
+  signMesh.position.set(0, 3.45, -8.35);
   return signMesh;
 }
 
@@ -713,26 +641,25 @@ draco.setDecoderPath('/game/draco/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
 
+const HIDE_GARAGE_NODES = new Set([
+  'Círculo.001',
+  'Circle.005',
+  'FLWheel.001',
+  'Plane.004',
+  'Plane.023',
+  'Plane.031',
+  'Plane.066',
+]);
+
 async function loadGarageEnvironment(wallCfg) {
   try {
     const gltf = await new Promise((resolve, reject) => gltfLoader.load('/garage/models/only-garage.glb', resolve, undefined, reject));
     const gScene = gltf.scene;
-    const box = new THREE.Box3().setFromObject(gScene);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-
-    const maxHoriz = Math.max(size.x, size.z, 0.01);
-    const scale = 18.0 / maxHoriz;
-    gScene.scale.setScalar(scale);
-
-    const sBox = new THREE.Box3().setFromObject(gScene);
-    const sCenter = new THREE.Vector3();
-    sBox.getCenter(sCenter);
-    gScene.position.set(-sCenter.x, -sBox.min.y, -sCenter.z);
 
     gScene.traverse(o => {
+      if (HIDE_GARAGE_NODES.has(o.name)) {
+        o.visible = false;
+      }
       if (o.isMesh) {
         o.receiveShadow = true;
         o.castShadow = true;
@@ -742,18 +669,32 @@ async function loadGarageEnvironment(wallCfg) {
       }
     });
 
+    // Center & scale using the main garage building mesh ('Cube') so floor sits at y=0
+    gScene.updateMatrixWorld(true);
+    const roomMesh = gScene.getObjectByName('Cube') || gScene;
+    const roomBox = new THREE.Box3().setFromObject(roomMesh);
+    const roomCenter = new THREE.Vector3();
+    roomBox.getCenter(roomCenter);
+
+    const scale = 1.25;
+    gScene.scale.setScalar(scale);
+    gScene.position.set(-roomCenter.x * scale, -roomBox.min.y * scale, -roomCenter.z * scale);
+
     garageEnv.add(gScene);
   } catch (err) {
     console.warn('only-garage.glb fallback:', err);
-    const backWall = new THREE.Mesh(
-      new THREE.BoxGeometry(26, 9, 0.4),
-      new THREE.MeshStandardMaterial({ color: 0x13202e, roughness: 0.78, metalness: 0.25 })
+    const fallbackFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x0f1822, roughness: 0.55, metalness: 0.35 })
     );
-    backWall.position.set(0, 4.5, -7.8);
-    garageEnv.add(backWall);
+    fallbackFloor.rotation.x = -Math.PI / 2;
+    fallbackFloor.receiveShadow = true;
+    garageEnv.add(fallbackFloor);
   }
 
-  // Always mount the crisp readable tribute wall sign facing the player
+  // Mount the crisp readable tribute wall sign inside the garage
+  const existingSign = garageEnv.getObjectByName('wallTributeSign');
+  if (existingSign) garageEnv.remove(existingSign);
   const sign = buildWallTributeSign(wallCfg);
   garageEnv.add(sign);
 }
@@ -1072,6 +1013,10 @@ async function generateGlbThumbnails() {
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
+  // Keep camera strictly inside the garage walls while orbiting 360° around the selected car
+  camera.position.x = Math.max(-9.5, Math.min(9.5, camera.position.x));
+  camera.position.y = Math.max(0.45, Math.min(7.0, camera.position.y));
+  camera.position.z = Math.max(-7.2, Math.min(6.8, camera.position.z));
   renderer.render(scene, camera);
 }
 animate();
