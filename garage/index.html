@@ -188,12 +188,13 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 .toast{position:fixed;bottom:170px;left:50%;transform:translate(-50%,20px);background:#1b2a38;border:1px solid var(--gold);border-radius:12px;padding:9px 20px;z-index:99;transition:.25s;opacity:0;font-size:13.5px;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
 
+.pill-btn svg,.pubg-tab svg,.dock-btn svg,.topbar-title svg,.purse-pill svg,.pubg-map-mini svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:960px),(max-height:540px){
   .topbar{top:52px;inset-inline:8px;gap:5px}
   .topbar-title .m-hide,.btn-txt{display:none}
   .topbar-title{padding:4px 8px}
-  .pubg-tab{padding:4px 9px;font-size:14px}
-  .pill-btn,.purse-pill{padding:4px 8px;font-size:11.5px}
+  .pubg-tab{padding:5px 10px}
+  .pill-btn,.purse-pill{padding:5px 8px;font-size:11.5px}
   .pubg-launch-box{bottom:48px;left:8px;width:162px;gap:4px}
   .pubg-map-mini{padding:4px 7px}
   .pubg-map-mini b{font-size:10.5px;max-width:120px}
@@ -202,7 +203,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   .pubg-start-btn strong{font-size:16px}
   .pubg-start-btn small{display:none}
   .pubg-dock{height:42px;padding:0 8px}
-  .dock-btn{padding:4px 10px;font-size:16px}
+  .dock-btn{padding:5px 11px}
+  .dock-btn svg,.pubg-tab svg{width:19px;height:19px}
   #lineup{bottom:42px}
   .car-card,.maps-card{top:94px;bottom:46px;width:270px}
   .drag-hint{display:none}
@@ -213,27 +215,44 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 <canvas id="garage-3d"></canvas>
 <div class="loader-pill" id="loaderPill">⏳ جاري تحميل المجسم ثلاثي الأبعاد...</div>
 
+<svg style="display:none" aria-hidden="true">
+  <symbol id="ic-car" viewBox="0 0 24 24"><path d="M5 17H3v-5l2-5h14l2 5v5h-2m-14 0a2 2 0 1 0 4 0m6 0a2 2 0 1 0 4 0M5 17h14M6 12h12"/></symbol>
+  <symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></symbol>
+  <symbol id="ic-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="11" y2="15"/></symbol>
+  <symbol id="ic-fuel" viewBox="0 0 24 24"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18H3z"/><path d="M15 9h2a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2v0a2 2 0 0 0 2-2V8l-3-3"/><line x1="6" y1="7" x2="12" y2="7"/></symbol>
+  <symbol id="ic-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></symbol>
+  <symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></symbol>
+  <symbol id="ic-rain" viewBox="0 0 24 24"><path d="M20 16.5A4.5 4.5 0 0 0 17.5 8h-1.3A7 7 0 1 0 4 14.5"/><path d="M8 19v2m4-3v3m4-2v2"/></symbol>
+  <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 0 1-2-2V5h4m12 4h2a2 2 0 0 0 2-2V5h-4M6 4h12v6a6 6 0 0 1-12 0V4z"/><path d="M12 16v4m-4 0h8"/></symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="ic-light" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="ic-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+</svg>
 <div class="hud-layer">
   <div class="topbar interactive">
     <div class="topbar-title">
-      <span>🚗</span>
+      <svg><use href="#ic-car"/></svg>
       <b class="m-hide">الكراج الموحّد</b>
       <span id="topCarMini">ليون FR</span>
     </div>
 
     <div class="pubg-top-tabs">
-      <button class="pubg-tab" id="tabCars" title="المركبات">🚗 <span class="btn-txt">المركبات</span></button>
-      <button class="pubg-tab" id="tabShop" title="الورشة">🎨 <span class="btn-txt">الورشة</span></button>
-      <button class="pubg-tab" id="tabMaps" title="الخرائط">🗺️ <span class="btn-txt">الخرائط</span></button>
+      <button class="pubg-tab" id="tabCars" title="المركبات"><svg><use href="#ic-car"/></svg> <span class="btn-txt">المركبات</span></button>
+      <button class="pubg-tab" id="tabShop" title="الورشة"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">الورشة</span></button>
+      <button class="pubg-tab" id="tabMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
     </div>
 
     <div class="topbar-actions">
-      <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span></div>
-      <button class="pill-btn" id="bhour" title="وقت الانطلاق">🕐 <span class="btn-txt" id="hourTxt">15:30</span></button>
-      <button class="pill-btn" id="btnWeather" title="تغيير الأجواء">☀️</button>
-      <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية">🏆</button>
-      <a class="pill-btn" href="/admin/" title="لوحة التحكم">🔐</a>
-      <a class="pill-btn" href="/" title="خروج">✕</a>
+      <div class="purse-pill" id="pursePill"><svg><use href="#ic-coin"/></svg> <span id="purseVal">5 000</span></div>
+      <button class="pill-btn" id="bhour" title="وقت الانطلاق"><svg><use href="#ic-clock"/></svg> <span class="btn-txt" id="hourTxt">15:30</span></button>
+      <button class="pill-btn" id="btnWeather" title="تغيير الأجواء"><svg><use href="#ic-sun"/></svg></button>
+      <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية"><svg><use href="#ic-trophy"/></svg></button>
+      <a class="pill-btn" href="/admin/" title="لوحة التحكم"><svg><use href="#ic-shield"/></svg></a>
+      <a class="pill-btn" href="/" title="خروج"><svg><use href="#ic-close"/></svg></a>
     </div>
   </div>
 
@@ -273,10 +292,10 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       </div>
 
       <div class="action-row">
-        <button class="icon-btn on" id="blights" title="تشغيل/إطفاء الأضواء">🔦</button>
-        <button class="icon-btn" id="breset" title="إعادة الافتراضي">↺</button>
+        <button class="icon-btn on" id="blights" title="تشغيل/إطفاء الأضواء"><svg style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2"><use href="#ic-light"/></svg></button>
+        <button class="icon-btn" id="breset" title="إعادة الافتراضي"><svg style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2"><use href="#ic-reset"/></svg></button>
         <button class="mat-btn" id="bmatricule" style="flex:1">
-          <span>🪪 الماتريكييل</span>
+          <span>الماتريكييل</span>
           <code id="plateBadge">49238 118 16</code>
         </button>
       </div>
@@ -299,7 +318,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
           <b id="pubgMapTitle">الطريق الوطني 11 · الصابلات</b>
           <span id="pubgMapKm">70 كم · اضغط للتغيير</span>
         </div>
-        <span>🔍</span>
+        <svg><use href="#ic-search"/></svg>
       </div>
       <button class="pubg-start-btn" id="golink">
         <strong>انطلاق</strong>
@@ -308,16 +327,16 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     </div>
 </div>
 
-<div class="drag-hint">🔍 <b>اسحب للتدوير</b> · عجلة الفأرة للتقريب</div>
+<div class="drag-hint"><b>اسحب للتدوير</b> · عجلة الفأرة للتقريب</div>
 
 <div id="lineup" class="interactive drawer-hidden">
   <div class="lbl">
     <div class="strip-tools">
-      <input class="strip-search" id="stripSearch" type="search" placeholder="🔍 ابحث عن مركبة..." />
+      <input class="strip-search" id="stripSearch" type="search" placeholder="ابحث عن مركبة..." />
       <button class="strip-tab on" data-tab="all">الكل (27)</button>
-      <button class="strip-tab" data-tab="dz">🚗 العاصمة (19)</button>
-      <button class="strip-tab" data-tab="ye">🛻 الولايات (8)</button>
-      <button class="strip-tab" data-tab="fav">⭐ المفضلة</button>
+      <button class="strip-tab" data-tab="dz">العاصمة (19)</button>
+      <button class="strip-tab" data-tab="ye">الولايات (8)</button>
+      <button class="strip-tab" data-tab="fav">المفضلة</button>
     </div>
     <span id="comboTxt" style="color:var(--gold)"></span>
   </div>
@@ -327,12 +346,12 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 <!-- PUBG Bottom Dock Bar -->
 <nav class="pubg-dock interactive">
   <div class="pubg-dock-nav">
-    <button class="dock-btn" id="dockCars" title="المركبات">🚗 <span class="btn-txt">المركبات</span></button>
-    <button class="dock-btn" id="dockShop" title="ورشة العمل">🎨 <span class="btn-txt">ورشة العمل</span></button>
-    <button class="dock-btn" id="dockMaps" title="الخرائط">🗺️ <span class="btn-txt">الخرائط</span></button>
-    <button class="dock-btn" id="dockMat" title="الماتريكييل">🪪 <span class="btn-txt">الماتريكييل</span></button>
-    <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج">⛽ <span class="btn-txt">بنزين</span></button>
-    <button class="dock-btn" id="btnRepair" title="صيانة 400 دج">🔧 <span class="btn-txt">صيانة</span></button>
+    <button class="dock-btn" id="dockCars" title="المركبات"><svg><use href="#ic-car"/></svg> <span class="btn-txt">المركبات</span></button>
+    <button class="dock-btn" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">ورشة العمل</span></button>
+    <button class="dock-btn" id="dockMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
+    <button class="dock-btn" id="dockMat" title="الماتريكييل"><svg><use href="#ic-card"/></svg> <span class="btn-txt">الماتريكييل</span></button>
+    <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
+    <button class="dock-btn" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
   </div>
   <span class="btn-txt" style="font-size:11px;color:var(--dim);margin-inline-start:auto" id="dockStatusTxt">جاهز</span>
 </nav>
@@ -1568,7 +1587,7 @@ $('cPlateSave').onclick=()=>{
 // Weather toggle (صحو / مطر)
 let weatherRain = localStorage.getItem('tekhyat.weather') === 'rain';
 function syncWeatherBtn() {
-  $('btnWeather').textContent = weatherRain ? '🌧️' : '☀️';
+  $('btnWeather').innerHTML = weatherRain ? '<svg><use href="#ic-rain"/></svg>' : '<svg><use href="#ic-sun"/></svg>';
 }
 syncWeatherBtn();
 $('btnWeather').onclick = () => {
