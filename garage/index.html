@@ -38,24 +38,50 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 #garage-3d{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #garage-3d:active{cursor:grabbing}
 
-.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:70px 18px 132px}
+.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:66px 16px 64px}
 .interactive{pointer-events:auto}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.topbar-title{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);padding:7px 15px;border-radius:14px}
-.topbar-title b{color:var(--gold);font-weight:900;font-size:17px}
-.topbar-title span{font-size:12px;color:var(--dim)}
-.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.pill-btn{border:1px solid var(--line);background:var(--panel);color:var(--txt);backdrop-filter:blur(12px);border-radius:12px;padding:7px 13px;font:700 13px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
-.pill-btn:hover{border-color:var(--gold);color:var(--gold)}
-.purse-pill{border:1px solid rgba(239,184,76,.38);background:rgba(239,184,76,.12);color:var(--gold);backdrop-filter:blur(12px);border-radius:12px;padding:7px 14px;font:900 13.5px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:6px}
+/* PUBG-Style Top Bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.topbar-title{display:flex;align-items:center;gap:9px;background:rgba(12,20,30,0.78);border:1px solid var(--line);backdrop-filter:blur(12px);padding:5px 12px;border-radius:10px}
+.topbar-title b{color:var(--gold);font-weight:900;font-size:15px}
+.topbar-title span{font-size:11.5px;color:var(--dim)}
+.pubg-top-tabs{display:flex;gap:4px;background:rgba(12,20,30,0.78);border:1px solid var(--line);backdrop-filter:blur(12px);padding:4px;border-radius:10px}
+.pubg-tab{border:none;background:transparent;color:var(--dim);font:800 12.5px Cairo,CairoL,sans-serif;padding:5px 14px;border-radius:7px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px}
+.pubg-tab:hover,.pubg-tab.on{background:rgba(250,204,21,0.18);color:#facc15}
+.topbar-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill-btn{border:1px solid var(--line);background:rgba(12,20,30,0.78);color:var(--txt);backdrop-filter:blur(12px);border-radius:9px;padding:5px 11px;font:700 12px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.pill-btn:hover{border-color:#facc15;color:#facc15}
+.purse-pill{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.14);color:#facc15;backdrop-filter:blur(12px);border-radius:9px;padding:5px 12px;font:900 12.5px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:5px}
 
-.stage-panels{display:flex;justify-content:space-between;align-items:center;gap:16px;flex:1;min-height:0;padding:10px 0}
-.card-glass{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.48)}
+/* Floating Drawers (Open only when toggled so 3D center stays clean!) */
+.stage-panels{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex:1;min-height:0;padding:8px 0}
+.card-glass{background:linear-gradient(180deg,rgba(14,23,34,0.92),rgba(9,15,24,0.96));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.drawer-hidden{display:none !important}
 
-.car-card{width:348px;max-width:100%;max-height:100%;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.car-card{width:336px;max-width:100%;max-height:100%;overflow-y:auto;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
 .car-card::-webkit-scrollbar{width:5px}
 .car-card::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.maps-card{width:310px;max-width:100%;max-height:100%;padding:13px;display:flex;flex-direction:column;gap:9px}
+
+/* PUBG Bottom-End Launch Stack (Map Preview + Giant Yellow انطلاق Button) */
+.pubg-launch-box{width:238px;display:flex;flex-direction:column;gap:6px;margin-inline-end:auto}
+.pubg-map-mini{background:rgba(12,20,30,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;backdrop-filter:blur(12px);transition:.15s}
+.pubg-map-mini:hover{border-color:#facc15}
+.pubg-map-mini b{display:block;font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pubg-map-mini span{font-size:10.5px;color:#facc15;font-weight:700}
+.pubg-start-btn{width:100%;border:none;border-radius:10px;background:linear-gradient(180deg,#fde047,#eab308);color:#111827;padding:10px 14px;cursor:pointer;box-shadow:0 8px 26px rgba(234,179,8,0.38);transition:.15s;text-align:center}
+.pubg-start-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.pubg-start-btn strong{display:block;font-size:21px;font-weight:900;line-height:1.15}
+.pubg-start-btn small{display:block;font-size:10.5px;font-weight:800;opacity:.82}
+
+/* PUBG Bottom Dock Bar */
+.pubg-dock{position:fixed;bottom:0;inset-inline:0;height:52px;z-index:25;background:linear-gradient(180deg,rgba(10,16,24,0.82),rgba(7,12,18,0.97));border-top:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px}
+.pubg-dock-nav{display:flex;align-items:center;gap:6px;overflow-x:auto}
+.dock-btn{border:none;background:transparent;color:var(--dim);font:800 12.5px Cairo,CairoL,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.dock-btn:hover,.dock-btn.on{color:#facc15;background:rgba(250,204,21,0.12)}
+
+#lineup{position:fixed;bottom:52px;inset-inline:0;z-index:22;background:rgba(11,18,26,.95);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 10px}
 .car-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .car-head h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:6px}
 .fav-btn{border:none;background:none;color:var(--dim);font-size:18px;cursor:pointer;padding:0;line-height:1;transition:.15s}
@@ -107,7 +133,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .mat-btn:hover{border-color:var(--gold);color:var(--gold)}
 .mat-btn code{background:#f4f6f7;color:#111827;padding:1px 7px;border-radius:5px;font-size:11.5px;direction:ltr;font-weight:900}
 
-.maps-card{width:300px;max-width:100%;max-height:100%;padding:14px;display:flex;flex-direction:column;gap:10px}
+.maps-card{width:310px;max-width:100%;max-height:100%;padding:13px;display:flex;flex-direction:column;gap:9px}
 .maps-head{display:flex;justify-content:space-between;align-items:center}
 .maps-head h3{margin:0;font-size:15px;font-weight:900}
 .maps-head span{font-size:11.5px;color:var(--gold);font-weight:700}
@@ -124,11 +150,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .map-tile .nm b{display:block;font-size:11.5px;font-weight:800;line-height:1.35}
 .map-tile .nm span{font-size:10.5px;color:var(--gold);font-weight:700}
 
-.drag-hint{position:fixed;bottom:134px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(13,20,28,.82);border:1px solid var(--line);backdrop-filter:blur(10px);padding:5px 14px;border-radius:999px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px;pointer-events:none}
+.drag-hint{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(13,20,28,.82);border:1px solid var(--line);backdrop-filter:blur(10px);padding:4px 13px;border-radius:999px;font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:8px;pointer-events:none}
 .drag-hint b{color:var(--blue)}
 .loader-pill{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(16,27,39,.92);border:1px solid var(--gold);padding:5px 16px;border-radius:999px;font-size:12.5px;color:var(--gold);display:none}
-
-#lineup{position:fixed;bottom:0;inset-inline:0;z-index:20;background:rgba(11,18,26,.94);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 10px}
 #lineup .lbl{color:var(--dim);font-size:11.5px;font-weight:700;margin:0 4px 6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .strip-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .strip-search{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--txt);font:600 11.5px Cairo,CairoL,sans-serif;width:145px}
@@ -181,22 +205,27 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <div class="topbar-title">
       <span>🚗</span>
       <b>الكراج الموحّد</b>
-      <span>27 مركبة × 6 خرائط</span>
+      <span id="topCarMini">27 مركبة</span>
     </div>
+
+    <div class="pubg-top-tabs">
+      <button class="pubg-tab" id="tabCars">🚗 المركبات</button>
+      <button class="pubg-tab" id="tabShop">🎨 الورشة</button>
+      <button class="pubg-tab" id="tabMaps">🗺️ الخرائط</button>
+    </div>
+
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span> دج</div>
       <button class="pill-btn" id="bhour" title="وقت الانطلاق — يُستعمل في كل الخرائط">🕐 العشية 15:30</button>
       <button class="pill-btn" id="btnWeather" title="تغيير الأجواء">☀️ صحو</button>
       <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية">🏆 58 ولاية</button>
-      <button class="pill-btn" id="btnRefuel">⛽ تعبئة بنزين (500 دج)</button>
-      <button class="pill-btn" id="btnRepair">🔧 صيانة وإصلاح (400 دج)</button>
-      <a class="pill-btn" href="/admin/">🔐 لوحة التحكم</a>
+      <a class="pill-btn" href="/admin/">🔐</a>
       <a class="pill-btn" href="/">✕</a>
     </div>
   </div>
 
   <div class="stage-panels">
-    <aside class="card-glass car-card interactive">
+    <aside class="card-glass car-card interactive drawer-hidden" id="shopDrawer">
       <div class="car-head">
         <h2><span id="vname">غولف 7.5 R</span> <button class="fav-btn" id="bfav" title="إضافة للمفضلة">★</button></h2>
         <span class="idx" id="vcount">01 / 27</span>
@@ -231,19 +260,17 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
         <button class="tune-btn" id="upXenon">💡 زينون<small>1200 دج</small></button>
       </div>
 
-      <button class="mat-btn" id="bmatricule">
-        <span>🪪 الماتريكييل (الولاية والسنة)</span>
-        <code id="plateBadge">49238 118 16</code>
-      </button>
-
       <div class="action-row">
         <button class="icon-btn on" id="blights" title="تشغيل/إطفاء الأضواء">🔦</button>
         <button class="icon-btn" id="breset" title="إعادة الافتراضي">↺</button>
-        <button class="go-btn" id="golink">✓ حفظ وقيادة ↗</button>
+        <button class="mat-btn" id="bmatricule" style="flex:1">
+          <span>🪪 الماتريكييل</span>
+          <code id="plateBadge">49238 118 16</code>
+        </button>
       </div>
     </aside>
 
-    <aside class="card-glass maps-card interactive">
+    <aside class="card-glass maps-card interactive drawer-hidden" id="mapsDrawer">
       <div class="maps-head">
         <h3>🗺️ خريطتك</h3>
         <span style="display:flex;gap:6px;align-items:center">
@@ -253,12 +280,27 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       </div>
       <div class="maps-list" id="maps"></div>
     </aside>
+
+    <!-- PUBG Iconic Bottom-End Launch Stack -->
+    <div class="pubg-launch-box interactive">
+      <div class="pubg-map-mini" id="openMapsQuick">
+        <div>
+          <b id="pubgMapTitle">الطريق الوطني 11 · الصابلات</b>
+          <span id="pubgMapKm">70 كم · اضغط لتغيير الخريطة</span>
+        </div>
+        <span>🔍</span>
+      </div>
+      <button class="pubg-start-btn" id="golink">
+        <strong>انطلاق</strong>
+        <small>انضم إلى الطريق المختار ↗</small>
+      </button>
+    </div>
   </div>
 </div>
 
 <div class="drag-hint">🔍 <b>اسحب للتدوير</b> · عجلة الفأرة للتقريب</div>
 
-<div id="lineup" class="interactive">
+<div id="lineup" class="interactive drawer-hidden">
   <div class="lbl">
     <div class="strip-tools">
       <input class="strip-search" id="stripSearch" type="search" placeholder="🔍 ابحث عن مركبة..." />
@@ -271,6 +313,19 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   </div>
   <div class="strip" id="strip"></div>
 </div>
+
+<!-- PUBG Bottom Dock Bar -->
+<nav class="pubg-dock interactive">
+  <div class="pubg-dock-nav">
+    <button class="dock-btn" id="dockCars">🚗 المركبات (27)</button>
+    <button class="dock-btn" id="dockShop">🎨 ورشة العمل</button>
+    <button class="dock-btn" id="dockMaps">🗺️ الخرائط (6)</button>
+    <button class="dock-btn" id="dockMat">🪪 الماتريكييل</button>
+    <button class="dock-btn" id="btnRefuel">⛽ بنزين (500 دج)</button>
+    <button class="dock-btn" id="btnRepair">🔧 صيانة (400 دج)</button>
+  </div>
+  <span style="font-size:11px;color:var(--dim)" id="dockStatusTxt">جاهز للانطلاق</span>
+</nav>
 
 <dialog id="matricule">
   <div class="carte">
@@ -1396,7 +1451,41 @@ function refreshLaunch(){
   if(!sel||!route) return;
   $('selectedMapLabel').textContent = route.km;
   $('comboTxt').textContent = `${sel.n} · ${route.title}`;
+  if($('pubgMapTitle')) $('pubgMapTitle').textContent = route.title;
+  if($('pubgMapKm')) $('pubgMapKm').textContent = `${route.km} · اضغط لتغيير الخريطة`;
+  if($('topCarMini')) $('topCarMini').textContent = sel.n;
+  if($('dockStatusTxt')) $('dockStatusTxt').textContent = `${sel.n} · ${route.title}`;
 }
+
+/* ===== PUBG Lobby Drawers Toggle ===== */
+function toggleDrawer(which) {
+  const carsOpen = !$('lineup').classList.contains('drawer-hidden');
+  const shopOpen = !$('shopDrawer').classList.contains('drawer-hidden');
+  const mapsOpen = !$('mapsDrawer').classList.contains('drawer-hidden');
+
+  $('lineup').classList.add('drawer-hidden');
+  $('shopDrawer').classList.add('drawer-hidden');
+  $('mapsDrawer').classList.add('drawer-hidden');
+  ['tabCars','dockCars','tabShop','dockShop','tabMaps','dockMaps'].forEach(id => $(id)?.classList.remove('on'));
+
+  if (which === 'cars' && !carsOpen) {
+    $('lineup').classList.remove('drawer-hidden');
+    $('tabCars')?.classList.add('on');
+    $('dockCars')?.classList.add('on');
+  } else if (which === 'shop' && !shopOpen) {
+    $('shopDrawer').classList.remove('drawer-hidden');
+    $('tabShop')?.classList.add('on');
+    $('dockShop')?.classList.add('on');
+  } else if (which === 'maps' && !mapsOpen) {
+    $('mapsDrawer').classList.remove('drawer-hidden');
+    $('tabMaps')?.classList.add('on');
+    $('dockMaps')?.classList.add('on');
+  }
+}
+$('tabCars').onclick = $('dockCars').onclick = () => toggleDrawer('cars');
+$('tabShop').onclick = $('dockShop').onclick = () => toggleDrawer('shop');
+$('tabMaps').onclick = $('dockMaps').onclick = $('openMapsQuick').onclick = () => toggleDrawer('maps');
+$('dockMat').onclick = () => $('bmatricule').click();
 
 $('golink').addEventListener('click',()=>{
   /* البنزين يُستهلك فعلياً أثناء القيادة داخل المحرك — لا خصم وهمي هنا */
