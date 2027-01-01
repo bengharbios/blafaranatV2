@@ -72,7 +72,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 .pubg-map-mini b{display:block;font-size:11.5px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .pubg-map-mini span{font-size:10px;color:#facc15;font-weight:800}
 .pubg-start-btn{width:100% !important;max-width:100% !important;border:none;border-radius:9px;background:linear-gradient(180deg,#fde047,#eab308);color:#111827;padding:8px 12px;cursor:pointer;box-shadow:0 8px 24px rgba(234,179,8,0.38);transition:.15s;text-align:center}
-.pubg-start-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.coop-side-pill{position:fixed;top:106px;left:12px;z-index:22;display:none;align-items:center;gap:6px;background:rgba(12,20,30,0.88);border:1.5px solid rgba(250,204,21,0.45);border-radius:10px;padding:6px 10px;color:var(--txt);font:800 11.5px Cairo,CairoL,sans-serif;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.coop-side-pill.show{display:inline-flex}
+.coop-side-pill:hover{border-color:#facc15;color:#facc15}
+.pubg-start-btn:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.35)}
+.pubg-start-btn.ready-btn{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;box-shadow:0 8px 24px rgba(2,132,199,.38)}
+.pubg-start-btn.ready-on{background:linear-gradient(180deg,#34d399,#059669);color:#0f172a;box-shadow:0 8px 24px rgba(16,185,129,.38)}
 .pubg-start-btn strong{display:block;font-size:19px;font-weight:900;line-height:1.1}
 .pubg-start-btn small{display:block;font-size:10px;font-weight:800;opacity:.82}
 
@@ -315,6 +320,11 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       </div>
       <div class="maps-list" id="maps"></div>
     </aside>
+
+    <div class="coop-side-pill interactive" id="coopSidePill" title="رابط الدعوة ورمز الغرفة">
+      <svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><use href="#ic-coop"/></svg>
+      <span id="coopSideTxt">دعوة صديق</span>
+    </div>
 
     <div class="pubg-launch-box interactive">
       <div class="pubg-map-mini" id="openMapsQuick">
@@ -1592,9 +1602,22 @@ $('tabMaps').onclick = $('dockMaps').onclick = $('openMapsQuick').onclick = () =
 $('dockMat').onclick = () => $('bmatricule').click();
 
 $('golink').addEventListener('click',()=>{
+  // If Guest in Co-op mode, bottom-left button acts as "استعداد / جاهز ✓"
+  if (window.__coopModeActive && window.__coopRole === 'guest') {
+    window.__coopMyReady = !window.__coopMyReady;
+    syncCoopButtons();
+    window.BLFCoop?.send({
+      type: 'ready',
+      carId: sel?.id,
+      carName: sel?.n,
+      playerName: $('coopMyName').value.trim() || 'صديقك',
+      ready: window.__coopMyReady,
+      mapId: route?.id,
+    });
+    return;
+  }
   if (window.__coopModeActive && window.__coopRole === 'host' && !window.__coopFriendReady) {
-    toast('⏳ يجب أن يضغط صديقك على «جاهز» أولاً قبل الانطلاق!');
-    openCoopModal();
+    toast('⏳ يجب أن يضغط صديقك على «استعداد» أولاً!');
     return;
   }
   /* البنزين يُستهلك فعلياً أثناء القيادة داخل المحرك — لا خصم وهمي هنا */
@@ -1604,6 +1627,7 @@ $('golink').addEventListener('click',()=>{
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
   let href = getLaunchHref();
   if (window.__coopActiveRoom) {
+    window.BLFCoop?.send({ type: 'start', mapId: route?.id });
     href += (href.includes('?') ? '&' : '?') + `coop=${window.__coopActiveRoom}&role=${window.__coopRole || 'host'}`;
     window.BLFCoop?.saveSession(window.__coopActiveRoom, window.__coopRole || 'host', route?.id, sel?.n);
   }
@@ -1676,18 +1700,48 @@ async function loadFriend3DVehicle(carId, friendName, ready) {
 }
 
 function syncCoopButtons() {
+  const goBtn = $('golink');
+  const goStrong = goBtn.querySelector('strong');
+  const goSmall = goBtn.querySelector('small');
+  const sidePill = $('coopSidePill');
+  const sideTxt = $('coopSideTxt');
+
+  if (!window.__coopModeActive) {
+    sidePill?.classList.remove('show');
+    goBtn.disabled = false;
+    goBtn.classList.remove('ready-btn', 'ready-on');
+    if (goStrong) goStrong.textContent = 'انطلاق';
+    if (goSmall) goSmall.textContent = 'انضم إلى الطريق المختار ↗';
+    return;
+  }
+
+  sidePill?.classList.add('show');
   const isHost = window.__coopRole === 'host';
-  $('coopReadyBtn').style.display = isHost ? 'none' : 'inline-flex';
+  if (sideTxt) {
+    sideTxt.textContent = isHost
+      ? (window.__coopFriendReady ? `🟢 ${window.__coopActiveRoom} · جاهز ✓` : `🔗 دعوة: ${window.__coopActiveRoom}`)
+      : (window.__coopMyReady ? `✓ جاهز (${window.__coopActiveRoom})` : `🔗 غرفة: ${window.__coopActiveRoom}`);
+  }
+
+  $('coopReadyBtn').style.display = 'none';
   $('coopStartTogetherBtn').style.display = isHost ? 'inline-flex' : 'none';
+
   if (isHost) {
+    goBtn.classList.remove('ready-btn', 'ready-on');
     const ok = window.__coopFriendReady;
+    goBtn.disabled = !ok;
+    if (goStrong) goStrong.textContent = ok ? 'انطلاق' : 'في الانتظار';
+    if (goSmall) goSmall.textContent = ok ? 'صديقك جاهز ✓ اضغط للانطلاق ↗' : 'بانتظار استعداد الصديق...';
     $('coopStartTogetherBtn').disabled = !ok;
     $('coopStartTogetherBtn').style.opacity = ok ? '1' : '0.45';
     $('coopStartTogetherBtn').style.cursor = ok ? 'pointer' : 'not-allowed';
     $('coopStartTogetherBtn').textContent = ok ? 'انطلاق معاً ↗' : 'في انتظار جاهزية الصديق...';
   } else {
-    $('coopReadyBtn').textContent = window.__coopMyReady ? '✓ جاهز (اضغط للإلغاء)' : 'جاهز للانطلاق ✓';
-    $('coopReadyBtn').style.background = window.__coopMyReady ? '#10b981' : '#0284c7';
+    goBtn.disabled = false;
+    goBtn.classList.toggle('ready-btn', !window.__coopMyReady);
+    goBtn.classList.toggle('ready-on', window.__coopMyReady);
+    if (goStrong) goStrong.textContent = window.__coopMyReady ? '✓ جاهز' : 'استعداد';
+    if (goSmall) goSmall.textContent = window.__coopMyReady ? 'بانتظار المضيف للانطلاق...' : 'اضغط لتأكيد الجاهزية';
   }
 }
 
@@ -1767,24 +1821,33 @@ function connectCoopRoom(code, role) {
   });
 }
 
-function openCoopModal() {
+function enterCoopGarage() {
   if (!window.__coopActiveRoom) {
     connectCoopRoom(genRoomCode(), 'host');
+    toast('🏢 دخلت المستودع الثنائي — اضغط «دعوة» على الجانب لنسخ الرابط');
   } else {
     switchToUndergroundGarage(true);
     updateCoopLink();
   }
-  $('coopModal').showModal();
 }
 
-$('btnCoop').onclick = $('dockCoop').onclick = openCoopModal;
+$('btnCoop').onclick = $('dockCoop').onclick = enterCoopModalOrGarage;
+function enterCoopModalOrGarage() {
+  enterCoopGarage();
+}
+$('coopSidePill').onclick = () => {
+  updateCoopLink();
+  $('coopModal').showModal();
+};
 $('coopLeaveBtn').onclick = () => {
   window.__coopModeActive = false;
   window.__coopActiveRoom = null;
   window.__coopFriendReady = false;
+  window.__coopMyReady = false;
   window.BLFCoop?.disconnect();
   if (friendCarGroup) { scene.remove(friendCarGroup); friendCarGroup = null; }
   switchToUndergroundGarage(false);
+  syncCoopButtons();
   $('coopModal').close();
 };
 $('coopReadyBtn').onclick = () => {
@@ -1828,7 +1891,7 @@ if (initParams.get('coop')) {
       if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();
     }
     connectCoopRoom(initParams.get('coop'), 'guest');
-    $('coopModal').showModal();
+    toast('🤝 انضممت للمستودع الثنائي — اختر سيارتك ثم اضغط «استعداد»');
   }, 500);
 }
 
