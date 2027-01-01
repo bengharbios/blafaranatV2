@@ -233,6 +233,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <symbol id="ic-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
   <symbol id="ic-light" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
   <symbol id="ic-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+  <symbol id="ic-coop" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
 </svg>
 <div class="hud-layer">
   <div class="topbar interactive">
@@ -250,6 +251,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill"><svg><use href="#ic-coin"/></svg> <span id="purseVal">5 000</span></div>
+      <button class="pill-btn" id="btnCoop" title="لعب مع صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
       <button class="pill-btn" id="bhour" title="وقت الانطلاق"><svg><use href="#ic-clock"/></svg> <span class="btn-txt" id="hourTxt">15:30</span></button>
       <button class="pill-btn" id="btnWeather" title="تغيير الأجواء"><svg><use href="#ic-sun"/></svg></button>
       <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية"><svg><use href="#ic-trophy"/></svg></button>
@@ -352,6 +354,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <button class="dock-btn" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">ورشة العمل</span></button>
     <button class="dock-btn" id="dockMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
     <button class="dock-btn" id="dockMat" title="الماتريكييل"><svg><use href="#ic-card"/></svg> <span class="btn-txt">الماتريكييل</span></button>
+    <button class="dock-btn" id="dockCoop" title="دعوة صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
     <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
     <button class="dock-btn" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
   </div>
@@ -413,6 +416,33 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <div id="w58Grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:240px;overflow-y:auto;"></div>
     <div class="mat-actions">
       <button class="mat-close" onclick="document.getElementById('wilaya58Modal').close()">إغلاق</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="coopModal" style="border:none;background:none;padding:0;max-width:460px;width:94vw;z-index:85">
+  <div class="carte">
+    <h3>🤝 اللعب الثنائي مع صديق</h3>
+    <p class="sub">اختر سيارتك وخريطتك، أرسل الرابط لصديقك، وسوقا معاً في نفس الطريق — إن خسر أحدكما يخسر الثاني!</p>
+    <div id="coopRoleInfo" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;"></div>
+    <div class="mat-field" style="margin-bottom:10px;">
+      <label>رمز الغرفة (أو أدخل رمز صديقك للانضمام)</label>
+      <div style="display:flex;gap:6px;">
+        <input id="coopRoomInput" type="text" maxlength="8" style="text-transform:uppercase;letter-spacing:2px;text-align:center;" />
+        <button class="mat-save" id="coopJoinCodeBtn" style="flex:0 0 auto;padding:0 14px;border:none;border-radius:9px;font:800 12.5px Cairo,sans-serif;cursor:pointer;">انضمام</button>
+      </div>
+    </div>
+    <div class="mat-field" style="margin-bottom:10px;">
+      <label>رابط الدعوة المباشر لصديقك</label>
+      <div style="display:flex;gap:6px;">
+        <input id="coopLinkInput" type="text" readonly style="font-size:11.5px;direction:ltr;" />
+        <button class="mat-close" id="coopCopyBtn" style="flex:0 0 auto;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:var(--txt);background:rgba(255,255,255,.08);cursor:pointer;">نسخ</button>
+      </div>
+    </div>
+    <div id="coopLobbyStatus" style="font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:10px;">🟡 في انتظار اتصال الصديق...</div>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('coopModal').close()">إغلاق</button>
+      <a id="coopWaBtn" target="_blank" rel="noopener" style="flex:1;background:#16a34a;color:#fff;border-radius:12px;padding:9px;font:800 13.5px Cairo,sans-serif;text-decoration:none;text-align:center;">واتساب 💬</a>
+      <button class="mat-save" id="coopStartTogetherBtn">انطلاق معاً ↗</button>
     </div>
   </div>
 </dialog>
@@ -1525,8 +1555,109 @@ $('golink').addEventListener('click',()=>{
   applySaves();
   try{ sessionStorage.setItem('blf_autostart','1'); }catch{}
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
-  window.location.href = getLaunchHref();
+  let href = getLaunchHref();
+  if (window.__coopActiveRoom) {
+    href += (href.includes('?') ? '&' : '?') + `coop=${window.__coopActiveRoom}&role=${window.__coopRole || 'host'}`;
+    window.BLFCoop?.saveSession(window.__coopActiveRoom, window.__coopRole || 'host', route?.id, sel?.n);
+  }
+  window.location.href = href;
 });
+
+/* ===== Co-op Friend Lobby Logic ===== */
+window.__coopActiveRoom = null;
+window.__coopRole = 'host';
+
+function genRoomCode() {
+  return 'DZ' + Math.floor(100 + Math.random() * 899);
+}
+
+function updateCoopLink() {
+  const code = ($('coopRoomInput').value || genRoomCode()).toUpperCase();
+  $('coopRoomInput').value = code;
+  window.__coopActiveRoom = code;
+  const mapId = route ? route.id : 'n11';
+  const link = `${location.origin}/garage/?coop=${code}&map=${encodeURIComponent(mapId)}`;
+  $('coopLinkInput').value = link;
+  $('coopWaBtn').href = `https://wa.me/?text=${encodeURIComponent('يلا نسوقو مع بعض في بلا فرانات على نفس الطريق! ادخل من الرابط: ' + link)}`;
+  $('coopRoleInfo').innerHTML = window.__coopRole === 'guest'
+    ? `تمت دعوتك إلى الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> — اختر سيارتك ثم انطلقا معاً!`
+    : `أنت المضيف · الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> · سيارتك: <b>${sel ? sel.n : ''}</b>`;
+}
+
+function connectCoopRoom(code, role) {
+  window.__coopActiveRoom = code;
+  window.__coopRole = role;
+  $('coopRoomInput').value = code;
+  updateCoopLink();
+  if (!window.BLFCoop) return;
+  window.BLFCoop.connect(code, role, (status) => {
+    const st = $('coopLobbyStatus');
+    if (status === 'connected') {
+      st.textContent = '🟢 صديقك متصل الآن! جاهزان للانطلاق معاً';
+      st.style.color = '#55e6c2';
+      window.BLFCoop.send({ type: 'lobby', carName: sel?.n, mapId: route?.id });
+    } else if (status === 'disconnected') {
+      st.textContent = '🔴 انقطع اتصال الصديق';
+      st.style.color = '#ef4444';
+    } else {
+      st.textContent = '🟡 في انتظار انضمام الصديق عبر الرابط...';
+      st.style.color = '#facc15';
+    }
+  });
+  window.BLFCoop.onMessage((msg) => {
+    if (msg.type === 'lobby') {
+      const st = $('coopLobbyStatus');
+      st.textContent = `🟢 صديقك متصل (${msg.carName || 'جاهز'}) — اضغط انطلاق معاً!`;
+      st.style.color = '#55e6c2';
+    } else if (msg.type === 'start') {
+      if (msg.mapId && route?.id !== msg.mapId) {
+        const ix = routes.findIndex(r => r.id === msg.mapId);
+        if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();
+      }
+      $('coopModal').close();
+      $('golink').click();
+    }
+  });
+}
+
+function openCoopModal() {
+  if (!window.__coopActiveRoom) {
+    connectCoopRoom(genRoomCode(), 'host');
+  } else {
+    updateCoopLink();
+  }
+  $('coopModal').showModal();
+}
+
+$('btnCoop').onclick = $('dockCoop').onclick = openCoopModal;
+$('coopCopyBtn').onclick = () => {
+  navigator.clipboard?.writeText($('coopLinkInput').value);
+  toast('📋 تم نسخ رابط الدعوة — أرسله لصديقك!');
+};
+$('coopJoinCodeBtn').onclick = () => {
+  const code = $('coopRoomInput').value.trim().toUpperCase();
+  if (!code) return;
+  connectCoopRoom(code, 'guest');
+};
+$('coopStartTogetherBtn').onclick = () => {
+  window.BLFCoop?.send({ type: 'start', mapId: route?.id });
+  $('coopModal').close();
+  $('golink').click();
+};
+
+// Auto-join if opened via Friend Invite Link (?coop=...&map=...)
+const initParams = new URLSearchParams(location.search);
+if (initParams.get('coop')) {
+  setTimeout(() => {
+    const mapParam = initParams.get('map');
+    if (mapParam) {
+      const ix = routes.findIndex(r => r.id === mapParam);
+      if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();
+    }
+    connectCoopRoom(initParams.get('coop'), 'guest');
+    $('coopModal').showModal();
+  }, 500);
+}
 
 $('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; saveCarLook(sel.id, null, 'none'); pickCar(sel, true); toast('↺ تم استعادة الإعدادات الافتراضية'); };
 
@@ -1650,5 +1781,6 @@ loadConfig().then(()=>{
 }catch{}})();
 </script>
 <script defer src="/customizer.js"></script>
+<script defer src="/coop-sync.js"></script>
 </body>
 </html>
