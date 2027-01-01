@@ -233,38 +233,39 @@
     }
   });
 
-  // 3D Friend Car Mesh helper for /game/ (Three.js scene)
-  function ensureFriendMesh(scene, THREE_REF) {
-    if (friendMesh || !scene || !THREE_REF) return;
-    const g = new THREE_REF.Group();
-    const body = new THREE_REF.Mesh(
-      new THREE_REF.BoxGeometry(1.85, 0.7, 4.2),
-      new THREE_REF.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.3 })
-    );
-    body.position.y = 0.55;
-    g.add(body);
-    const cabin = new THREE_REF.Mesh(
-      new THREE_REF.BoxGeometry(1.55, 0.5, 2.0),
-      new THREE_REF.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 })
-    );
-    cabin.position.set(0, 1.1, 0.2);
-    g.add(cabin);
-    // Floating golden label
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 64;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = 'rgba(16,24,31,0.85)';
-    ctx.fillRect(0, 0, 256, 64);
-    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.strokeRect(2, 2, 252, 60);
-    ctx.fillStyle = '#facc15'; ctx.font = 'bold 28px Cairo, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🤝 صديقك', 128, 34);
-    const spr = new THREE_REF.Sprite(new THREE_REF.SpriteMaterial({ map: new THREE_REF.CanvasTexture(c) }));
-    spr.position.set(0, 2.15, 0);
-    spr.scale.set(2.4, 0.6, 1);
-    g.add(spr);
-    scene.add(g);
-    friendMesh = g;
+  // Real 3D Friend Car Mesh inside /game/ Three.js scene (visible ahead & in rearview mirror طروفيزور)
+  function ensureFriendCarInScene(g) {
+    if (friendMesh) return friendMesh;
+    const scene = Object.values(g || {}).find(v => v && v.isScene);
+    if (!scene) return null;
+
+    // Find an existing car Group in the scene to clone (shares exact Three.js instance!)
+    let template = null;
+    scene.traverse(obj => {
+      if (template) return;
+      if (obj.isGroup && obj.children && obj.children.length >= 2) {
+        const hasMesh = obj.children.some(c => c.isMesh);
+        if (hasMesh && obj.parent === scene) template = obj;
+      }
+    });
+    if (!template) return null;
+
+    const clone = template.clone(true);
+    clone.name = 'blfCoopFriendCar';
+    clone.visible = true;
+    clone.traverse(o => {
+      if (o.isMesh && o.material) {
+        o.visible = true;
+        const m = o.material.clone();
+        if (m.color && (m.name || '').toLowerCase().includes('paint')) {
+          m.color.setHex(0xfacc15);
+        }
+        o.material = m;
+      }
+    });
+    scene.add(clone);
+    friendMesh = clone;
+    return friendMesh;
   }
 
   // Sync loop (20Hz)
@@ -285,16 +286,18 @@
         window.BLFCoop.send({ type: 'crash' });
         triggerSharedLoss('self');
       }
-      // Position 3D friend car on the same road if game exposes road frame
+      // Position real 3D friend car in player-relative coordinates (ds = +ahead, -behind -> visible in طروفيزور!)
       const g = window.__tekhyat.game;
-      if (friendState && g && g.scene && g.car && g.car.parent) {
-        const THREE_NS = window.THREE;
-        if (THREE_NS) ensureFriendMesh(g.scene, THREE_NS);
-        if (friendMesh && typeof friendState.s === 'number') {
+      if (friendState && g && snap.state === 'driving') {
+        const mesh = ensureFriendCarInScene(g);
+        if (mesh && typeof friendState.s === 'number') {
           const ds = friendState.s - snap.s;
-          const dx = (friendState.x || 0) - (snap.x || 0);
-          friendMesh.position.set(g.car.position.x + dx, g.car.position.y, g.car.position.z - ds);
-          friendMesh.rotation.y = friendState.psi || 0;
+          const visibleRange = ds > -55 && ds < 450;
+          mesh.visible = visibleRange;
+          if (visibleRange) {
+            mesh.position.set(friendState.x || 0, 0, ds);
+            mesh.rotation.y = (friendState.psi || 0) - (snap.psi || 0);
+          }
         }
       }
     } else {

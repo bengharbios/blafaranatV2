@@ -421,14 +421,20 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 </dialog>
 <dialog id="coopModal" style="border:none;background:none;padding:0;max-width:460px;width:94vw;z-index:85">
   <div class="carte">
-    <h3>🤝 اللعب الثنائي مع صديق</h3>
-    <p class="sub">اختر سيارتك وخريطتك، أرسل الرابط لصديقك، وسوقا معاً في نفس الطريق — إن خسر أحدكما يخسر الثاني!</p>
+    <h3>🤝 المستودع الثنائي (تحت الأرض)</h3>
+    <p class="sub">سيارتك تنتظر داخل المستودع — عند انضمام صديقك تظهر سيارته بجانبك، وبعد ضغطه على «جاهز ✓» يمكنكم الانطلاق معاً!</p>
     <div id="coopRoleInfo" style="background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12.5px;"></div>
-    <div class="mat-field" style="margin-bottom:10px;">
-      <label>رمز الغرفة (أو أدخل رمز صديقك للانضمام)</label>
-      <div style="display:flex;gap:6px;">
-        <input id="coopRoomInput" type="text" maxlength="8" style="text-transform:uppercase;letter-spacing:2px;text-align:center;" />
-        <button class="mat-save" id="coopJoinCodeBtn" style="flex:0 0 auto;padding:0 14px;border:none;border-radius:9px;font:800 12.5px Cairo,sans-serif;cursor:pointer;">انضمام</button>
+    <div class="mat-grid" style="margin-bottom:8px;">
+      <div class="mat-field">
+        <label>اسمك</label>
+        <input id="coopMyName" type="text" maxlength="16" value="سائق 1" />
+      </div>
+      <div class="mat-field">
+        <label>رمز الغرفة</label>
+        <div style="display:flex;gap:4px;">
+          <input id="coopRoomInput" type="text" maxlength="8" style="text-transform:uppercase;letter-spacing:2px;text-align:center;" />
+          <button class="mat-save" id="coopJoinCodeBtn" style="flex:0 0 auto;padding:0 10px;border:none;border-radius:8px;font:800 12px Cairo,sans-serif;cursor:pointer;">انضمام</button>
+        </div>
       </div>
     </div>
     <div class="mat-field" style="margin-bottom:10px;">
@@ -440,9 +446,10 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     </div>
     <div id="coopLobbyStatus" style="font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:10px;">🟡 في انتظار اتصال الصديق...</div>
     <div class="mat-actions">
-      <button class="mat-close" onclick="document.getElementById('coopModal').close()">إغلاق</button>
+      <button class="mat-close" id="coopLeaveBtn">خروج من الثنائي</button>
       <a id="coopWaBtn" target="_blank" rel="noopener" style="flex:1;background:#16a34a;color:#fff;border-radius:12px;padding:9px;font:800 13.5px Cairo,sans-serif;text-decoration:none;text-align:center;">واتساب 💬</a>
-      <button class="mat-save" id="coopStartTogetherBtn">انطلاق معاً ↗</button>
+      <button class="mat-save" id="coopReadyBtn" style="display:none;background:#0284c7;color:#fff;">جاهز ⏳</button>
+      <button class="mat-save" id="coopStartTogetherBtn" disabled style="opacity:0.45;cursor:not-allowed;">في انتظار الصديق...</button>
     </div>
   </div>
 </dialog>
@@ -694,9 +701,42 @@ ringGold.rotation.x = -Math.PI / 2;
 ringGold.position.y = 0.096;
 scene.add(ringGold);
 
-// Load custom ONLY+GRAGE.glb environment + fallback workshop
+// Load custom ONLY+GRAGE.glb environment + Underground Co-op Garage switcher
 const garageEnv = new THREE.Group();
 scene.add(garageEnv);
+const undergroundEnv = new THREE.Group();
+undergroundEnv.visible = false;
+scene.add(undergroundEnv);
+let undergroundLoaded = false;
+
+async function switchToUndergroundGarage(active) {
+  garageEnv.visible = !active;
+  undergroundEnv.visible = active;
+  if (active && !undergroundLoaded) {
+    undergroundLoaded = true;
+    try {
+      const gltf = await new Promise((resolve, reject) =>
+        gltfLoader.load('/garage/models/underground-garage.glb', resolve, undefined, reject)
+      );
+      const uScene = gltf.scene;
+      uScene.traverse(o => {
+        if (o.isMesh) {
+          o.receiveShadow = true;
+          o.castShadow = true;
+        }
+      });
+      undergroundEnv.add(uScene);
+    } catch (err) {
+      console.warn('underground-garage.glb failed:', err);
+    }
+  }
+  if (currentCarGroup) {
+    currentCarGroup.position.x = active ? -2.25 : 0;
+  }
+  if (friendCarGroup) {
+    friendCarGroup.visible = active;
+  }
+}
 
 function buildWallTributeSign(wallCfg) {
   const title = (wallCfg && wallCfg.title) || '★ تكريم ★';
@@ -883,6 +923,7 @@ async function loadGarageEnvironment(wallCfg) {
 
 const modelCache = new Map();
 let currentCarGroup = null;
+let friendCarGroup = null;
 let paintMaterials = [];
 let headlightMaterials = [];
 let brakelightMaterials = [];
@@ -1146,6 +1187,7 @@ async function load3DVehicle(v) {
     wrapper.add(root);
     roofGroup = buildRoofGroup(bestY - 0.01, bestZ, Math.min(sSize.x, sSize.z), Math.max(sSize.x, sSize.z));
     wrapper.add(roofGroup);
+    wrapper.position.x = window.__coopModeActive ? -2.25 : 0;
 
     currentCarGroup = wrapper;
     scene.add(wrapper);
@@ -1550,6 +1592,11 @@ $('tabMaps').onclick = $('dockMaps').onclick = $('openMapsQuick').onclick = () =
 $('dockMat').onclick = () => $('bmatricule').click();
 
 $('golink').addEventListener('click',()=>{
+  if (window.__coopModeActive && window.__coopRole === 'host' && !window.__coopFriendReady) {
+    toast('⏳ يجب أن يضغط صديقك على «جاهز» أولاً قبل الانطلاق!');
+    openCoopModal();
+    return;
+  }
   /* البنزين يُستهلك فعلياً أثناء القيادة داخل المحرك — لا خصم وهمي هنا */
   if (getFuel() <= 0) toast('⛽ الخزان فارغ — المحرك يمنحك بيدون عند أول توقف، مرّ على نفطال!');
   applySaves();
@@ -1563,12 +1610,85 @@ $('golink').addEventListener('click',()=>{
   window.location.href = href;
 });
 
-/* ===== Co-op Friend Lobby Logic ===== */
+/* ===== Co-op Underground Garage & Ready-Check Logic ===== */
 window.__coopActiveRoom = null;
 window.__coopRole = 'host';
+window.__coopModeActive = false;
+window.__coopFriendReady = false;
+window.__coopMyReady = false;
 
 function genRoomCode() {
   return 'DZ' + Math.floor(100 + Math.random() * 899);
+}
+
+function makeNameBadgeSprite(name, ready) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(12, 20, 30, 0.9)';
+  ctx.fillRect(8, 8, 496, 112);
+  ctx.strokeStyle = ready ? '#55e6c2' : '#facc15';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 496, 112);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 42px Cairo, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(name || 'صديقك', 256, 46);
+  ctx.fillStyle = ready ? '#55e6c2' : '#facc15';
+  ctx.font = 'bold 30px Cairo, sans-serif';
+  ctx.fillText(ready ? '✓ جاهز' : '⏳ في الانتظار', 256, 92);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+  spr.scale.set(2.6, 0.65, 1);
+  spr.position.set(0, 2.55, 0);
+  return spr;
+}
+
+async function loadFriend3DVehicle(carId, friendName, ready) {
+  const v = ALL.find(x => x.id === carId) || ALL[1];
+  try {
+    const gltf = await getLoadedGltf(v.glb);
+    if (friendCarGroup) scene.remove(friendCarGroup);
+    const root = gltf.scene.clone(true);
+    enhanceCarMaterials(root, false);
+    const box = new THREE.Box3().setFromObject(root);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const targetLen = v.yid === 'bike' ? 3.2 : 6.0;
+    root.scale.setScalar(targetLen / Math.max(size.x, size.z, 0.01));
+    const sb = new THREE.Box3().setFromObject(root);
+    const sc = new THREE.Vector3();
+    sb.getCenter(sc);
+    root.position.set(-sc.x, 0.09 - sb.min.y, -sc.z);
+
+    const wrapper = new THREE.Group();
+    wrapper.add(root);
+    wrapper.add(makeNameBadgeSprite(friendName, ready));
+    wrapper.position.set(2.25, 0, 0);
+    wrapper.visible = window.__coopModeActive;
+    friendCarGroup = wrapper;
+    scene.add(wrapper);
+  } catch (err) {
+    console.warn('Friend 3D car load failed:', err);
+  }
+}
+
+function syncCoopButtons() {
+  const isHost = window.__coopRole === 'host';
+  $('coopReadyBtn').style.display = isHost ? 'none' : 'inline-flex';
+  $('coopStartTogetherBtn').style.display = isHost ? 'inline-flex' : 'none';
+  if (isHost) {
+    const ok = window.__coopFriendReady;
+    $('coopStartTogetherBtn').disabled = !ok;
+    $('coopStartTogetherBtn').style.opacity = ok ? '1' : '0.45';
+    $('coopStartTogetherBtn').style.cursor = ok ? 'pointer' : 'not-allowed';
+    $('coopStartTogetherBtn').textContent = ok ? 'انطلاق معاً ↗' : 'في انتظار جاهزية الصديق...';
+  } else {
+    $('coopReadyBtn').textContent = window.__coopMyReady ? '✓ جاهز (اضغط للإلغاء)' : 'جاهز للانطلاق ✓';
+    $('coopReadyBtn').style.background = window.__coopMyReady ? '#10b981' : '#0284c7';
+  }
 }
 
 function updateCoopLink() {
@@ -1578,37 +1698,64 @@ function updateCoopLink() {
   const mapId = route ? route.id : 'n11';
   const link = `${location.origin}/garage/?coop=${code}&map=${encodeURIComponent(mapId)}`;
   $('coopLinkInput').value = link;
-  $('coopWaBtn').href = `https://wa.me/?text=${encodeURIComponent('يلا نسوقو مع بعض في بلا فرانات على نفس الطريق! ادخل من الرابط: ' + link)}`;
+  $('coopWaBtn').href = `https://wa.me/?text=${encodeURIComponent('يلا نسوقو مع بعض في المستودع الثنائي! ادخل من الرابط: ' + link)}`;
   $('coopRoleInfo').innerHTML = window.__coopRole === 'guest'
-    ? `تمت دعوتك إلى الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> — اختر سيارتك ثم انطلقا معاً!`
+    ? `تمت دعوتك إلى الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> — اختر سيارتك واضغط «جاهز»`
     : `أنت المضيف · الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> · سيارتك: <b>${sel ? sel.n : ''}</b>`;
+  syncCoopButtons();
 }
 
 function connectCoopRoom(code, role) {
   window.__coopActiveRoom = code;
   window.__coopRole = role;
+  window.__coopModeActive = true;
+  window.__coopFriendReady = false;
+  window.__coopMyReady = false;
+  switchToUndergroundGarage(true);
   $('coopRoomInput').value = code;
   updateCoopLink();
   if (!window.BLFCoop) return;
+
+  const sendLobbyState = () => {
+    window.BLFCoop.send({
+      type: 'lobby',
+      carId: sel?.id,
+      carName: sel?.n,
+      playerName: $('coopMyName').value.trim() || (role === 'host' ? 'المضيف' : 'صديقك'),
+      ready: role === 'host' ? true : window.__coopMyReady,
+      mapId: route?.id,
+    });
+  };
+
   window.BLFCoop.connect(code, role, (status) => {
     const st = $('coopLobbyStatus');
     if (status === 'connected') {
-      st.textContent = '🟢 صديقك متصل الآن! جاهزان للانطلاق معاً';
+      st.textContent = '🟢 صديقك متصل في المستودع! سيارته بجانبك الآن';
       st.style.color = '#55e6c2';
-      window.BLFCoop.send({ type: 'lobby', carName: sel?.n, mapId: route?.id });
+      sendLobbyState();
     } else if (status === 'disconnected') {
       st.textContent = '🔴 انقطع اتصال الصديق';
       st.style.color = '#ef4444';
     } else {
-      st.textContent = '🟡 في انتظار انضمام الصديق عبر الرابط...';
+      st.textContent = '🟡 سيارتك تنتظر داخل المستودع الثنائي — أرسل الرابط لصديقك...';
       st.style.color = '#facc15';
     }
   });
+
   window.BLFCoop.onMessage((msg) => {
-    if (msg.type === 'lobby') {
+    if (msg.type === 'lobby' || msg.type === 'ready') {
+      window.__coopFriendReady = Boolean(msg.ready);
       const st = $('coopLobbyStatus');
-      st.textContent = `🟢 صديقك متصل (${msg.carName || 'جاهز'}) — اضغط انطلاق معاً!`;
-      st.style.color = '#55e6c2';
+      st.textContent = msg.ready
+        ? `🟢 ${msg.playerName || 'صديقك'} (${msg.carName || ''}) جاهز ✓ — يمكنك الانطلاق الآن!`
+        : `🟡 ${msg.playerName || 'صديقك'} (${msg.carName || ''}) انضم — في انتظار ضغطه على «جاهز»`;
+      st.style.color = msg.ready ? '#55e6c2' : '#facc15';
+      loadFriend3DVehicle(msg.carId, msg.playerName || 'صديقك', Boolean(msg.ready));
+      if (msg.mapId && window.__coopRole === 'guest' && route?.id !== msg.mapId) {
+        const ix = routes.findIndex(r => r.id === msg.mapId);
+        if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();
+      }
+      syncCoopButtons();
     } else if (msg.type === 'start') {
       if (msg.mapId && route?.id !== msg.mapId) {
         const ix = routes.findIndex(r => r.id === msg.mapId);
@@ -1624,12 +1771,34 @@ function openCoopModal() {
   if (!window.__coopActiveRoom) {
     connectCoopRoom(genRoomCode(), 'host');
   } else {
+    switchToUndergroundGarage(true);
     updateCoopLink();
   }
   $('coopModal').showModal();
 }
 
 $('btnCoop').onclick = $('dockCoop').onclick = openCoopModal;
+$('coopLeaveBtn').onclick = () => {
+  window.__coopModeActive = false;
+  window.__coopActiveRoom = null;
+  window.__coopFriendReady = false;
+  window.BLFCoop?.disconnect();
+  if (friendCarGroup) { scene.remove(friendCarGroup); friendCarGroup = null; }
+  switchToUndergroundGarage(false);
+  $('coopModal').close();
+};
+$('coopReadyBtn').onclick = () => {
+  window.__coopMyReady = !window.__coopMyReady;
+  syncCoopButtons();
+  window.BLFCoop?.send({
+    type: 'ready',
+    carId: sel?.id,
+    carName: sel?.n,
+    playerName: $('coopMyName').value.trim() || 'صديقك',
+    ready: window.__coopMyReady,
+    mapId: route?.id,
+  });
+};
 $('coopCopyBtn').onclick = () => {
   navigator.clipboard?.writeText($('coopLinkInput').value);
   toast('📋 تم نسخ رابط الدعوة — أرسله لصديقك!');
@@ -1640,6 +1809,10 @@ $('coopJoinCodeBtn').onclick = () => {
   connectCoopRoom(code, 'guest');
 };
 $('coopStartTogetherBtn').onclick = () => {
+  if (!window.__coopFriendReady) {
+    toast('⏳ يجب أن يضغط صديقك على «جاهز» أولاً!');
+    return;
+  }
   window.BLFCoop?.send({ type: 'start', mapId: route?.id });
   $('coopModal').close();
   $('golink').click();
