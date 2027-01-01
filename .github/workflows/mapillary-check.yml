@@ -1,0 +1,99 @@
+name: Mapillary coverage check
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/mapillary-check.yml"]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run check
+        shell: bash
+        env:
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          set -o pipefail
+          test -n "$MAPILLARY_TOKEN" || { echo "MAPILLARY_TOKEN secret is missing"; exit 1; }
+          mkdir -p tools/mapillary && cd tools/mapillary
+          cat > /tmp/check.py <<'PY'
+          """فحص تغطية صور Mapillary على طول طريق. يحتاج Python 3 فقط."""
+          import getpass, json, math, os, time, urllib.parse, urllib.request
+
+          START, END = "Tlemcen, Algeria", "Aïn Fezza, Tlemcen, Algeria"   # غيّرهما لأي طريق
+          STEP_M = 100
+
+          def get(url, headers=None):
+              h = {"User-Agent": "blafaranat-coverage-check/1.0", **(headers or {})}
+              with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60) as r:
+                  return json.load(r)
+
+          def geocode(name):
+              res = get("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + urllib.parse.quote(name))
+              if not res:
+                  raise SystemExit("لم أجد المكان: " + name)
+              time.sleep(1.1)
+              return float(res[0]["lon"]), float(res[0]["lat"])
+
+          def dist(a, b):
+              x = math.radians(b[0] - a[0]) * math.cos(math.radians((a[1] + b[1]) / 2))
+              y = math.radians(b[1] - a[1])
+              return 6371000 * math.hypot(x, y)
+
+          def sample(line, step):
+              out, left = [line[0]], step
+              for a, b in zip(line, line[1:]):
+                  d, done = dist(a, b), 0
+                  while d - done >= left:
+                      done += left
+                      t = done / d
+                      out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                      left = step
+                  left -= d - done
+              return out
+
+          def main():
+              token = os.environ.get("MAPILLARY_TOKEN") or getpass.getpass("الصق رمز Mapillary (لن يظهر) ثم Enter: ").strip()
+              a, b = geocode(START), geocode(END)
+              route = get(f"https://router.project-osrm.org/route/v1/driving/{a[0]},{a[1]};{b[0]},{b[1]}?overview=full&geometries=geojson")
+              line = [tuple(p) for p in route["routes"][0]["geometry"]["coordinates"]]
+              points = sample(line, STEP_M)
+              covered, images = [], {}
+              for i, (lon, lat) in enumerate(points):
+                  d = 0.0005  # نحو 50 مترا حول النقطة
+                  q = urllib.parse.urlencode({"bbox": f"{lon-d},{lat-d},{lon+d},{lat+d}", "limit": 200,
+                                              "fields": "id,computed_geometry,captured_at,compass_angle,is_pano"})
+                  data = get("https://graph.mapillary.com/images?" + q, {"Authorization": "OAuth " + token}).get("data", [])
+                  covered.append(bool(data))
+                  images.update({x["id"]: x for x in data})
+                  print(f"\r{i+1}/{len(points)}", end="", flush=True)
+              print(f"\nطول المسار: {route['routes'][0]['distance']/1000:.1f} كم")
+              print(f"التغطية: {100*sum(covered)/len(covered):.0f}%  |  عدد الصور: {len(images)}  |  منها 360: {sum(bool(x.get('is_pano')) for x in images.values())}")
+              start = None
+              for i, c in enumerate(covered + [True]):
+                  if not c and start is None:
+                      start = i
+                  elif c and start is not None:
+                      print(f"  فجوة من الكيلومتر {start*STEP_M/1000:.1f} إلى {i*STEP_M/1000:.1f}")
+                      start = None
+              feats = [{"type": "Feature", "properties": {"name": "route"}, "geometry": {"type": "LineString", "coordinates": line}}]
+              feats += [{"type": "Feature", "properties": {"marker-color": "#1a9850" if c else "#d73027"},
+                         "geometry": {"type": "Point", "coordinates": p}} for p, c in zip(points, covered)]
+              with open("coverage.geojson", "w", encoding="utf-8") as f:
+                  json.dump({"type": "FeatureCollection", "features": feats}, f)
+              print("حُفظت الخريطة في coverage.geojson")
+
+          if __name__ == "__main__":
+              main()
+          PY
+          python /tmp/check.py | tr '\r' '\n' | grep -vE '^[0-9]+/[0-9]+$' | tee result.txt
+      - name: Save result
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tools/mapillary
+          git commit -m "Mapillary coverage result" || exit 0
+          git pull --rebase && git push
