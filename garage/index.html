@@ -641,7 +641,7 @@ draco.setDecoderPath('/game/draco/');
 const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
 
-const HIDE_GARAGE_NODES = new Set([
+const HIDE_GARAGE_PREFIXES = [
   'círculo001',
   'circulo001',
   'circle005',
@@ -650,33 +650,49 @@ const HIDE_GARAGE_NODES = new Set([
   'plane023',
   'plane031',
   'plane066',
-]);
+];
 
 async function loadGarageEnvironment(wallCfg) {
   try {
     const gltf = await new Promise((resolve, reject) => gltfLoader.load('/garage/models/only-garage.glb', resolve, undefined, reject));
     const gScene = gltf.scene;
 
-    gScene.traverse(o => {
-      const clean = (o.name || '').toLowerCase().replace(/[._\s]/g, '');
-      if (HIDE_GARAGE_NODES.has(clean)) {
-        o.visible = false;
-      }
-      if (o.isMesh) {
-        o.receiveShadow = true;
-        o.castShadow = true;
-      }
-      if (o.isLight) {
-        o.intensity = Math.min(o.intensity || 1, 2.5);
-      }
-    });
-
-    // Center & scale using the main garage building mesh ('Cube') so floor sits at y=0
+    // First find the main garage room bounds ('Cube')
     gScene.updateMatrixWorld(true);
     const roomMesh = gScene.getObjectByName('Cube') || gScene;
     const roomBox = new THREE.Box3().setFromObject(roomMesh);
     const roomCenter = new THREE.Vector3();
     roomBox.getCenter(roomCenter);
+
+    // Hide stray exterior disc & every mesh belonging to the parked car in the center bay
+    const tmpBox = new THREE.Box3();
+    const tmpCenter = new THREE.Vector3();
+    const tmpSize = new THREE.Vector3();
+    gScene.traverse(o => {
+      const clean = (o.name || '').toLowerCase().replace(/[._\s]/g, '');
+      if (HIDE_GARAGE_PREFIXES.some(p => clean.startsWith(p))) {
+        o.visible = false;
+      }
+      if (o.isMesh && o !== roomMesh && !clean.startsWith('cube')) {
+        tmpBox.setFromObject(o);
+        tmpBox.getCenter(tmpCenter);
+        tmpBox.getSize(tmpSize);
+        const inCenterBay =
+          Math.abs(tmpCenter.x - roomCenter.x) < 4.8 &&
+          Math.abs(tmpCenter.z - roomCenter.z) < 5.0 &&
+          tmpCenter.y < roomBox.min.y + 3.6 &&
+          Math.max(tmpSize.x, tmpSize.z) < 8.5;
+        if (inCenterBay) {
+          o.visible = false;
+        } else {
+          o.receiveShadow = true;
+          o.castShadow = true;
+        }
+      }
+      if (o.isLight) {
+        o.intensity = Math.min(o.intensity || 1, 2.5);
+      }
+    });
 
     const scale = 1.0;
     gScene.scale.setScalar(scale);
