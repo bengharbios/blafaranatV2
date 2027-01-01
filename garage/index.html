@@ -38,50 +38,50 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 #garage-3d{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #garage-3d:active{cursor:grabbing}
 
-.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:66px 16px 64px}
+.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10}
 .interactive{pointer-events:auto}
 
-/* PUBG-Style Top Bar */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.topbar-title{display:flex;align-items:center;gap:9px;background:rgba(12,20,30,0.78);border:1px solid var(--line);backdrop-filter:blur(12px);padding:5px 12px;border-radius:10px}
-.topbar-title b{color:var(--gold);font-weight:900;font-size:15px}
-.topbar-title span{font-size:11.5px;color:var(--dim)}
-.pubg-top-tabs{display:flex;gap:4px;background:rgba(12,20,30,0.78);border:1px solid var(--line);backdrop-filter:blur(12px);padding:4px;border-radius:10px}
-.pubg-tab{border:none;background:transparent;color:var(--dim);font:800 12.5px Cairo,CairoL,sans-serif;padding:5px 14px;border-radius:7px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px}
-.pubg-tab:hover,.pubg-tab.on{background:rgba(250,204,21,0.18);color:#facc15}
-.topbar-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pill-btn{border:1px solid var(--line);background:rgba(12,20,30,0.78);color:var(--txt);backdrop-filter:blur(12px);border-radius:9px;padding:5px 11px;font:700 12px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+/* PUBG-Style Single-Row Top Bar */
+.topbar{position:fixed;top:58px;inset-inline:12px;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.topbar-title{display:flex;align-items:center;gap:7px;background:rgba(12,20,30,0.8);border:1px solid var(--line);backdrop-filter:blur(12px);padding:4px 10px;border-radius:9px;white-space:nowrap}
+.topbar-title b{color:var(--gold);font-weight:900;font-size:13.5px}
+.topbar-title span{font-size:11px;color:var(--dim)}
+.pubg-top-tabs{display:flex;gap:3px;background:rgba(12,20,30,0.8);border:1px solid var(--line);backdrop-filter:blur(12px);padding:3px;border-radius:9px}
+.pubg-tab{border:none;background:transparent;color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;padding:4px 11px;border-radius:6px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pubg-tab:hover,.pubg-tab.on{background:rgba(250,204,21,0.2);color:#facc15}
+.topbar-actions{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}
+.pill-btn{border:1px solid var(--line);background:rgba(12,20,30,0.8);color:var(--txt);backdrop-filter:blur(12px);border-radius:8px;padding:4px 9px;font:700 11.5px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:.15s;white-space:nowrap}
 .pill-btn:hover{border-color:#facc15;color:#facc15}
-.purse-pill{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.14);color:#facc15;backdrop-filter:blur(12px);border-radius:9px;padding:5px 12px;font:900 12.5px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:5px}
+.purse-pill{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.16);color:#facc15;backdrop-filter:blur(12px);border-radius:8px;padding:4px 10px;font:900 12px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 
-/* Floating Drawers (Open only when toggled so 3D center stays clean!) */
-.stage-panels{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex:1;min-height:0;padding:8px 0}
-.card-glass{background:linear-gradient(180deg,rgba(14,23,34,0.92),rgba(9,15,24,0.96));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+/* Floating Drawers (Never push HUD buttons!) */
+.card-glass{background:linear-gradient(180deg,rgba(14,23,34,0.93),rgba(9,15,24,0.97));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
 .drawer-hidden{display:none !important}
 
-.car-card{width:336px;max-width:100%;max-height:100%;overflow-y:auto;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.car-card{position:fixed;top:104px;inset-inline-start:12px;bottom:56px;width:320px;max-width:calc(100vw - 24px);overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:7px;z-index:22}
 .car-card::-webkit-scrollbar{width:5px}
 .car-card::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.maps-card{width:310px;max-width:100%;max-height:100%;padding:13px;display:flex;flex-direction:column;gap:9px}
+.maps-card{position:fixed;top:104px;left:12px;bottom:56px;width:296px;max-width:calc(100vw - 24px);padding:12px;display:flex;flex-direction:column;gap:8px;z-index:22}
 
-/* PUBG Bottom-End Launch Stack (Map Preview + Giant Yellow انطلاق Button) */
-.pubg-launch-box{width:238px;display:flex;flex-direction:column;gap:6px;margin-inline-end:auto}
-.pubg-map-mini{background:rgba(12,20,30,0.88);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;backdrop-filter:blur(12px);transition:.15s}
+/* Exact PUBG Bottom-Left Launch Stack (Fixed Corner!) */
+.pubg-launch-box{position:fixed;bottom:54px;left:12px;width:210px;display:flex;flex-direction:column;gap:5px;z-index:18}
+.pubg-map-mini{background:rgba(12,20,30,0.88);border:1px solid rgba(255,255,255,0.2);border-radius:9px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;backdrop-filter:blur(12px);transition:.15s}
 .pubg-map-mini:hover{border-color:#facc15}
-.pubg-map-mini b{display:block;font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pubg-map-mini span{font-size:10.5px;color:#facc15;font-weight:700}
-.pubg-start-btn{width:100%;border:none;border-radius:10px;background:linear-gradient(180deg,#fde047,#eab308);color:#111827;padding:10px 14px;cursor:pointer;box-shadow:0 8px 26px rgba(234,179,8,0.38);transition:.15s;text-align:center}
+.pubg-map-mini b{display:block;font-size:11.5px;font-weight:900;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.pubg-map-mini span{font-size:10px;color:#facc15;font-weight:700}
+.pubg-start-btn{width:100%;border:none;border-radius:9px;background:linear-gradient(180deg,#fde047,#eab308);color:#111827;padding:8px 12px;cursor:pointer;box-shadow:0 8px 24px rgba(234,179,8,0.38);transition:.15s;text-align:center}
 .pubg-start-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.pubg-start-btn strong{display:block;font-size:21px;font-weight:900;line-height:1.15}
-.pubg-start-btn small{display:block;font-size:10.5px;font-weight:800;opacity:.82}
+.pubg-start-btn strong{display:block;font-size:19px;font-weight:900;line-height:1.1}
+.pubg-start-btn small{display:block;font-size:10px;font-weight:800;opacity:.82}
 
-/* PUBG Bottom Dock Bar */
-.pubg-dock{position:fixed;bottom:0;inset-inline:0;height:52px;z-index:25;background:linear-gradient(180deg,rgba(10,16,24,0.82),rgba(7,12,18,0.97));border-top:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:8px}
-.pubg-dock-nav{display:flex;align-items:center;gap:6px;overflow-x:auto}
-.dock-btn{border:none;background:transparent;color:var(--dim);font:800 12.5px Cairo,CairoL,sans-serif;padding:6px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:.15s}
-.dock-btn:hover,.dock-btn.on{color:#facc15;background:rgba(250,204,21,0.12)}
+/* PUBG Bottom Dock Bar (Right-aligned away from Bottom-Left Launch Box) */
+.pubg-dock{position:fixed;bottom:0;inset-inline:0;height:48px;z-index:20;background:linear-gradient(180deg,rgba(10,16,24,0.82),rgba(7,12,18,0.97));border-top:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:flex-start;padding:0 12px;gap:6px}
+.pubg-dock-nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pubg-dock-nav::-webkit-scrollbar{display:none}
+.dock-btn{border:none;background:transparent;color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;padding:5px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.dock-btn:hover,.dock-btn.on{color:#facc15;background:rgba(250,204,21,0.14)}
 
-#lineup{position:fixed;bottom:52px;inset-inline:0;z-index:22;background:rgba(11,18,26,.95);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px 14px 10px}
+#lineup{position:fixed;bottom:48px;inset-inline:0;z-index:24;background:rgba(11,18,26,.96);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:7px 12px 9px}
 .car-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .car-head h2{margin:0;font-size:20px;font-weight:900;display:flex;align-items:center;gap:6px}
 .fav-btn{border:none;background:none;color:var(--dim);font-size:18px;cursor:pointer;padding:0;line-height:1;transition:.15s}
@@ -188,10 +188,23 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 .toast{position:fixed;bottom:170px;left:50%;transform:translate(-50%,20px);background:#1b2a38;border:1px solid var(--gold);border-radius:12px;padding:9px 20px;z-index:99;transition:.25s;opacity:0;font-size:13.5px;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1}
 
-@media(max-width:960px){
-  .hud-layer{padding:62px 10px 128px}
-  .stage-panels{flex-direction:column;align-items:stretch;justify-content:flex-end;overflow-y:auto;pointer-events:none}
-  .car-card,.maps-card{width:100%;max-height:245px}
+@media(max-width:960px),(max-height:540px){
+  .topbar{top:52px;inset-inline:8px;gap:5px}
+  .topbar-title .m-hide,.btn-txt{display:none}
+  .topbar-title{padding:4px 8px}
+  .pubg-tab{padding:4px 9px;font-size:14px}
+  .pill-btn,.purse-pill{padding:4px 8px;font-size:11.5px}
+  .pubg-launch-box{bottom:48px;left:8px;width:162px;gap:4px}
+  .pubg-map-mini{padding:4px 7px}
+  .pubg-map-mini b{font-size:10.5px;max-width:120px}
+  .pubg-map-mini span{font-size:9px}
+  .pubg-start-btn{padding:6px 8px}
+  .pubg-start-btn strong{font-size:16px}
+  .pubg-start-btn small{display:none}
+  .pubg-dock{height:42px;padding:0 8px}
+  .dock-btn{padding:4px 10px;font-size:16px}
+  #lineup{bottom:42px}
+  .car-card,.maps-card{top:94px;bottom:46px;width:270px}
   .drag-hint{display:none}
 }
 </style>
@@ -204,28 +217,27 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <div class="topbar interactive">
     <div class="topbar-title">
       <span>🚗</span>
-      <b>الكراج الموحّد</b>
-      <span id="topCarMini">27 مركبة</span>
+      <b class="m-hide">الكراج الموحّد</b>
+      <span id="topCarMini">ليون FR</span>
     </div>
 
     <div class="pubg-top-tabs">
-      <button class="pubg-tab" id="tabCars">🚗 المركبات</button>
-      <button class="pubg-tab" id="tabShop">🎨 الورشة</button>
-      <button class="pubg-tab" id="tabMaps">🗺️ الخرائط</button>
+      <button class="pubg-tab" id="tabCars" title="المركبات">🚗 <span class="btn-txt">المركبات</span></button>
+      <button class="pubg-tab" id="tabShop" title="الورشة">🎨 <span class="btn-txt">الورشة</span></button>
+      <button class="pubg-tab" id="tabMaps" title="الخرائط">🗺️ <span class="btn-txt">الخرائط</span></button>
     </div>
 
     <div class="topbar-actions">
-      <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span> دج</div>
-      <button class="pill-btn" id="bhour" title="وقت الانطلاق — يُستعمل في كل الخرائط">🕐 العشية 15:30</button>
-      <button class="pill-btn" id="btnWeather" title="تغيير الأجواء">☀️ صحو</button>
-      <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية">🏆 58 ولاية</button>
-      <a class="pill-btn" href="/admin/">🔐</a>
-      <a class="pill-btn" href="/">✕</a>
+      <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span></div>
+      <button class="pill-btn" id="bhour" title="وقت الانطلاق">🕐 <span class="btn-txt" id="hourTxt">15:30</span></button>
+      <button class="pill-btn" id="btnWeather" title="تغيير الأجواء">☀️</button>
+      <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية">🏆</button>
+      <a class="pill-btn" href="/admin/" title="لوحة التحكم">🔐</a>
+      <a class="pill-btn" href="/" title="خروج">✕</a>
     </div>
   </div>
 
-  <div class="stage-panels">
-    <aside class="card-glass car-card interactive drawer-hidden" id="shopDrawer">
+  <aside class="card-glass car-card interactive drawer-hidden" id="shopDrawer">
       <div class="car-head">
         <h2><span id="vname">غولف 7.5 R</span> <button class="fav-btn" id="bfav" title="إضافة للمفضلة">★</button></h2>
         <span class="idx" id="vcount">01 / 27</span>
@@ -281,12 +293,11 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <div class="maps-list" id="maps"></div>
     </aside>
 
-    <!-- PUBG Iconic Bottom-End Launch Stack -->
     <div class="pubg-launch-box interactive">
       <div class="pubg-map-mini" id="openMapsQuick">
         <div>
           <b id="pubgMapTitle">الطريق الوطني 11 · الصابلات</b>
-          <span id="pubgMapKm">70 كم · اضغط لتغيير الخريطة</span>
+          <span id="pubgMapKm">70 كم · اضغط للتغيير</span>
         </div>
         <span>🔍</span>
       </div>
@@ -295,7 +306,6 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
         <small>انضم إلى الطريق المختار ↗</small>
       </button>
     </div>
-  </div>
 </div>
 
 <div class="drag-hint">🔍 <b>اسحب للتدوير</b> · عجلة الفأرة للتقريب</div>
@@ -317,14 +327,14 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 <!-- PUBG Bottom Dock Bar -->
 <nav class="pubg-dock interactive">
   <div class="pubg-dock-nav">
-    <button class="dock-btn" id="dockCars">🚗 المركبات (27)</button>
-    <button class="dock-btn" id="dockShop">🎨 ورشة العمل</button>
-    <button class="dock-btn" id="dockMaps">🗺️ الخرائط (6)</button>
-    <button class="dock-btn" id="dockMat">🪪 الماتريكييل</button>
-    <button class="dock-btn" id="btnRefuel">⛽ بنزين (500 دج)</button>
-    <button class="dock-btn" id="btnRepair">🔧 صيانة (400 دج)</button>
+    <button class="dock-btn" id="dockCars" title="المركبات">🚗 <span class="btn-txt">المركبات</span></button>
+    <button class="dock-btn" id="dockShop" title="ورشة العمل">🎨 <span class="btn-txt">ورشة العمل</span></button>
+    <button class="dock-btn" id="dockMaps" title="الخرائط">🗺️ <span class="btn-txt">الخرائط</span></button>
+    <button class="dock-btn" id="dockMat" title="الماتريكييل">🪪 <span class="btn-txt">الماتريكييل</span></button>
+    <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج">⛽ <span class="btn-txt">بنزين</span></button>
+    <button class="dock-btn" id="btnRepair" title="صيانة 400 دج">🔧 <span class="btn-txt">صيانة</span></button>
   </div>
-  <span style="font-size:11px;color:var(--dim)" id="dockStatusTxt">جاهز للانطلاق</span>
+  <span class="btn-txt" style="font-size:11px;color:var(--dim);margin-inline-start:auto" id="dockStatusTxt">جاهز</span>
 </nav>
 
 <dialog id="matricule">
@@ -1377,7 +1387,7 @@ $('upXenon').onclick = () => buyCarFlag('xenon', 1200, 'الزينون');
 const HOURS=[[8,'الصباح 08:00'],[12,'الظهر 12:00'],[15.5,'العشية 15:30'],[18,'الأصيل 18:00'],[20.5,'الليل 20:30'],[23,'السهرة 23:00']];
 let hIx=2;
 try{ const cur=parseFloat(localStorage.getItem('tekhyat.hour')); const f=HOURS.findIndex(h=>h[0]===cur); if(f>=0) hIx=f; }catch{}
-function renderHourBtn(){ const h=HOURS[hIx]; if($('bhour')) $('bhour').textContent='🕐 '+h[1]; }
+function renderHourBtn(){ const h=HOURS[hIx]; if($('hourTxt')) $('hourTxt').textContent=h[1]; }
 $('bhour').onclick=()=>{
   hIx=(hIx+1)%HOURS.length; const h=HOURS[hIx];
   try{ localStorage.setItem('tekhyat.hour', String(h[0])); }catch{}
@@ -1558,7 +1568,7 @@ $('cPlateSave').onclick=()=>{
 // Weather toggle (صحو / مطر)
 let weatherRain = localStorage.getItem('tekhyat.weather') === 'rain';
 function syncWeatherBtn() {
-  $('btnWeather').textContent = weatherRain ? '🌧️ مطر' : '☀️ صحو';
+  $('btnWeather').textContent = weatherRain ? '🌧️' : '☀️';
 }
 syncWeatherBtn();
 $('btnWeather').onclick = () => {
