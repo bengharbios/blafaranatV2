@@ -654,7 +654,7 @@ const HIDE_GARAGE_PREFIXES = [
 
 async function loadGarageEnvironment(wallCfg) {
   try {
-    const gltf = await new Promise((resolve, reject) => gltfLoader.load('/garage/models/only-garage.glb', resolve, undefined, reject));
+    const gltf = await new Promise((resolve, reject) => gltfLoader.load('/garage/models/only-garage.glb?v=2', resolve, undefined, reject));
     const gScene = gltf.scene;
 
     // First find the main garage room bounds ('Cube')
