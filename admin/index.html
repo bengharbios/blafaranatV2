@@ -107,7 +107,7 @@ section.on{display:block}
 .toast.show{transform:none;opacity:1}
 
 /* wall editor */
-.wallrow{display:grid;grid-template-columns:1.5fr 62px 62px 64px 76px 34px;gap:8px;align-items:center;margin-bottom:9px;
+.wallrow{display:grid;grid-template-columns:1.4fr 54px 66px 66px 60px 60px 64px 34px;gap:6px;align-items:center;margin-bottom:9px;
   background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px}
 .wallrow input[type=text]{padding:7px 10px}
 .wallrow input[type=color]{height:38px}
@@ -289,8 +289,9 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
     <div id="wallnames"></div>
     <div class="row">
       <button onclick="addName()">＋ إضافة اسم</button>
+      <button onclick="randomizeWall()">🎲 توزيع عشوائي (حجم وميلان)</button>
       <button onclick="previewWall()">👁️ تحديث المعاينة</button>
-      <button onclick="openGame('/game/')">🎮 فتح الكراج</button>
+      <button onclick="openGame('/garage/')">🎮 فتح الكراج</button>
     </div>
     <canvas id="wallprev" class="prevwrap" width="1024" height="300"></canvas>
     <p class="hint">تظهر التغييرات على جدار الكراج ثلاثي الأبعاد بعد الحفظ وإعادة تحميل اللعبة.</p>
@@ -544,23 +545,45 @@ function renderNames() {
   const names = cfg.wall?.names || [];
   $('#wallnames').innerHTML = names.map((n, i) => `
     <div class="wallrow">
-      <input type="text" value="${esc(n.text)}" data-i="${i}" data-f="text" placeholder="الاسم">
-      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(n.color||'') ? n.color : '#ff6fae'}" data-i="${i}" data-f="color" title="لون الرشّ">
-      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(n.glow||'') ? n.glow : '#ffffff'}" data-i="${i}" data-f="glow" title="لون الهالة">
-      <input type="text" value="${esc(n.badge || '')}" data-i="${i}" data-f="badge" placeholder="رقم" title="شارة دائرية">
-      <select data-i="${i}" data-f="col" title="العمود"><option value="0" ${n.col == 0 ? 'selected' : ''}>يمين</option><option value="1" ${n.col == 1 ? 'selected' : ''}>يسار</option></select>
+      <input type="text" value="${esc(n.text)}" data-i="${i}" data-f="text" placeholder="الاسم (عربي أو إنجليزي)">
+      <input type="color" value="${/^#[0-9a-f]{6}$/i.test(n.color||'') ? n.color : '#2563eb'}" data-i="${i}" data-f="color" title="لون القلم">
+      <input type="number" min="28" max="140" value="${Number(n.size) || 72}" data-i="${i}" data-f="size" title="حجم الخط (px)" placeholder="الحجم">
+      <input type="number" min="-45" max="45" value="${Number(n.angle) || 0}" data-i="${i}" data-f="angle" title="ميلان الخط (°)" placeholder="الميلان">
+      <input type="number" min="5" max="95" value="${n.x !== undefined ? Number(n.x) : 50}" data-i="${i}" data-f="x" title="أفقي %">
+      <input type="number" min="10" max="90" value="${n.y !== undefined ? Number(n.y) : 50}" data-i="${i}" data-f="y" title="عمودي %">
+      <input type="text" value="${esc(n.badge || '')}" data-i="${i}" data-f="badge" placeholder="شارة" title="رقم/شارة">
       <button class="small danger" data-i="${i}" data-del="1" title="حذف">✕</button>
     </div>`).join('');
   $$('#wallnames [data-f]').forEach(el => el.oninput = el.onclick = () => {
     if (el.dataset.del) { cfg.wall.names.splice(+el.dataset.i, 1); renderNames(); markDirty(); previewWall(); refreshCfgView(); return; }
     const f = el.dataset.f;
-    cfg.wall.names[+el.dataset.i][f] = f === 'col' ? +el.value : el.value;
+    const isNum = ['size','angle','x','y','col'].includes(f);
+    cfg.wall.names[+el.dataset.i][f] = isNum ? Number(el.value) : el.value;
     markDirty(); refreshCfgView();
-    if (f === 'text' || f === 'col') previewWall();
+    previewWall();
   });
 }
+function randomizeWall() {
+  const names = cfg.wall?.names || [];
+  names.forEach((n, i) => {
+    n.size = Math.round(54 + Math.random() * 44);
+    n.angle = Math.round((Math.random() - 0.5) * 28);
+    n.x = Math.round(18 + ((i % 2) * 44) + Math.random() * 20);
+    n.y = Math.round(22 + Math.floor(i / 2) * 32 + Math.random() * 14);
+  });
+  renderNames(); markDirty(); refreshCfgView(); previewWall();
+}
 function addName() {
-  cfg.wall.names.push({ text: 'اسم جديد', color: '#ff9d5c', glow: '#ffc89b', badge: '', col: cfg.wall.names.length % 2 });
+  cfg.wall.names.push({
+    text: 'اسم جديد',
+    color: '#2563eb',
+    size: 72,
+    angle: Math.round((Math.random() - 0.5) * 16),
+    x: Math.round(20 + Math.random() * 60),
+    y: Math.round(25 + Math.random() * 50),
+    badge: '',
+    col: cfg.wall.names.length % 2
+  });
   renderNames(); markDirty(); refreshCfgView(); previewWall();
 }
 
@@ -622,43 +645,31 @@ function addMapItem() {
 
 function previewWall() {
   const c = $('#wallprev'), x = c.getContext('2d');
-  const S = c.width / 2048;
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.clearRect(0, 0, c.width, c.height);
-  x.fillStyle = '#a39a8c'; x.fillRect(0, 0, c.width, c.height);
-  let seed = 201313; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
-  x.globalAlpha = .12;
-  for (let i = 0; i < 240; i++) { x.fillStyle = rnd() < .5 ? '#463e36' : '#e6ded0'; x.fillRect(rnd() * c.width, rnd() * c.height, 2, 2); }
-  x.globalAlpha = 1; x.scale(S, S);
+  x.fillStyle = '#f8fafc'; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = '#94a3b8'; x.lineWidth = 14; x.strokeRect(7, 7, c.width - 14, c.height - 14);
   const names = cfg.wall?.names || [];
-  const cols = [[], []]; names.forEach(n => cols[Math.min(1, n.col | 0)].push(n));
-  const mr = Math.max(cols[0].length, cols[1].length, 1);
-  const sz = mr > 3 ? 110 : mr > 2 ? 132 : 160, gp = mr > 2 ? 150 : 230, y0 = mr > 2 ? 150 : 200;
-  const spray = (txt, cx, cy, size, color, glow) => {
-    x.font = `900 ${size}px Cairo, sans-serif`; x.textAlign = 'center';
-    x.globalAlpha = .3; x.shadowBlur = 0; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(txt, cx + size * .018, cy + size * .028);
-    x.shadowColor = glow; x.globalAlpha = .1; x.shadowBlur = size; x.fillStyle = color; x.fillText(txt, cx, cy);
-    x.globalAlpha = 1; x.shadowBlur = size * .1; x.fillText(txt, cx, cy);
-    x.shadowBlur = 0; x.globalAlpha = 1;
-  };
-  cols.forEach((col, ci) => {
-    const X = ci === 0 ? 1832 : 216;
-    col.forEach((n, ri) => {
-      const Y = y0 + ri * gp;
-      spray(n.text || '؟', X, Y, sz, n.color || '#ff6fae', n.glow || '#fff');
-      if (n.badge) {
-        x.strokeStyle = n.color; x.lineWidth = 10; x.shadowColor = n.glow; x.shadowBlur = 8;
-        x.beginPath(); x.arc(X - sz * 1.15, Y - sz * .34, sz * .28, 0, 7); x.stroke();
-        x.shadowBlur = 0; spray(n.badge, X - sz * 1.15, Y - sz * .34 + sz * .13, sz * .42, n.color, n.glow);
-      }
-      if (cfg.wall?.hearts !== false && ri < col.length - 1) {
-        const hx = X, hy = Y + gp / 2;
-        x.save(); x.translate(hx, hy); x.fillStyle = '#fff6e8'; x.shadowColor = '#fff6e8'; x.shadowBlur = 14;
-        x.beginPath(); x.moveTo(0, 10); x.bezierCurveTo(-16, -4, -8, -18, 0, -6.5); x.bezierCurveTo(8, -18, 16, -4, 0, 10); x.fill(); x.restore();
-      }
-    });
+  if (cfg.wall?.title) {
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#0f172a'; x.font = 'italic 700 28px Cairo, serif';
+    x.fillText(cfg.wall.title, c.width / 2, 36);
+  }
+  names.forEach((n, idx) => {
+    const px = typeof n.x === 'number' ? (n.x / 100) * (c.width - 160) + 80 : (180 + (idx * 220) % (c.width - 260));
+    const py = typeof n.y === 'number' ? (n.y / 100) * (c.height - 100) + 60 : (110 + (idx % 2) * 90);
+    const sz = Math.max(18, Math.min(64, (Number(n.size) || 72) * 0.52));
+    const deg = Number(n.angle) || 0;
+    x.save();
+    x.translate(px, py);
+    x.rotate((deg * Math.PI) / 180);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = n.color || '#2563eb';
+    x.font = `italic 700 ${sz}px Cairo, cursive`;
+    const lbl = (cfg.wall?.hearts !== false ? '♥ ' : '') + (n.text || '') + (n.badge ? ` (${n.badge})` : '');
+    x.fillText(lbl, 0, 0);
+    x.restore();
   });
-  if (cfg.wall?.title) { x.globalAlpha = .95; spray(cfg.wall.title, 1024, 64, 54, '#fff6e8', 'rgba(255,246,232,.9)'); x.globalAlpha = 1; }
 }
 
 function renderTree() {
