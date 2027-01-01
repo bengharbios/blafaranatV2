@@ -493,15 +493,15 @@ scene.environment = roomEnvTex;
 scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(3.8, 1.85, 5.2);
+camera.position.set(4.5, 2.0, 5.8);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enablePan = false;
-controls.target.set(0, 0.72, 0);
-controls.minDistance = 3.2;
-controls.maxDistance = 6.2;
+controls.target.set(0, 0.85, 0);
+controls.minDistance = 4.0;
+controls.maxDistance = 7.4;
 controls.maxPolarAngle = Math.PI * 0.46;
 controls.minPolarAngle = 0.18;
 controls.autoRotate = false;
@@ -520,7 +520,7 @@ rimGold.position.set(5.5, 2.8, -3.6);
 scene.add(rimGold);
 
 const turntable = new THREE.Mesh(
-  new THREE.CylinderGeometry(2.9, 3.05, 0.1, 64),
+  new THREE.CylinderGeometry(3.4, 3.55, 0.1, 64),
   new THREE.MeshStandardMaterial({ color: 0x182636, roughness: 0.35, metalness: 0.65 })
 );
 turntable.position.y = 0.04;
@@ -538,7 +538,7 @@ function buildWall(wallCfg){
 }
 
 const ringBlue = new THREE.Mesh(
-  new THREE.RingGeometry(2.92, 3.02, 64),
+  new THREE.RingGeometry(3.42, 3.54, 64),
   new THREE.MeshBasicMaterial({ color: 0x3b82f6, side: THREE.DoubleSide })
 );
 ringBlue.rotation.x = -Math.PI / 2;
@@ -546,7 +546,7 @@ ringBlue.position.y = 0.095;
 scene.add(ringBlue);
 
 const ringGold = new THREE.Mesh(
-  new THREE.RingGeometry(2.72, 2.77, 64),
+  new THREE.RingGeometry(3.2, 3.26, 64),
   new THREE.MeshBasicMaterial({ color: 0xefb84c, side: THREE.DoubleSide })
 );
 ringGold.rotation.x = -Math.PI / 2;
@@ -642,13 +642,14 @@ const gltfLoader = new GLTFLoader();
 gltfLoader.setDRACOLoader(draco);
 
 const HIDE_GARAGE_NODES = new Set([
-  'Círculo.001',
-  'Circle.005',
-  'FLWheel.001',
-  'Plane.004',
-  'Plane.023',
-  'Plane.031',
-  'Plane.066',
+  'círculo001',
+  'circulo001',
+  'circle005',
+  'flwheel001',
+  'plane004',
+  'plane023',
+  'plane031',
+  'plane066',
 ]);
 
 async function loadGarageEnvironment(wallCfg) {
@@ -657,7 +658,8 @@ async function loadGarageEnvironment(wallCfg) {
     const gScene = gltf.scene;
 
     gScene.traverse(o => {
-      if (HIDE_GARAGE_NODES.has(o.name)) {
+      const clean = (o.name || '').toLowerCase().replace(/[._\s]/g, '');
+      if (HIDE_GARAGE_NODES.has(clean)) {
         o.visible = false;
       }
       if (o.isMesh) {
@@ -676,7 +678,7 @@ async function loadGarageEnvironment(wallCfg) {
     const roomCenter = new THREE.Vector3();
     roomBox.getCenter(roomCenter);
 
-    const scale = 1.25;
+    const scale = 1.0;
     gScene.scale.setScalar(scale);
     gScene.position.set(-roomCenter.x * scale, -roomBox.min.y * scale, -roomCenter.z * scale);
 
@@ -898,7 +900,7 @@ async function load3DVehicle(v) {
     box.getSize(size);
 
     const maxDim = Math.max(size.x, size.z, 0.01);
-    const targetLen = v.yid === 'bike' ? 2.4 : 4.25;
+    const targetLen = v.yid === 'bike' ? 2.9 : 5.2;
     root.scale.setScalar(targetLen / maxDim);
 
     const sBox = new THREE.Box3().setFromObject(root);
