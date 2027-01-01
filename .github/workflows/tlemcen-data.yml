@@ -2,7 +2,7 @@ name: Tlemcen map data
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/tlemcen-data.yml", "tools/tlemcen/fetch.py"]
+    paths: [".github/workflows/tlemcen-data.yml"]
 permissions:
   contents: write
 jobs:
@@ -13,10 +13,10 @@ jobs:
       - name: Fetch
         env:
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
-        run: python tools/tlemcen/fetch.py > /tmp/o.txt 2>&1 || { echo "::error::$(tail -n 2 /tmp/o.txt | tr '\n' ' ')"; exit 1; }; cat /tmp/o.txt
+        run: python tools/tlemcen/sides.py
       - name: Save
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add tools/tlemcen
-          git commit -m "Tlemcen map data" && git pull --rebase && git push
+          git add tools/tlemcen/data.json
+          git commit -m "Tlemcen side elevations" && git pull --rebase && git push
