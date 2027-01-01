@@ -1138,5 +1138,19 @@ new MutationObserver((_, watch) => {
   obs.observe(document.body, { attributes: true, attributeFilter: ['data-screen'] });
 })();
 </script>
+<script id="__blf_home_intercept">
+/* بلا فرانات — وضع الكراج الموحد: زر «الرئيسية» يعود إلى الكراج الموحد /garage/ */
+(()=>{ let unified=false;
+  fetch('/config.json').then(r=>r.json()).then(c=>{
+    const g=(c&&c.garage)||{};
+    unified=(g.players||(g.primary==='blafaranat'?'showroom':'unified'))==='unified';
+  }).catch(()=>{unified=true});
+  document.addEventListener('click',(e)=>{
+    if(!unified) return;
+    const b=e.target&&e.target.closest?e.target.closest('#home'):null;
+    if(b){ e.preventDefault(); e.stopPropagation(); try{window.top.location.href='/garage/'}catch{location.href='/garage/'} }
+  }, true);
+})();
+</script>
 </body>
 </html>

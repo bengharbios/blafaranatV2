@@ -182,6 +182,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     </div>
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span> دج</div>
+      <button class="pill-btn" id="bhour" title="وقت الانطلاق — يُستعمل في كل الخرائط">🕐 العشية 15:30</button>
       <button class="pill-btn" id="btnRefuel">⛽ تعبئة بنزين (500 دج)</button>
       <button class="pill-btn" id="btnRepair">🔧 صيانة وإصلاح (400 دج)</button>
       <a class="pill-btn" href="/admin/">🔐 لوحة التحكم</a>
@@ -221,6 +222,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
         <button class="tune-btn" id="upTurbo">🚀 تيربو<small>1500 دج</small></button>
         <button class="tune-btn" id="upBrakes">🛑 فرامل<small>1000 دج</small></button>
         <button class="tune-btn" id="upSusp">⚙️ تعليق<small>1000 دج</small></button>
+        <button class="tune-btn" id="upTint">🪟 فيلم زجاج<small>800 دج</small></button>
+        <button class="tune-btn" id="upXenon">💡 زينون<small>1200 دج</small></button>
       </div>
 
       <button class="mat-btn" id="bmatricule">
@@ -238,7 +241,10 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <aside class="card-glass maps-card interactive">
       <div class="maps-head">
         <h3>🗺️ خريطتك</h3>
-        <span id="selectedMapLabel">6 طرق</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <button class="strip-tab" id="bday" title="اقتراح اليوم">🎲 طريق اليوم</button>
+          <span id="selectedMapLabel">6 طرق</span>
+        </span>
       </div>
       <div class="maps-list" id="maps"></div>
     </aside>
@@ -487,7 +493,7 @@ scene.environment = roomEnvTex;
 scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(4.8, 2.05, 5.2);
+camera.position.set(0.9, 1.85, 7.4);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
@@ -507,10 +513,10 @@ keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
 scene.add(keyLight);
 const rimBlue = new THREE.PointLight(0x38bdf8, 14, 20);
-rimBlue.position.set(-5.5, 3.2, -4.5);
+rimBlue.position.set(-5.5, 3.2, -3.6);
 scene.add(rimBlue);
 const rimGold = new THREE.PointLight(0xefb84c, 10, 18);
-rimGold.position.set(5.5, 2.8, -4.5);
+rimGold.position.set(5.5, 2.8, -3.6);
 scene.add(rimGold);
 
 const floor = new THREE.Mesh(
@@ -528,6 +534,80 @@ const turntable = new THREE.Mesh(
 turntable.position.y = 0.04;
 turntable.receiveShadow = true;
 scene.add(turntable);
+
+/* ===== جدار التكريم — نفس أسماء جدار بيت الكراج داخل اللعبة (من config.wall) ===== */
+let wallMesh = null;
+function buildWall(wallCfg){
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+  const x = c.getContext('2d');
+  x.fillStyle = '#a39a8c'; x.fillRect(0, 0, 2048, 1024);
+  x.strokeStyle = 'rgba(58,48,40,.15)'; x.lineWidth = 3;
+  for (let ry = 0, r = 0; ry < 1024; ry += 64, r++) {
+    x.beginPath(); x.moveTo(0, ry); x.lineTo(2048, ry); x.stroke();
+    for (let bx = (r % 2) * 64; bx < 2048; bx += 128) { x.beginPath(); x.moveTo(bx, ry); x.lineTo(bx, ry + 64); x.stroke(); }
+  }
+  let seed = 201313; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  x.globalAlpha = .12;
+  for (let i = 0; i < 240; i++) { x.fillStyle = rnd() < .5 ? '#463e36' : '#e6ded0'; x.fillRect(rnd() * 2048, rnd() * 1024, 2, 2); }
+  x.globalAlpha = 1;
+  x.fillStyle = 'rgba(40,34,28,.28)'; x.fillRect(0, 1000, 2048, 24);
+  const dx = 850, dw = 348, dy = 300;
+  x.fillStyle = '#1b2833'; x.fillRect(dx - 16, dy - 16, dw + 32, 1024 - dy + 16);
+  x.fillStyle = '#2c3f4e'; x.fillRect(dx, dy, dw, 1024 - dy);
+  x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = 4;
+  for (let i = 1; i < 5; i++) { x.beginPath(); x.moveTo(dx + i * dw / 5, dy); x.lineTo(dx + i * dw / 5, 1024); x.stroke(); }
+  for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(dx, dy + i * (1024 - dy) / 4); x.lineTo(dx + dw, dy + i * (1024 - dy) / 4); x.stroke(); }
+  const spray = (txt, cx, cy, size, color, glow) => {
+    x.font = `900 ${size}px Cairo, sans-serif`; x.textAlign = 'center';
+    x.globalAlpha = .3; x.shadowBlur = 0; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(txt, cx + size * .018, cy + size * .028);
+    x.shadowColor = glow; x.globalAlpha = .1; x.shadowBlur = size; x.fillStyle = color; x.fillText(txt, cx, cy);
+    x.globalAlpha = 1; x.shadowBlur = size * .1; x.fillText(txt, cx, cy);
+    x.shadowBlur = 0; x.globalAlpha = 1;
+    for (let i = 0; i < 14; i++) {
+      x.globalAlpha = .10 + rnd() * .12; x.fillStyle = color;
+      x.beginPath(); x.arc(cx + (rnd() - .5) * size * 3.4, cy + (rnd() - .5) * size * 1.1, 1.5 + rnd() * 3.5, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+  };
+  const names = (wallCfg && wallCfg.names) || [];
+  const cols = [[], []]; names.forEach(n => cols[Math.min(1, n.col | 0)].push(n));
+  const mr = Math.max(cols[0].length, cols[1].length, 1);
+  /* الأسماء بجانب باب الكراج — مثل جدار بيت اللعبة الأصلي */
+  const sz = mr > 3 ? 120 : mr > 2 ? 150 : 200, gp = mr > 2 ? 165 : 300, y0 = mr > 2 ? 160 : 520;
+  cols.forEach((col, ci) => {
+    const X = ci === 0 ? 1500 : 548;
+    col.forEach((n, ri) => {
+      const Y = y0 + ri * gp;
+      spray(n.text || '؟', X, Y, sz, n.color || '#ff6fae', n.glow || '#fff');
+      if (n.badge) {
+        x.strokeStyle = n.color; x.lineWidth = 10; x.shadowColor = n.glow; x.shadowBlur = 8;
+        x.beginPath(); x.arc(X - sz * 1.15, Y - sz * .34, sz * .28, 0, 7); x.stroke();
+        x.shadowBlur = 0; spray(n.badge, X - sz * 1.15, Y - sz * .34 + sz * .13, sz * .42, n.color, n.glow);
+      }
+      if ((wallCfg && wallCfg.hearts !== false) && ri < col.length - 1) {
+        const hx = X, hy = Y + gp / 2;
+        x.save(); x.translate(hx, hy); x.fillStyle = '#fff6e8'; x.shadowColor = '#fff6e8'; x.shadowBlur = 14;
+        x.beginPath(); x.moveTo(0, 10); x.bezierCurveTo(-16, -4, -8, -18, 0, -6.5); x.bezierCurveTo(8, -18, 16, -4, 0, 10); x.fill(); x.restore();
+      }
+    });
+  });
+  if (wallCfg && wallCfg.title) { x.globalAlpha = .95; spray(wallCfg.title, 1024, 272, 64, '#fff6e8', 'rgba(255,246,232,.9)'); x.globalAlpha = 1; }
+  const tex = new THREE.CanvasTexture(c);
+  try { tex.colorSpace = THREE.SRGBColorSpace; } catch { tex.encoding = 2101; }
+  tex.anisotropy = 8;
+  if (!wallMesh) {
+    wallMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 4.9),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: .92, metalness: 0 }));
+    wallMesh.position.set(0, 2.45, -4.4);
+    wallMesh.receiveShadow = true;
+    scene.add(wallMesh);
+  } else {
+    wallMesh.material.map.dispose();
+    wallMesh.material.map = tex;
+    wallMesh.material.needsUpdate = true;
+  }
+  try { window.__blfWall = { mesh: wallMesh, canvas: c }; } catch {}
+}
 
 const ringBlue = new THREE.Mesh(
   new THREE.RingGeometry(2.92, 3.02, 64),
@@ -958,6 +1038,11 @@ function updateStatsUI(v) {
   $('upTurbo').classList.toggle('done', Boolean(ups.turbo));
   $('upBrakes').classList.toggle('done', Boolean(ups.brakes));
   $('upSusp').classList.toggle('done', Boolean(ups.susp));
+  const isDz = v.i < 19, cst = isDz ? getCarState(v.id) : {};
+  $('upTint').style.display = isDz ? '' : 'none';
+  $('upXenon').style.display = isDz ? '' : 'none';
+  $('upTint').classList.toggle('done', Boolean(cst.tint));
+  $('upXenon').classList.toggle('done', Boolean(cst.xenon));
   const count = (ups.turbo?1:0)+(ups.brakes?1:0)+(ups.susp?1:0);
   $('tuneBadge').textContent = count > 0 ? `${count}/3 معدّلة` : 'الأصلي';
 }
@@ -1108,6 +1193,30 @@ $('upTurbo').onclick = () => buyUpgrade('turbo', 1500, 'التيربو (+15 كم
 $('upBrakes').onclick = () => buyUpgrade('brakes', 1000, 'الفرامل الرياضية (+8)');
 $('upSusp').onclick = () => buyUpgrade('susp', 1000, 'التعليق الرياضي (+8)');
 
+/* خصائص كراج اللعبة المنقولة: فيلم الزجاج والزينون من متجر المحرك نفسه */
+function buyCarFlag(key, cost, label){
+  if(!sel) return;
+  if(sel.i>=19){ toast('🔧 '+label+' متاح لسيارات الكراج في العاصمة ووهران'); return; }
+  if(getCarState(sel.id)[key]){ toast('✓ '+label+' مركّب مسبقاً'); return; }
+  const purse=getPurse(); if(purse<cost){ toast('⚠️ رصيدك غير كافٍ ('+cost+' دج)'); return; }
+  setPurse(purse-cost); setCarState(sel.id, {[key]: true}); updateStatsUI(sel);
+  toast('✅ تم تركيب '+label+' — يشوفوه في العاصمة ووهران');
+}
+$('upTint').onclick = () => buyCarFlag('tint', 800, 'فيلم الزجاج');
+$('upXenon').onclick = () => buyCarFlag('xenon', 1200, 'الزينون');
+
+/* ساعة الانطلاق: نفس أوقات شاشة السماء داخل اللعبة */
+const HOURS=[[8,'الصباح 08:00'],[12,'الظهر 12:00'],[15.5,'العشية 15:30'],[18,'الأصيل 18:00'],[20.5,'الليل 20:30'],[23,'السهرة 23:00']];
+let hIx=2;
+try{ const cur=parseFloat(localStorage.getItem('tekhyat.hour')); const f=HOURS.findIndex(h=>h[0]===cur); if(f>=0) hIx=f; }catch{}
+function renderHourBtn(){ const h=HOURS[hIx]; if($('bhour')) $('bhour').textContent='🕐 '+h[1]; }
+$('bhour').onclick=()=>{
+  hIx=(hIx+1)%HOURS.length; const h=HOURS[hIx];
+  try{ localStorage.setItem('tekhyat.hour', String(h[0])); }catch{}
+  renderHourBtn(); toast('🕐 الانطلاق يكون في '+h[1]);
+};
+renderHourBtn();
+
 $('btnRefuel').onclick = () => {
   const fuel = getFuel();
   if (fuel >= 100) { toast('⛽ الخزان ممتلئ (100%)'); return; }
@@ -1139,6 +1248,13 @@ async function loadConfig(){
   let cfg=null;
   for(const p of ['/config.json','/config.defaults.json']){try{cfg=await(await fetch(p)).json();if(cfg&&cfg.maps)break}catch{}}
   routes=(cfg&&cfg.maps&&cfg.maps.routes)||[];
+  try{ document.fonts.ready.then(()=>buildWall(cfg&&cfg.wall)); }catch{ try{buildWall(cfg&&cfg.wall)}catch{} }
+  const dayBtn=$('bday');
+  if(dayBtn) dayBtn.onclick=()=>{
+    const dd=new Date(); const ix=(dd.getMonth()*31+dd.getDate())%Math.max(1,routes.length);
+    const t=$('maps').querySelectorAll('.map-tile')[ix]; if(t) t.click();
+    toast('🎲 طريق اليوم: '+(routes[ix]?routes[ix].title:''));
+  };
   $('maps').innerHTML=routes.map((r,ix)=>{
     const ye=isYeRoute(r);
     return `<button class="map-tile" data-ix="${ix}">
@@ -1257,8 +1373,9 @@ loadConfig().then(()=>{
 <script>
 (async()=>{try{
   const cfg=await(await fetch('/config.json')).json();
-  const p=cfg&&cfg.garage&&cfg.garage.primary;
-  if(p==='blafaranat' && window.top===window.self) location.replace('/play');
+  const g=(cfg&&cfg.garage)||{};
+  const p=g.players||(g.primary==='blafaranat'?'showroom':'unified');
+  if(p==='showroom' && window.top===window.self) location.replace('/play');
 }catch{}})();
 </script>
 <script defer src="/customizer.js"></script>

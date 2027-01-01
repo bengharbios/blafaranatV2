@@ -266,8 +266,8 @@ kbd{background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2
   <div class="card">
     <p style="margin:0 0 14px;color:var(--dim)">أي مركبة تسوق الآن في أي خريطة بدون استثناء: سيارات الكراج (19) في طرق الولايات الجبلية، ومركبات الولايات (8) في العاصمة ووهران. من هنا تعيّن <b>الكراج الأساسي للاعبين</b> — الترتيب اللي يشوفوه أول ما يفتحو صفحة الكراج.</p>
     <div class="row" id="garageprimary" style="gap:10px;flex-wrap:wrap">
-      <label><input type="radio" name="gprimary" value="wilaya"> 🛻 <b>كراج الولايات (الموحّد) — الأساسي</b><br><small style="color:var(--dim)">شريط المركبات في الأسفل + الخرائط بطاقات + ماتريكييل + إحصائيات وتلوين — يفتح عليه اللاعب من «العب» ومن القائمة</small></label>
-      <label><input type="radio" name="gprimary" value="blafaranat"> 🚗 <b>كراج بلا فرانات (المعرض ثلاثي الأبعاد)</b><br><small style="color:var(--dim)">صالة العرض بالبيت وحائط التكريم — الثانوي: يصير هو المدخل و«الكراج» يحوّل إليه</small></label>
+      <label><input type="radio" name="gprimary" value="unified"> 🔗 <b>الكراج الموحّد /garage/ — واجهة اللاعبين</b><br><small style="color:var(--dim)">كل المركبات والخرائط والجدار والماتريكييل هنا · كراج اللعبة يُخفى عن اللاعبين: روابط اللعب تفتح مباشرة على شاشة وقت اليوم ثم القيادة، وكل أزرار «الكراج» داخل اللعبتين تعود إلى هنا · يبقى كراج اللعبة متاحاً لك عبر <code>/game/?showroom=1</code></small></label>
+      <label><input type="radio" name="gprimary" value="showroom"> 🏠 <b>كراج اللعبة (المعرض ثلاثي الأبعاد داخل /game/)</b><br><small style="color:var(--dim)">يعود للاعبين كما كان: يختارون سيارتهم داخل اللعبة، وصفحة /garage/ تحوّل إلى اللعب</small></label>
     </div>
     <div class="row" style="margin-top:12px">
       <button onclick="saveGaragePrimary()">💾 حفظ تعيين الكراج</button>
@@ -696,15 +696,17 @@ async function saveFile() {
 }
 
 function fillGaragePrimary() {
-  const raw = (cfg.garage && cfg.garage.primary) || 'wilaya'; const v = (raw === 'blafaranat') ? 'blafaranat' : 'wilaya';
+  const g = (cfg.garage) || {};
+  const raw = g.players || (g.primary === 'blafaranat' ? 'showroom' : 'unified');
+  const v = raw === 'showroom' ? 'showroom' : 'unified';
   document.querySelectorAll('#garageprimary input').forEach(r => r.checked = r.value === v);
 }
 async function saveGaragePrimary() {
   const r = document.querySelector('#garageprimary input:checked');
-  if (!r) return alert('اختار الكراج الأساسي أولاً');
-  cfg.garage = { primary: r.value };
+  if (!r) return alert('اختار الكراج الذي يواجه اللاعبين أولاً');
+  cfg.garage = { players: r.value, primary: r.value === 'showroom' ? 'blafaranat' : 'wilaya', hint: cfg.garage?.hint };
   await saveConfig();
-  toast('تم الحفظ ✅');
+  toast(r.value === 'unified' ? '✅ اللاعبون يرون الكراج الموحّد — كراج اللعبة مخفي (?showroom=1 يفتحه لك)' : '✅ كراج اللعبة عاد للاعبين');
 }
 async function saveConfig() {
   const r = await authFetch('/api/config', { method: 'POST', body: JSON.stringify(cfg) });

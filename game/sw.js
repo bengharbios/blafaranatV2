@@ -2,7 +2,7 @@
 const prefix = 'tekhyat-n11:' + self.registration.scope + ':';
 const mobile = new URL(self.location).searchParams.has('phone');
 const previous = prefix + (mobile ? '25-mobile' : '25');
-const version = prefix + (mobile ? '29-mobile' : '29');
+const version = prefix + (mobile ? '30-mobile' : '30');
 const shell = [
   // Pages redirects index.html to the directory. Cache the final URL for navigation.
   "./",

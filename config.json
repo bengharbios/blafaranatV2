@@ -155,6 +155,7 @@
     "backgroundColor": "#10181f"
   },
   "admin": {
+    "pinSet": true,
     "pin": "1234"
   },
   "nav": {
@@ -269,6 +270,8 @@
     ]
   },
   "garage": {
-    "primary": "wilaya"
+    "players": "unified",
+    "primary": "wilaya",
+    "hint": "unified = الكراج الموحد /garage/ واجهة اللاعبين (كراج اللعبة مخفي، ?showroom=1 يفتحه) · showroom = كراج اللعبة داخل /game/ يعود للاعبين"
   }
 }

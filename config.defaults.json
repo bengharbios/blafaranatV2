@@ -294,7 +294,8 @@
     ]
   },
   "garage": {
+    "players": "unified",
     "primary": "wilaya",
-    "hint": "wilaya = كراج الولايات الموحد هو الأساسي · blafaranat = المعرض ثلاثي الأبعاد"
+    "hint": "unified = الكراج الموحد /garage/ واجهة اللاعبين (كراج اللعبة مخفي، ?showroom=1 يفتحه) · showroom = كراج اللعبة داخل /game/ يعود للاعبين"
   }
 }

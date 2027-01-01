@@ -40,7 +40,7 @@
 (async()=>{try{
   if(window.top!==window.self||location.search)return;
   const cfg=await(await fetch('/config.json')).json();
-  if(cfg&&cfg.garage&&cfg.garage.primary==='wilaya')location.replace('/garage/');
+  const g=(cfg&&cfg.garage)||{};if((g.players||(g.primary==='blafaranat'?'showroom':'unified'))==='unified')location.replace('/garage/');
 }catch{}})();
 </script>
 <script>

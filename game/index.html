@@ -97,42 +97,71 @@
   }
 </script>
 <script>
-  // روابط عميقة: /game/?map=n11|vallon|oran & car=<رقم> — تختار الطريق والسيارة في الكراج
+  /* روابط عميقة + وضع الكراج الموحد (من لوحة التحكم):
+     unified  → كراج اللعبة مخفي عن اللاعبين: الروابط تطبّق السيارة والخريطة ثم تفتح
+                شاشة وقت اليوم («يلا نسوقو») مباشرة، وكل أزرار «الكراج» تعود إلى /garage/
+     showroom → كراج اللعبة يعود للاعبين كما كان
+     ?showroom=1 يفتح كراج اللعبة دائماً (لك صاحب الموقع) */
   (() => {
     const q = new URLSearchParams(location.search);
+    const forcedShowroom = q.get('showroom') === '1';
+    let players = 'unified';
+    fetch('/config.json').then(r => r.json()).then(c => {
+      const g = (c && c.garage) || {};
+      players = g.players || (g.primary === 'blafaranat' ? 'showroom' : 'unified');
+    }).catch(() => {});
+    window.__blfUnified = () => !forcedShowroom && players === 'unified';
+
     const map = q.get('map');
     const carRaw = q.get('car') ?? (() => { try { return localStorage.getItem('blf.car'); } catch { return null; } })();
     const car = carRaw === null ? null : Math.max(0, Math.min(26, parseInt(carRaw, 10) || 0));
-    if (!map && car === null) return;
+
+    const maybeEnter = (g) => {
+      let want = false;
+      if (sessionStorage.getItem('blf_autostart') === '1') { sessionStorage.removeItem('blf_autostart'); want = true; }
+      if (window.__blfUnified()) want = true;
+      if (!want) return;
+      try { g.action('enter'); } catch {}
+    };
+
     let tries = 0;
     const pick = () => {
       const g = window.__tekhyat?.game;
       if (g && g.state === 'showroom') {
         try { if (map) g.chooseMap(map); } catch {}
-        // انتظر اكتمال بناء الكراج ثم اختر السيارة (select المبكر يُلغى ببناء العرض)
         const applyCar = (n) => {
-          if (n > 12) return;
-          try { g.select(car); } catch {}
+          if (n > 12) { maybeEnter(g); return; }
+          try { if (car !== null) g.select(car); } catch {}
           const name = document.getElementById('cname')?.textContent?.trim();
           if (name && name !== '') {
-            // تأكيد نهائي بعد استقرار العرض ثم بدء القيادة إذا أتى اللاعب من الكراج الموحد
             setTimeout(() => {
-              try { g.select(car); } catch {}
-              if (sessionStorage.getItem('blf_autostart') === '1') {
-                sessionStorage.removeItem('blf_autostart');
-                try { g.action('enter'); } catch {}
-              }
+              try { if (car !== null) g.select(car); } catch {}
+              maybeEnter(g);
             }, 400);
             return;
           }
           setTimeout(() => applyCar(n + 1), 450);
         };
         if (car !== null) setTimeout(() => applyCar(0), 1200);
+        else setTimeout(() => maybeEnter(g), 1600);
         return;
       }
-      if (++tries < 120) setTimeout(pick, 400);
+      if (++tries < 150) setTimeout(pick, 400);
     };
     pick();
+
+    /* في وضع الكراج الموحد: كل «الكراج» داخل اللعبة (إيقاف/انهيار/شاشة الوقت) → /garage/ */
+    document.addEventListener('click', (e) => {
+      if (!window.__blfUnified()) return;
+      const b = e.target?.closest?.('button');
+      if (!b) return;
+      const toGarage = b.id === 'pgarage' || b.id === 'cgarage' ||
+        (b.classList.contains('back') && !!b.closest('.sky'));
+      if (toGarage) {
+        e.preventDefault(); e.stopPropagation();
+        try { window.top.location.href = '/garage/'; } catch { location.href = '/garage/'; }
+      }
+    }, true);
   })();
 </script>
 
