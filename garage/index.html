@@ -183,6 +183,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill">💰 <span id="purseVal">5 000</span> دج</div>
       <button class="pill-btn" id="bhour" title="وقت الانطلاق — يُستعمل في كل الخرائط">🕐 العشية 15:30</button>
+      <button class="pill-btn" id="btnWeather" title="تغيير الأجواء">☀️ صحو</button>
+      <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية">🏆 58 ولاية</button>
       <button class="pill-btn" id="btnRefuel">⛽ تعبئة بنزين (500 دج)</button>
       <button class="pill-btn" id="btnRepair">🔧 صيانة وإصلاح (400 دج)</button>
       <a class="pill-btn" href="/admin/">🔐 لوحة التحكم</a>
@@ -295,6 +297,15 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
         <label>الرقم التسلسلي <span id="mRand" style="cursor:pointer;color:var(--gold)">🎲 عشوائي</span></label>
         <input id="mSerial" type="text" maxlength="6" value="49238" />
       </div>
+      <div class="mat-field" style="grid-column:span 2;">
+        <label>ملصق / تعليقة (Autocollant)</label>
+        <select id="mSticker">
+          <option value="none">بدون ملصق</option>
+          <option value="dz">🇩🇿 DZ · الجزائر</option>
+          <option value="mashallah">✨ ما شاء الله</option>
+          <option value="blf">🔥 بلا فرانات</option>
+        </select>
+      </div>
     </div>
     <div class="row"><span>المحرك</span><b id="cEngine">—</b></div>
     <div class="row"><span>الكتلة</span><b id="cMass">—</b></div>
@@ -302,6 +313,17 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <div class="mat-actions">
       <button class="mat-close" onclick="document.getElementById('matricule').close()">إلغلاق</button>
       <button class="mat-save" id="cPlateSave">✓ حفظ الماتريكييل</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="wilaya58Modal" style="border:none;background:none;padding:0;max-width:520px;width:94vw;z-index:80">
+  <div class="carte">
+    <h3>🏆 معركة 58 ولاية</h3>
+    <p class="sub">كل سباق تحتسبه ولاية ماتريكييل سيارتك — مثّل ولايتك وتصدّر الترتيب</p>
+    <div id="w58Summary" style="background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;"></div>
+    <div id="w58Grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:240px;overflow-y:auto;"></div>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('wilaya58Modal').close()">إغلاق</button>
     </div>
   </div>
 </dialog>
@@ -725,12 +747,13 @@ let brakelightMaterials = [];
 let plateNodes = [];
 let roofGroup = null;
 
-function createPlateTexture(plateText) {
+function createPlateTexture(plateText, isRear = false) {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#f8fafc';
+  // Authentic Algerian plate: Front White, Rear Yellow
+  ctx.fillStyle = isRear ? '#facc15' : '#f8fafc';
   ctx.fillRect(0, 0, 1024, 256);
   ctx.strokeStyle = '#0f172a';
   ctx.lineWidth = 14;
@@ -750,8 +773,8 @@ function createPlateTexture(plateText) {
 
 function apply3DPlate(plateText) {
   if (!plateNodes.length) return;
-  const tex = createPlateTexture(plateText);
-  const plateMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+  const frontTex = createPlateTexture(plateText, false);
+  const rearTex = createPlateTexture(plateText, true);
   for (const node of plateNodes) {
     const oldOverlay = node.getObjectByName('plateOverlay');
     if (oldOverlay) node.remove(oldOverlay);
@@ -760,9 +783,10 @@ function apply3DPlate(plateText) {
     box.getSize(size);
     const w = Math.max(0.38, Math.min(0.56, size.x || 0.48));
     const h = Math.max(0.095, Math.min(0.14, size.y || 0.11));
+    const isFront = (node.name || '').toLowerCase().includes('front');
+    const plateMat = new THREE.MeshBasicMaterial({ map: isFront ? frontTex : rearTex, side: THREE.DoubleSide });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plateMat);
     plane.name = 'plateOverlay';
-    const isFront = (node.name || '').toLowerCase().includes('front');
     plane.position.set(0, 0, isFront ? -(size.z / 2 + 0.012) : (size.z / 2 + 0.012));
     if (!isFront) plane.rotation.y = Math.PI;
     node.add(plane);
@@ -1358,7 +1382,9 @@ function updatePlatePreview() {
   const cls = $('mClass').value || '1';
   const yr = $('mYear').value || '18';
   const wil = $('mWilaya').value || '16';
-  $('cPlatePreview').textContent = `${serial} ${cls}${yr} ${wil}`;
+  const txt = `${serial} ${cls}${yr} ${wil}`;
+  $('cPlatePreview').textContent = txt;
+  apply3DPlate(txt);
 }
 ['mWilaya','mYear','mClass','mSerial'].forEach(id => $(id).addEventListener('input', updatePlatePreview));
 $('mRand').onclick = () => {
@@ -1376,6 +1402,8 @@ $('bmatricule').onclick=()=>{
     $('mYear').value = parts[1].slice(1,3);
     $('mWilaya').value = parts[2].padStart(2,'0');
   }
+  const stickers = (() => { try { return JSON.parse(localStorage.getItem('blf.stickers') || '{}'); } catch { return {}; } })();
+  $('mSticker').value = stickers[sel.id] || 'none';
   updatePlatePreview();
   $('cEngine').textContent=sel.eng;
   $('cMass').textContent=sel.mass+' كغ';
@@ -1389,10 +1417,42 @@ $('cPlateSave').onclick=()=>{
   const plates=getCustomPlates();
   plates[sel.id]=val;
   localStorage.setItem('blf.plates',JSON.stringify(plates));
+  const stickers = (() => { try { return JSON.parse(localStorage.getItem('blf.stickers') || '{}'); } catch { return {}; } })();
+  stickers[sel.id] = $('mSticker').value;
+  localStorage.setItem('blf.stickers', JSON.stringify(stickers));
   $('plateBadge').textContent = val;
   apply3DPlate(val);
   $('matricule').close();
   toast('🪪 تم حفظ الماتريكييل وتحديثه على السيارة: '+val);
+};
+
+// Weather toggle (صحو / مطر)
+let weatherRain = localStorage.getItem('tekhyat.weather') === 'rain';
+function syncWeatherBtn() {
+  $('btnWeather').textContent = weatherRain ? '🌧️ مطر' : '☀️ صحو';
+}
+syncWeatherBtn();
+$('btnWeather').onclick = () => {
+  weatherRain = !weatherRain;
+  localStorage.setItem('tekhyat.weather', weatherRain ? 'rain' : 'clear');
+  syncWeatherBtn();
+  toast(weatherRain ? '🌧️ تم تفعيل الأجواء الممطرة' : '☀️ تم تفعيل الأجواء الصحوة');
+};
+
+// 58 Wilaya Modal
+$('btnWilaya58').onclick = () => {
+  const plate = sel ? getPlateFor(sel) : '49238 118 16';
+  const wilCode = plate.trim().split(/\s+/).pop() || '16';
+  const wilName = WILAYAS.find(w => w.startsWith(wilCode)) || '16 الجزائر';
+  $('w58Summary').innerHTML = `أنت تمثّل حالياً: <b style="color:var(--gold)">${wilName}</b> · اللوحة: <code style="direction:ltr">${plate}</code>`;
+  $('w58Grid').innerHTML = WILAYAS.map(w => {
+    const code = w.slice(0,2);
+    const active = code === wilCode;
+    return `<div style="padding:6px 8px;border-radius:8px;border:1px solid ${active ? 'var(--gold)' : 'var(--line)'};background:${active ? 'rgba(239,184,76,.14)' : 'rgba(255,255,255,.04)'};font-size:12px;">
+      <b style="color:${active ? 'var(--gold)' : 'var(--txt)'}">${w}</b>
+    </div>`;
+  }).join('');
+  $('wilaya58Modal').showModal();
 };
 
 function restore(){
