@@ -1222,5 +1222,21 @@ loadConfig().then(()=>{
 }catch{}})();
 </script>
 <script defer src="/customizer.js"></script>
+<style>
+@media (max-width:900px), (max-height:500px){
+  .stage-panels{flex-direction:row!important;align-items:flex-end!important;gap:8px;overflow:hidden!important}
+  .car-card,.maps-card{width:50%!important;max-height:min(210px,34vh)!important;overflow-y:auto!important;pointer-events:auto}
+  #golink{position:fixed!important;box-sizing:border-box;display:flex!important;padding:11px;border-radius:12px;background:#efb84c;color:#141c24;font-weight:900;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:100000;text-align:center;justify-content:center}
+}
+@media (max-height:500px){
+  .hud-layer{padding:52px 8px 96px!important}
+  .car-card,.maps-card{width:28%!important;max-height:100%!important}
+  .stage-panels{justify-content:space-between!important}
+  #golink{left:35%;right:35%}
+}
+</style>
+<script>
+if(matchMedia('(max-width:900px), (max-height:500px)').matches) document.body.appendChild(document.getElementById('golink'));
+</script>
 </body>
 </html>

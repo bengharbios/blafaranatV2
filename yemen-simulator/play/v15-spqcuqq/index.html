@@ -1112,26 +1112,18 @@ new MutationObserver((_, watch) => {
 
 <!-- Unified Driving HUD matching Algiers/Oran maps (uses built-in real 3D WebGL mirror) -->
 <style>
-#blf-unified-hud{position:fixed;top:58px;inset-inline:14px;z-index:85;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:Cairo,system-ui,sans-serif}
+#blf-unified-hud{position:fixed;top:76px;inset-inline-end:12px;z-index:85;display:none;justify-content:space-between;align-items:flex-start;pointer-events:none;font-family:Cairo,system-ui,sans-serif}
 body[data-screen="play"] #blf-unified-hud,body[data-screen="drive"] #blf-unified-hud{display:flex}
 .blf-hud-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;pointer-events:auto}
 .blf-hud-btn{border:1px solid rgba(255,255,255,.16);background:rgba(16,24,31,.82);color:#f8fafc;backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font:700 12px Cairo,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .blf-hud-btn:hover{border-color:#efb84c;color:#efb84c}
 .blf-hud-stat{border:1px solid rgba(239,184,76,.35);background:rgba(16,24,31,.85);color:#efb84c;border-radius:10px;padding:5px 10px;font:800 12px Cairo,system-ui,sans-serif}
-@media(max-width:720px){#blf-unified-hud{top:52px;inset-inline:8px}}
+@media(max-width:720px){#blf-unified-hud{top:64px;inset-inline-end:8px}}
 </style>
 <div id="blf-unified-hud">
   <div class="blf-hud-group">
-    <a class="blf-hud-btn" href="/garage/">🏠 الكراج الموحّد</a>
     <span class="blf-hud-stat" id="blfHudPurse">💰 5 000 دج</span>
     <span class="blf-hud-stat" id="blfHudFuel">⛽ 100%</span>
-  </div>
-  <div class="blf-hud-group">
-    <button class="blf-hud-btn" data-key="KeyC" title="الكاميرا (C)">📷</button>
-    <button class="blf-hud-btn" data-key="KeyF" title="إشارة أضواء (F)">🔦</button>
-    <button class="blf-hud-btn" data-key="KeyH" title="كلاكسون (H)">📢</button>
-    <button class="blf-hud-btn" data-key="KeyX" title="أضواء الخطر (X)">⚠️</button>
-    <button class="blf-hud-btn" data-key="KeyN" title="الراديو (N)">📻</button>
   </div>
 </div>
 <script>
@@ -1160,7 +1152,15 @@ body[data-screen="play"] #blf-unified-hud,body[data-screen="drive"] #blf-unified
       if (startBtn) {
         autoDone = true;
         sessionStorage.removeItem('blf_autostart');
-        setTimeout(() => startBtn.click(), 250);
+        setTimeout(() => {
+          startBtn.click();
+          let n = 0;
+          const t = setInterval(() => {
+            const i = document.querySelector('input[placeholder*="اسم اللاعب"]');
+            if (i && i.offsetParent && i.form) { i.value = i.value || 'لاعب'; i.dispatchEvent(new Event('input', {bubbles:true})); i.form.requestSubmit(); clearInterval(t); }
+            if (++n > 20 || document.body.dataset.screen === 'drive') clearInterval(t);
+          }, 300);
+        }, 250);
       }
     }
   });

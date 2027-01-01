@@ -116,6 +116,10 @@
         <a href="/garage/">🚗 ${isEn ? 'Garage' : 'الكراج'}</a>
         ${langHref ? `<a href="${esc(langHref)}">${isEn ? '🇩🇿 عربي' : '🇬🇧 English'}</a>` : ''}`;
       document.body.append(dock);
+      if (/^\/game|\/play\/v15/.test(location.pathname)) setInterval(() => {
+        const st = window.__tekhyat?.game?.state, sc = document.body.dataset.screen;
+        dock.style.display = (st === 'driving' || st === 'crashed' || sc === 'drive') ? 'none' : '';
+      }, 400);
     };
     if (path === '/admin') return;
     // صفحتا اللعبة (المحركان): نفس الأزرار العائمة في كل الخرائط

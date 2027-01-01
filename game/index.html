@@ -120,7 +120,7 @@
               try { g.select(car); } catch {}
               if (sessionStorage.getItem('blf_autostart') === '1') {
                 sessionStorage.removeItem('blf_autostart');
-                try { g.action('enter'); } catch {}
+                try { g.eager = true; g.action('enter'); } catch {}
               }
             }, 400);
             return;
@@ -135,16 +135,7 @@
     pick();
   })();
 </script>
-<div id="blf-game-bar" style="position:fixed;top:60px;inset-inline-start:14px;z-index:95;display:flex;gap:6px;align-items:center;font-family:Cairo,system-ui,sans-serif;">
-  <a href="/garage/" style="border:1px solid rgba(255,255,255,.16);background:rgba(16,24,31,.82);color:#f8fafc;backdrop-filter:blur(10px);border-radius:10px;padding:6px 11px;font:700 12px Cairo,system-ui,sans-serif;text-decoration:none;">🏠 الكراج الموحّد</a>
-  <span id="blfGameFuel" style="border:1px solid rgba(239,184,76,.35);background:rgba(16,24,31,.85);color:#efb84c;border-radius:10px;padding:5px 10px;font:800 12px Cairo,system-ui,sans-serif;">⛽ 100%</span>
-</div>
-<script>
-  try {
-    const f = Number(localStorage.getItem('blf.fuel') || 100);
-    const el = document.getElementById('blfGameFuel');
-    if (el) el.textContent = '⛽ ' + Math.round(f) + '%';
-  } catch {}
-</script>
+
+
 </body>
 </html>
