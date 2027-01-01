@@ -542,7 +542,7 @@ rimGold.position.set(5.5, 2.8, -3.6);
 scene.add(rimGold);
 
 const turntable = new THREE.Mesh(
-  new THREE.CylinderGeometry(3.4, 3.55, 0.1, 64),
+  new THREE.CylinderGeometry(3.8, 3.95, 0.1, 64),
   new THREE.MeshStandardMaterial({ color: 0x182636, roughness: 0.35, metalness: 0.65 })
 );
 turntable.position.y = 0.04;
@@ -560,7 +560,7 @@ function buildWall(wallCfg){
 }
 
 const ringBlue = new THREE.Mesh(
-  new THREE.RingGeometry(3.42, 3.54, 64),
+  new THREE.RingGeometry(3.82, 3.94, 64),
   new THREE.MeshBasicMaterial({ color: 0x3b82f6, side: THREE.DoubleSide })
 );
 ringBlue.rotation.x = -Math.PI / 2;
@@ -568,7 +568,7 @@ ringBlue.position.y = 0.095;
 scene.add(ringBlue);
 
 const ringGold = new THREE.Mesh(
-  new THREE.RingGeometry(3.2, 3.26, 64),
+  new THREE.RingGeometry(3.6, 3.66, 64),
   new THREE.MeshBasicMaterial({ color: 0xefb84c, side: THREE.DoubleSide })
 );
 ringGold.rotation.x = -Math.PI / 2;
@@ -686,30 +686,17 @@ async function loadGarageEnvironment(wallCfg) {
     const roomCenter = new THREE.Vector3();
     roomBox.getCenter(roomCenter);
 
-    // Hide stray exterior disc & every mesh belonging to the parked car in the center bay
-    const tmpBox = new THREE.Box3();
-    const tmpCenter = new THREE.Vector3();
-    const tmpSize = new THREE.Vector3();
+    // Shrink oversized desk, laptop, books, and back-wall shelf props
+    const DESK_PROPS = /^(display_|key_?board|body1|book\d|lamp_?base|shelves1001|círculo|circulo|cabinet1)/i;
     gScene.traverse(o => {
       const clean = (o.name || '').toLowerCase().replace(/[._\s]/g, '');
-      if (HIDE_GARAGE_PREFIXES.some(p => clean.startsWith(p))) {
-        o.visible = false;
+      if (DESK_PROPS.test(clean)) {
+        o.scale.multiplyScalar(0.55);
+        o.position.y *= 0.55;
       }
-      if (o.isMesh && o !== roomMesh && !clean.startsWith('cube')) {
-        tmpBox.setFromObject(o);
-        tmpBox.getCenter(tmpCenter);
-        tmpBox.getSize(tmpSize);
-        const inCenterBay =
-          Math.abs(tmpCenter.x - roomCenter.x) < 4.8 &&
-          Math.abs(tmpCenter.z - roomCenter.z) < 5.0 &&
-          tmpCenter.y < roomBox.min.y + 3.6 &&
-          Math.max(tmpSize.x, tmpSize.z) < 8.5;
-        if (inCenterBay) {
-          o.visible = false;
-        } else {
-          o.receiveShadow = true;
-          o.castShadow = true;
-        }
+      if (o.isMesh) {
+        o.receiveShadow = true;
+        o.castShadow = true;
       }
       if (o.isLight) {
         o.intensity = Math.min(o.intensity || 1, 2.5);
@@ -772,24 +759,36 @@ function createPlateTexture(plateText, isRear = false) {
 }
 
 function apply3DPlate(plateText) {
-  if (!plateNodes.length) return;
+  if (!plateNodes.length || !currentCarGroup) return;
+  for (let i = currentCarGroup.children.length - 1; i >= 0; i--) {
+    if (currentCarGroup.children[i].name === 'plateOverlay') {
+      currentCarGroup.remove(currentCarGroup.children[i]);
+    }
+  }
+  currentCarGroup.updateMatrixWorld(true);
   const frontTex = createPlateTexture(plateText, false);
   const rearTex = createPlateTexture(plateText, true);
+  const carCenter = new THREE.Box3().setFromObject(currentCarGroup).getCenter(new THREE.Vector3());
+
   for (const node of plateNodes) {
-    const oldOverlay = node.getObjectByName('plateOverlay');
-    if (oldOverlay) node.remove(oldOverlay);
     const box = new THREE.Box3().setFromObject(node);
     const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
     box.getSize(size);
-    const w = Math.max(0.38, Math.min(0.56, size.x || 0.48));
-    const h = Math.max(0.095, Math.min(0.14, size.y || 0.11));
+    box.getCenter(center);
+    if (size.x < 0.05 && size.z < 0.05) continue;
+
     const isFront = (node.name || '').toLowerCase().includes('front');
+    const w = Math.max(0.44, Math.min(0.64, size.x || 0.54));
+    const h = Math.max(0.11, Math.min(0.155, size.y || 0.125));
     const plateMat = new THREE.MeshBasicMaterial({ map: isFront ? frontTex : rearTex, side: THREE.DoubleSide });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), plateMat);
     plane.name = 'plateOverlay';
-    plane.position.set(0, 0, isFront ? -(size.z / 2 + 0.012) : (size.z / 2 + 0.012));
-    if (!isFront) plane.rotation.y = Math.PI;
-    node.add(plane);
+
+    const outSign = center.z >= carCenter.z ? 1 : -1;
+    plane.position.set(center.x, center.y, center.z + outSign * (size.z / 2 + 0.015));
+    plane.rotation.y = outSign > 0 ? 0 : Math.PI;
+    currentCarGroup.add(plane);
   }
 }
 
@@ -940,7 +939,7 @@ async function load3DVehicle(v) {
     box.getSize(size);
 
     const maxDim = Math.max(size.x, size.z, 0.01);
-    const targetLen = v.yid === 'bike' ? 2.9 : 5.2;
+    const targetLen = v.yid === 'bike' ? 3.2 : 6.0;
     root.scale.setScalar(targetLen / maxDim);
 
     const sBox = new THREE.Box3().setFromObject(root);
