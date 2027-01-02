@@ -3,7 +3,8 @@
   const GUEST_KEY = 'blf.guest.id';
   let currentSession = null;
   let currentProfile = null;
-  let providers = { google: false, facebook: false, email: true };
+  let providers = { google: false, facebook: false, email: true, guest: true };
+  let authUi = { google: true, facebook: true, email: true, guest: true };
 
   function getGuestId() {
     let id = localStorage.getItem(GUEST_KEY);
@@ -49,6 +50,7 @@
     try {
       const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
       if (cfg?.providers) providers = cfg.providers;
+      if (cfg?.authUi) authUi = cfg.authUi;
     } catch {}
 
     try {
@@ -195,9 +197,10 @@
 
     box.innerHTML = `
       <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button class="mat-close" id="btnGoogle" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">G جوجل</button>
-        <button class="mat-close" id="btnFacebook" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">f فيسبوك</button>
+        ${authUi.google ? '<button class="mat-close" id="btnGoogle" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">G جوجل</button>' : ''}
+        ${authUi.facebook ? '<button class="mat-close" id="btnFacebook" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">f فيسبوك</button>' : ''}
       </div>
+      ${authUi.email ? `
       <div class="mat-grid">
         <div class="mat-field" style="grid-column:span 2;"><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="name@example.com" /></div>
         <div class="mat-field"><label>كلمة المرور</label><input id="authPass" type="password" placeholder="••••••••" /></div>
@@ -209,7 +212,7 @@
       </div>
       <div style="margin-top:8px;text-align:center;">
         <button id="btnForgotPass" type="button" style="background:none;border:none;color:var(--dim);font-size:12px;cursor:pointer;text-decoration:underline;">نسيت كلمة المرور؟</button>
-      </div>
+      </div>` : '<p style="color:var(--dim);font-size:12.5px;">الدخول بالبريد معطّل حالياً من لوحة التحكم.</p>'}
     `;
 
     const social = async (provider) => {
@@ -223,55 +226,59 @@
         alert('مزود ' + provider + ' غير مفعّل في متغيرات البيئة بعد: ' + err.message);
       }
     };
-    box.querySelector('#btnGoogle').onclick = () => social('google');
-    box.querySelector('#btnFacebook').onclick = () => social('facebook');
+    const gBtn = box.querySelector('#btnGoogle');
+    const fBtn = box.querySelector('#btnFacebook');
+    if (gBtn) gBtn.onclick = () => social('google');
+    if (fBtn) fBtn.onclick = () => social('facebook');
 
-    box.querySelector('#btnEmailSignIn').onclick = async () => {
-      try {
-        await api('/api/auth/sign-in/email', {
-          method: 'POST',
-          body: JSON.stringify({
-            email: box.querySelector('#authEmail').value.trim(),
-            password: box.querySelector('#authPass').value,
-          }),
-        });
-        await refreshAuth();
-        renderAuthTab();
-        window.toast?.('✓ تم تسجيل الدخول بنجاح');
-      } catch (err) {
-        alert(err.message);
-      }
-    };
-    box.querySelector('#btnEmailSignUp').onclick = async () => {
-      try {
-        await api('/api/auth/sign-up/email', {
-          method: 'POST',
-          body: JSON.stringify({
-            email: box.querySelector('#authEmail').value.trim(),
-            password: box.querySelector('#authPass').value,
-            name: box.querySelector('#authName').value.trim() || 'سائق جديد',
-          }),
-        });
-        await refreshAuth();
-        renderAuthTab();
-        window.toast?.('✓ تم إنشاء الحساب وتخصيص معرّفك التسلسلي!');
-      } catch (err) {
-        alert(err.message);
-      }
-    };
-    box.querySelector('#btnForgotPass').onclick = async () => {
-      const email = box.querySelector('#authEmail').value.trim();
-      if (!email) return alert('أدخل بريدك الإلكتروني أولاً');
-      try {
-        await api('/api/auth/forget-password', {
-          method: 'POST',
-          body: JSON.stringify({ email, redirectTo: location.href }),
-        });
-        window.toast?.('📧 تم إرسال رابط استعادة كلمة المرور');
-      } catch (err) {
-        alert(err.message);
-      }
-    };
+    if (authUi.email) {
+      box.querySelector('#btnEmailSignIn').onclick = async () => {
+        try {
+          await api('/api/auth/sign-in/email', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: box.querySelector('#authEmail').value.trim(),
+              password: box.querySelector('#authPass').value,
+            }),
+          });
+          await refreshAuth();
+          renderAuthTab();
+          window.toast?.('✓ تم تسجيل الدخول بنجاح');
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+      box.querySelector('#btnEmailSignUp').onclick = async () => {
+        try {
+          await api('/api/auth/sign-up/email', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: box.querySelector('#authEmail').value.trim(),
+              password: box.querySelector('#authPass').value,
+              name: box.querySelector('#authName').value.trim() || 'سائق جديد',
+            }),
+          });
+          await refreshAuth();
+          renderAuthTab();
+          window.toast?.('✓ تم إنشاء الحساب وتخصيص معرّفك التسلسلي!');
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+      box.querySelector('#btnForgotPass').onclick = async () => {
+        const email = box.querySelector('#authEmail').value.trim();
+        if (!email) return alert('أدخل بريدك الإلكتروني أولاً');
+        try {
+          await api('/api/auth/forget-password', {
+            method: 'POST',
+            body: JSON.stringify({ email, redirectTo: location.href }),
+          });
+          window.toast?.('📧 تم إرسال رابط استعادة كلمة المرور');
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+    }
   }
 
   async function renderWalletTab() {

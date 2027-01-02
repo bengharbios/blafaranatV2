@@ -2217,7 +2217,17 @@ function connectCoopRoom(code, role) {
   });
 }
 
-function enterCoopGarage() {
+async function enterCoopGarage() {
+  if (!window.BLFAuth?.getProfile?.()) {
+    try {
+      const cfg = await fetch('/api/config').then(r => r.json());
+      if (!cfg?.settings?.['auth.guestCanCoop']) {
+        toast('🔒 اللعب الثنائي مع صديق يتطلب تسجيل الدخول أولاً');
+        window.BLFAuth?.openModal?.();
+        return;
+      }
+    } catch {}
+  }
   if (!window.__coopActiveRoom) {
     connectCoopRoom(genRoomCode(), 'host');
     toast('🏢 دخلت المستودع الثنائي — اضغط «دعوة» على الجانب لنسخ الرابط');

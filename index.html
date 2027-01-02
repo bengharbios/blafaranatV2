@@ -207,8 +207,17 @@
       alert('تم تغيير اللغة إلى: ' + next.toUpperCase());
     };
 
-    // Auto-skip login stage if already signed in, guest previously chosen, or opened via Co-op link
+    // Apply dynamic login method visibility from /api/config + auto-skip if signed in
     (async () => {
+      try {
+        const cfg = await fetch('/api/config').then(r => r.json());
+        if (cfg && cfg.authUi) {
+          document.getElementById('spGoogle').style.display = cfg.authUi.google ? 'inline-flex' : 'none';
+          document.getElementById('spFacebook').style.display = cfg.authUi.facebook ? 'inline-flex' : 'none';
+          document.getElementById('spEmail').style.display = cfg.authUi.email ? 'inline-flex' : 'none';
+          document.getElementById('spGuest').style.display = cfg.authUi.guest ? 'inline-flex' : 'none';
+        }
+      } catch {}
       if (new URLSearchParams(location.search).get('coop') || localStorage.getItem('blf.entry.done') === '1') {
         beginResourceLoading();
         return;

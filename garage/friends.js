@@ -155,6 +155,11 @@
 
   window.BLFFriends = {
     open() {
+      if (!window.BLFAuth?.getProfile?.()) {
+        window.toast?.('🔒 ميزة الأصدقاء تتطلب تسجيل الدخول');
+        window.BLFAuth?.openModal?.();
+        return;
+      }
       const dlg = ensureFriendsModal();
       dlg.showModal();
       loadFriends();

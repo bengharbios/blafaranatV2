@@ -121,6 +121,11 @@
       }).join('');
       box.querySelectorAll('.shop-buy-btn').forEach(b => {
         b.onclick = async () => {
+          if (!window.BLFAuth?.getProfile?.()) {
+            window.toast?.('🔒 سجّل الدخول أولاً للشراء وحفظ مقتنياتك');
+            window.BLFAuth?.openModal?.();
+            return;
+          }
           try {
             const res = await api('/api/shop/buy', { method: 'POST', body: JSON.stringify({ itemId: b.dataset.id }) });
             window.toast?.(`✓ تم الشراء! رصيدك: ${res.balance} دج`);

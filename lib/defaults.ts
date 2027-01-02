@@ -24,6 +24,11 @@ export const DEFAULT_SETTINGS: SettingDef[] = [
   { key: 'friends.inviteTtlSec', category: 'friends', value: 60, min: 15, max: 600, description: 'مدة صلاحية دعوة اللعب بالثواني' },
   { key: 'coop.linkTtlHours', category: 'friends', value: 2, min: 1, max: 48, description: 'مدة صلاحية رابط اللعب المشترك بالساعات' },
   { key: 'physics.trafficDensity', category: 'traffic', value: 0.6, min: 0.1, max: 1.5, description: 'كثافة المرور الافتراضية' },
+  { key: 'auth.allowGoogle', category: 'system', value: true, description: 'إظهار تسجيل الدخول عبر Google' },
+  { key: 'auth.allowFacebook', category: 'system', value: true, description: 'إظهار تسجيل الدخول عبر Facebook' },
+  { key: 'auth.allowEmail', category: 'system', value: true, description: 'إظهار تسجيل الدخول عبر البريد الإلكتروني' },
+  { key: 'auth.allowGuest', category: 'system', value: true, description: 'السماح بالدخول كزائر' },
+  { key: 'auth.guestCanCoop', category: 'system', value: false, description: 'السماح للزائر باللعب الثنائي مع صديق' },
   { key: 'system.maintenanceMode', category: 'system', value: false, description: 'وضع الصيانة العام للمنصة' },
 ];
 
