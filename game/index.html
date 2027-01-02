@@ -154,15 +154,21 @@
     };
 
     let tries = 0;
+    let mapCarApplied = false;
     const pick = () => {
       const g = window.__tekhyat?.game;
       if (g && g.state === 'showroom') {
-        try { if (map) g.chooseMap(map); } catch {}
-        try { if (car !== null) g.select(car); } catch {}
-        maybeEnter(g);
-        return;
+        if (!mapCarApplied) {
+          mapCarApplied = true;
+          try { if (map) g.chooseMap(map); } catch {}
+          try { if (car !== null) g.select(car); } catch {}
+        }
+        if (!g.awaited && !g.switchingCar) {
+          maybeEnter(g);
+        }
+        if (g.state === 'driving') return;
       }
-      if (++tries < 250) setTimeout(pick, 80);
+      if (++tries < 300) setTimeout(pick, 120);
     };
     pick();
 
