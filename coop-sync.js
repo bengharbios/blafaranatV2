@@ -200,15 +200,27 @@
 
   const myPlayerName = (sess && sess.playerName) || (role === 'host' ? 'المضيف' : 'صديقك');
 
-  // 5. Compact single-line status bar (never covers the road on any screen size)
+  // 5. Compact single-line status bar positioned cleanly BELOW the rearview mirror (.mir)
   const hud = document.createElement('div');
   hud.id = 'blf-coop-hud';
-  hud.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:120;background:rgba(12,20,30,0.88);border:1px solid rgba(250,204,21,0.75);border-radius:999px;padding:4px 12px;color:#f8fafc;font:700 11.5px/1.3 Cairo,system-ui,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:calc(100vw - 140px);overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.4);pointer-events:none;';
+  hud.style.cssText = 'position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:120;background:rgba(12,20,30,0.85);border:1px solid rgba(250,204,21,0.7);border-radius:999px;padding:3px 11px;color:#f8fafc;font:700 11px/1.3 Cairo,system-ui,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap;max-width:min(90vw,360px);overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;';
   hud.innerHTML = `
     <span id="coopStatusDot">🟡 (${room})</span>
     <span id="coopFriendInfo" style="color:#facc15;display:none"></span>
   `;
   document.body.appendChild(hud);
+
+  function positionHudBelowMirror() {
+    const mir = document.querySelector('.mir');
+    if (mir) {
+      const r = mir.getBoundingClientRect();
+      if (r.height > 10 && r.bottom > 10) {
+        hud.style.top = `${Math.round(r.bottom + 5)}px`;
+        return;
+      }
+    }
+    hud.style.top = window.innerWidth <= 960 ? '72px' : '110px';
+  }
 
   // Shared Loss / Disconnect / Room-Full Modal
   const lossModal = document.createElement('div');
@@ -262,13 +274,12 @@
     pauseRow.appendChild(btn);
   }
 
-  // Minimap friend dot
+  // Minimap friend dot (NEVER overwrite .mini's CSS position!)
   let miniDot = null;
   function updateMinimapDot(ds, dx) {
     const mini = document.querySelector('.mini');
     if (!mini) return;
     if (!miniDot) {
-      mini.style.position = mini.style.position || 'relative';
       miniDot = document.createElement('span');
       miniDot.id = 'blf-mini-friend-dot';
       miniDot.style.cssText = 'position:absolute;width:8px;height:8px;border-radius:50%;background:#38bdf8;border:1.5px solid #fff;box-shadow:0 0 8px #38bdf8;pointer-events:none;transform:translate(-50%,-50%);z-index:5;display:none;';
@@ -434,47 +445,45 @@
     }, 18000);
   }
 
-  // 2. Guest traffic reconciliation helper
+  // 2. Guest traffic reconciliation helper (uses sim.place so all required fields exist)
   function reconcileTrafficFromHost(g, hostCars, hostS) {
-    if (!g?.sim?.cars || !Array.isArray(hostCars)) return;
-    const cars = g.sim.cars;
-    const byId = new Map(cars.map(c => [c.id, c]));
-    const hostIds = new Set();
+    try {
+      if (!g?.sim?.cars || !Array.isArray(hostCars)) return;
+      const cars = g.sim.cars;
+      const byId = new Map(cars.map(c => [c.id, c]));
+      const hostIds = new Set();
 
-    for (const hc of hostCars) {
-      hostIds.add(hc.id);
-      const local = byId.get(hc.id);
-      if (local) {
-        const ds = hc.s - local.s;
-        if (Math.abs(ds) > 8) local.s = hc.s;
-        else local.s += ds * 0.45;
-        local.x += (hc.x - local.x) * 0.5;
-        local.v += (hc.v - local.v) * 0.5;
-        local.lane = hc.lane;
-      } else if (cars.length < (g.sim.maxCars || 46)) {
-        cars.push({
-          id: hc.id,
-          kind: hc.kind,
-          s: hc.s,
-          x: hc.x,
-          v: hc.v,
-          lane: hc.lane,
-          acc: 0,
-          mood: 'normal',
-          plate: hc.id % 32,
-        });
-      }
-    }
-
-    // Remove stale local cars inside Host's active window that Host no longer has
-    if (typeof hostS === 'number') {
-      for (let i = cars.length - 1; i >= 0; i--) {
-        const c = cars[i];
-        if (Math.abs(c.s - hostS) < 240 && !hostIds.has(c.id)) {
-          cars.splice(i, 1);
+      for (const hc of hostCars) {
+        hostIds.add(hc.id);
+        const local = byId.get(hc.id);
+        if (local && local.kind === hc.kind) {
+          const ds = hc.s - local.s;
+          if (Math.abs(ds) > 8) local.s = hc.s;
+          else local.s += ds * 0.45;
+          local.x += (hc.x - local.x) * 0.5;
+          local.v += (hc.v - local.v) * 0.5;
+          local.lane = hc.lane;
+          local.toLane = hc.lane;
+        } else if (!local && typeof g.sim.place === 'function' && cars.length < (g.sim.maxCars || 46)) {
+          g.sim.place(hc.kind, hc.lane, hc.s, hc.v, false, 'calm', 1);
+          const added = cars[cars.length - 1];
+          if (added) {
+            added.id = hc.id;
+            added.x = hc.x;
+            added.fromX = hc.x;
+          }
         }
       }
-    }
+
+      if (typeof hostS === 'number') {
+        for (let i = cars.length - 1; i >= 0; i--) {
+          const c = cars[i];
+          if (Math.abs(c.s - hostS) < 240 && !hostIds.has(c.id)) {
+            cars.splice(i, 1);
+          }
+        }
+      }
+    } catch {}
   }
 
   window.BLFCoop.onMessage((msg) => {
@@ -583,6 +592,7 @@
 
     if (g && g.state === 'driving') {
       ensurePauseExitButton();
+      positionHudBelowMirror();
 
       // Apply shared traffic seed once
       if (!seedApplied && g.sim && typeof g.sim.deal === 'function') {
@@ -592,14 +602,12 @@
         g.sim.deal(roomSeed);
       }
 
-      // Separate starting lanes + clear spawn zone so no car spawns inside another
+      // Separate starting lanes WITHOUT overwriting map's initial phys.s
       if (!spawnAdjusted && g.phys) {
         spawnAdjusted = true;
-        g.phys.s = 8;
         g.phys.x = role === 'host' ? 1.85 : 5.25;
-        if (g.world?.setS) g.world.setS(g.phys.s);
         if (g.sim?.cars) {
-          g.sim.cars = g.sim.cars.filter(c => Math.abs(c.s - 8) > 35);
+          g.sim.cars = g.sim.cars.filter(c => Math.abs(c.s - g.phys.s) > 35);
         }
       }
 
