@@ -163,6 +163,10 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('btnFriends');
+    const dockBtn = document.getElementById('dockFriends');
     if (btn) btn.onclick = () => window.BLFFriends.open();
+    if (dockBtn) dockBtn.onclick = () => window.BLFFriends.open();
+    const dockAcc = document.getElementById('dockAccount');
+    if (dockAcc) dockAcc.onclick = () => window.BLFAuth?.openModal?.();
   });
 })();

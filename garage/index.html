@@ -38,24 +38,23 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 #garage-3d{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:1}
 #garage-3d:active{cursor:grabbing}
 
-.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10}
+/* SpeedBreaker-Inspired Racing HUD & Logical CSS */
+.hud-layer{position:fixed;inset:0;pointer-events:none;z-index:10;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .interactive{pointer-events:auto}
 
-/* PUBG-Style Single-Row Top Bar */
-.topbar{position:fixed;top:58px;inset-inline:12px;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
-.topbar-title{display:flex;align-items:center;gap:7px;background:rgba(12,20,30,0.8);border:1px solid var(--line);backdrop-filter:blur(12px);padding:4px 10px;border-radius:9px;white-space:nowrap}
-.topbar-title b{color:var(--gold);font-weight:900;font-size:13.5px}
+.topbar{position:fixed;top:calc(52px + env(safe-area-inset-top));inset-inline:12px;z-index:18;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.topbar-title{display:flex;align-items:center;gap:7px;background:rgba(9,14,22,0.88);border:1px solid rgba(56,189,248,0.28);border-inline-start:3px solid var(--gold);backdrop-filter:blur(14px);padding:5px 12px;border-radius:6px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,0.45)}
+.topbar-title b{color:var(--gold);font-weight:900;font-size:13.5px;letter-spacing:0.4px}
 .topbar-title span{font-size:11px;color:var(--dim)}
-.pubg-top-tabs{display:flex;gap:3px;background:rgba(12,20,30,0.8);border:1px solid var(--line);backdrop-filter:blur(12px);padding:3px;border-radius:9px}
-.pubg-tab{border:none;background:transparent;color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;padding:4px 11px;border-radius:6px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.pubg-tab:hover,.pubg-tab.on{background:rgba(250,204,21,0.2);color:#facc15}
-.topbar-actions{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}
-.pill-btn{border:1px solid var(--line);background:rgba(12,20,30,0.8);color:var(--txt);backdrop-filter:blur(12px);border-radius:8px;padding:4px 9px;font:700 11.5px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:.15s;white-space:nowrap}
-.pill-btn:hover{border-color:#facc15;color:#facc15}
-.purse-pill{border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.16);color:#facc15;backdrop-filter:blur(12px);border-radius:8px;padding:4px 10px;font:900 12px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.pubg-top-tabs{display:flex;gap:4px;background:rgba(9,14,22,0.88);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(14px);padding:3px;border-radius:6px}
+.pubg-tab{border:none;background:transparent;color:var(--dim);font:800 12px Cairo,CairoL,sans-serif;min-height:36px;padding:4px 12px;border-radius:4px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pubg-tab:hover,.pubg-tab.on{background:linear-gradient(135deg,rgba(250,204,21,0.26),rgba(56,189,248,0.14));color:#facc15;box-shadow:inset 0 -2px 0 #facc15}
+.topbar-actions{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.pill-btn{border:1px solid rgba(255,255,255,0.16);background:rgba(9,14,22,0.88);color:var(--txt);backdrop-filter:blur(14px);border-radius:6px;min-height:38px;padding:5px 10px;font:700 11.5px Cairo,CairoL,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:.15s;white-space:nowrap}
+.pill-btn:hover{border-color:#38bdf8;color:#38bdf8;transform:translateY(-1px)}
+.purse-pill{border:1px solid rgba(250,204,21,.5);background:linear-gradient(135deg,rgba(250,204,21,.2),rgba(12,20,30,.9));color:#facc15;backdrop-filter:blur(14px);border-radius:6px;min-height:38px;padding:5px 11px;font:900 12px Cairo,CairoL,sans-serif;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 
-/* Floating Drawers (Never push HUD buttons!) */
-.card-glass{background:linear-gradient(180deg,rgba(14,23,34,0.93),rgba(9,15,24,0.97));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.card-glass{background:linear-gradient(165deg,rgba(11,18,28,0.94),rgba(7,12,19,0.97));border:1px solid rgba(56,189,248,0.22);border-top:2px solid var(--gold);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:8px;box-shadow:0 18px 46px rgba(0,0,0,.62)}
 .drawer-hidden{display:none !important}
 
 .car-card{position:fixed;top:104px;inset-inline-start:12px;bottom:56px;width:320px;max-width:calc(100vw - 24px);overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:7px;z-index:22}
@@ -65,7 +64,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:v
 
 /* Exact PUBG Bottom-Left Launch Stack (Fixed Corner!) */
 .pubg-launch-box{position:fixed !important;bottom:54px;left:12px;width:214px !important;max-width:214px !important;display:flex;flex-direction:column;gap:5px;z-index:30}
-.pubg-map-mini{position:relative;height:66px;border:1.5px solid rgba(255,255,255,0.28);border-radius:9px;padding:7px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;cursor:pointer;overflow:hidden;background-color:#0b1117;background-size:cover;background-position:center;box-shadow:0 6px 18px rgba(0,0,0,0.45);transition:.15s}
+.pubg-map-mini{position:relative;height:66px;border:1.5px solid rgba(255,255,255,0.28);border-radius:8px;padding:7px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;cursor:pointer;overflow:hidden;background:linear-gradient(135deg,#112031 0%,#1c334a 55%,#0e1722 100%);background-size:cover;background-position:center;box-shadow:0 6px 18px rgba(0,0,0,0.45);transition:.15s}
 .pubg-map-mini::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,22,0.18) 0%,rgba(8,14,22,0.88) 100%);z-index:0}
 .pubg-map-mini > *{position:relative;z-index:1}
 .pubg-map-mini:hover{border-color:#facc15}
@@ -197,24 +196,34 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 
 .pill-btn svg,.pubg-tab svg,.dock-btn svg,.topbar-title svg,.purse-pill svg,.pubg-map-mini svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:960px),(max-height:540px){
-  .topbar{top:52px;inset-inline:8px;gap:5px}
+  .topbar{top:calc(48px + env(safe-area-inset-top));inset-inline:8px;gap:5px}
   .topbar-title .m-hide,.btn-txt{display:none}
   .topbar-title{padding:4px 8px}
-  .pubg-tab{padding:5px 10px}
-  .pill-btn,.purse-pill{padding:5px 8px;font-size:11.5px}
-  .pubg-launch-box{bottom:46px !important;left:8px !important;width:168px !important;max-width:168px !important;gap:4px}
+  .pubg-tab{min-height:44px;min-width:44px;padding:5px 10px;justify-content:center}
+  .pill-btn,.purse-pill{min-height:44px;padding:5px 9px;font-size:11.5px}
+  .pubg-launch-box{bottom:calc(52px + env(safe-area-inset-bottom)) !important;left:8px !important;width:168px !important;max-width:168px !important;gap:4px}
   .pubg-map-mini{height:50px;padding:5px 7px}
   .pubg-map-mini b{font-size:10px;max-width:122px}
   .pubg-map-mini span{font-size:9px}
-  .pubg-start-btn{padding:6px 8px}
+  .pubg-start-btn{min-height:44px;padding:6px 8px}
   .pubg-start-btn strong{font-size:15px}
   .pubg-start-btn small{display:none}
-  .pubg-dock{height:42px;padding:0 8px}
-  .dock-btn{padding:5px 11px}
+  .pubg-dock{height:calc(48px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom)}
+  .dock-btn{min-height:44px;min-width:44px;padding:5px 11px;justify-content:center}
   .dock-btn svg,.pubg-tab svg{width:19px;height:19px}
-  #lineup{bottom:42px}
-  .car-card,.maps-card{top:94px;bottom:46px;width:270px}
+  #lineup{bottom:calc(48px + env(safe-area-inset-bottom))}
+  .car-card,.maps-card{top:calc(96px + env(safe-area-inset-top));bottom:calc(52px + env(safe-area-inset-bottom));width:270px}
   .drag-hint{display:none}
+}
+/* Portrait Phone (393x852): 5-icon bottom dock & bottom-sheet drawers */
+@media(max-width:600px) and (orientation:portrait){
+  .pubg-top-tabs{display:none}
+  .pubg-dock-nav{width:100%;justify-content:space-around}
+  .pubg-dock .dock-btn.portrait-hide{display:none}
+  .car-card,.maps-card{top:auto;bottom:calc(54px + env(safe-area-inset-bottom));inset-inline:8px;width:auto;max-width:none;max-height:58vh}
+  .pubg-launch-box{bottom:calc(58px + env(safe-area-inset-bottom)) !important;left:8px !important;width:calc(100vw - 16px) !important;max-width:none !important;flex-direction:row;align-items:stretch}
+  .pubg-map-mini{flex:1;height:52px}
+  .pubg-start-btn{width:132px !important;flex:0 0 132px}
 }
 </style>
 </head>
@@ -268,7 +277,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <button class="pill-btn" id="bhour" title="وقت الانطلاق"><svg><use href="#ic-clock"/></svg> <span class="btn-txt" id="hourTxt">15:30</span></button>
       <button class="pill-btn" id="btnWeather" title="تغيير الأجواء"><svg><use href="#ic-sun"/></svg></button>
       <button class="pill-btn" id="btnWilaya58" title="ترتيب 58 ولاية"><svg><use href="#ic-trophy"/></svg></button>
-      <a class="pill-btn" href="/admin/" title="لوحة التحكم"><svg><use href="#ic-shield"/></svg></a>
+      <a class="pill-btn" id="btnAdminLink" href="/admin/" title="لوحة التحكم" style="display:none"><svg><use href="#ic-shield"/></svg></a>
       <a class="pill-btn" href="/" title="خروج"><svg><use href="#ic-close"/></svg></a>
     </div>
   </div>
@@ -369,17 +378,20 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 <nav class="pubg-dock interactive">
   <div class="pubg-dock-nav">
     <button class="dock-btn" id="dockCars" title="المركبات"><svg><use href="#ic-car"/></svg> <span class="btn-txt">المركبات</span></button>
-    <button class="dock-btn" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">ورشة العمل</span></button>
     <button class="dock-btn" id="dockMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
-    <button class="dock-btn" id="dockMat" title="الماتريكييل"><svg><use href="#ic-card"/></svg> <span class="btn-txt">الماتريكييل</span></button>
-    <button class="dock-btn" id="dockCoop" title="دعوة صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
-    <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
-    <button class="dock-btn" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
-    <button class="dock-btn" id="btnCousin" title="ولد العم / الراكب"><svg><use href="#ic-user"/></svg> <span class="btn-txt" id="cousinTxt">خالد</span></button>
-    <button class="dock-btn" id="btnKlax" title="كلاكسونك"><svg><use href="#ic-horn"/></svg> <span class="btn-txt">كلاكسون</span></button>
-    <button class="dock-btn" id="btnDuel" title="تحدّي بكود"><svg><use href="#ic-swords"/></svg> <span class="btn-txt">تحدّي</span></button>
-    <button class="dock-btn" id="btnSets" title="الإعدادات"><svg><use href="#ic-gear"/></svg> <span class="btn-txt">إعدادات</span></button>
-    <button class="dock-btn" id="btnCredits" title="الحقوق"><svg><use href="#ic-info"/></svg> <span class="btn-txt">الحقوق</span></button>
+    <button class="dock-btn" id="dockStore" title="المتجر"><svg><use href="#ic-trophy"/></svg> <span class="btn-txt">المتجر</span></button>
+    <button class="dock-btn" id="dockFriends" title="الأصدقاء"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">الأصدقاء</span></button>
+    <button class="dock-btn" id="dockAccount" title="حسابي"><svg><use href="#ic-user"/></svg> <span class="btn-txt">حسابي</span></button>
+    <button class="dock-btn portrait-hide" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">ورشة العمل</span></button>
+    <button class="dock-btn portrait-hide" id="dockMat" title="الماتريكييل"><svg><use href="#ic-card"/></svg> <span class="btn-txt">الماتريكييل</span></button>
+    <button class="dock-btn portrait-hide" id="dockCoop" title="دعوة صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
+    <button class="dock-btn portrait-hide" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
+    <button class="dock-btn portrait-hide" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
+    <button class="dock-btn portrait-hide" id="btnCousin" title="ولد العم / الراكب"><svg><use href="#ic-user"/></svg> <span class="btn-txt" id="cousinTxt">خالد</span></button>
+    <button class="dock-btn portrait-hide" id="btnKlax" title="كلاكسونك"><svg><use href="#ic-horn"/></svg> <span class="btn-txt">كلاكسون</span></button>
+    <button class="dock-btn portrait-hide" id="btnDuel" title="تحدّي بكود"><svg><use href="#ic-swords"/></svg> <span class="btn-txt">تحدّي</span></button>
+    <button class="dock-btn portrait-hide" id="btnSets" title="الإعدادات"><svg><use href="#ic-gear"/></svg> <span class="btn-txt">إعدادات</span></button>
+    <button class="dock-btn portrait-hide" id="btnCredits" title="الحقوق"><svg><use href="#ic-info"/></svg> <span class="btn-txt">الحقوق</span></button>
   </div>
   <span class="btn-txt" style="font-size:11px;color:var(--dim);margin-inline-start:auto" id="dockStatusTxt">جاهز</span>
 </nav>

@@ -82,6 +82,12 @@
   }
 
   function updateTopButton() {
+    const adminBtn = document.getElementById('btnAdminLink');
+    const adminRoles = new Set(['owner', 'admin', 'moderator', 'support', 'content_editor', 'shop_manager']);
+    if (adminBtn) {
+      const role = currentProfile?.profile?.roleSlug;
+      adminBtn.style.display = role && adminRoles.has(role) ? 'inline-flex' : 'none';
+    }
     const btn = document.getElementById('btnAccount');
     if (!btn) return;
     const lbl = btn.querySelector('.btn-txt');

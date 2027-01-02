@@ -154,7 +154,9 @@
   window.addEventListener('DOMContentLoaded', () => {
     ensureXpBar();
     const btn = document.getElementById('btnStore');
+    const dockBtn = document.getElementById('dockStore');
     if (btn) btn.onclick = () => window.BLFShop.open();
+    if (dockBtn) dockBtn.onclick = () => window.BLFShop.open();
     setTimeout(() => {
       const p = window.BLFAuth?.getProfile?.()?.profile;
       if (p) updateXpBar(p);
