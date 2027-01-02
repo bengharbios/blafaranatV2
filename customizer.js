@@ -230,8 +230,11 @@
     style.textContent = CSS;
     document.head.append(style);
 
-    // صفحات الولايات: نفس الأزرار العائمة
-    if (yem) { buildDock(langTarget); return; }
+    // صفحات اللعبة والكراج وشاشة التحميل الرئيسية لا تحتاج شريط التنقل العلوي المزعج
+    if (yem || path === '/' || path === '/garage') {
+      if (yem) buildDock(langTarget);
+      return;
+    }
 
     // البوابة: شريط علوي كامل
     const MAX_INLINE = 4;
