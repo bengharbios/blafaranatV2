@@ -1868,10 +1868,12 @@ async function loadConfig(){
 }
 
 function getLaunchHref() {
-  if (!sel || !route) return '#';
-  let href = route.href || '#';
-  if (!isYeRoute(route)) {
-    const carParam = sel.i > 18 ? 18 : sel.i;
+  const qMap = new URLSearchParams(location.search).get('map') || 'n11';
+  const rObj = route || routes.find(r => r.id === qMap) || { href: `/game/?map=${encodeURIComponent(qMap)}`, group: 'dz' };
+  let href = (rObj.href && rObj.href !== '#') ? rObj.href : `/game/?map=${encodeURIComponent(qMap)}`;
+  if (!isYeRoute(rObj)) {
+    const carIdx = sel ? sel.i : 0;
+    const carParam = carIdx > 18 ? 18 : carIdx;
     href += (href.includes('?') ? '&' : '?') + 'car=' + carParam;
   }
   return href;
@@ -2346,19 +2348,8 @@ $('coopStartTogetherBtn').onclick = () => {
   startCoopCountdown();
 };
 
-// Auto-join if opened via Friend Invite Link (?coop=...&map=...)
+// Auto-join handled after loadConfig() + restore() so routes & vehicle are ready first
 const initParams = new URLSearchParams(location.search);
-if (initParams.get('coop')) {
-  setTimeout(() => {
-    const mapParam = initParams.get('map');
-    if (mapParam) {
-      const ix = routes.findIndex(r => r.id === mapParam);
-      if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();
-    }
-    connectCoopRoom(initParams.get('coop'), 'guest');
-    toast('🤝 انضممت للمستودع الثنائي — اختر سيارتك ثم اضغط «استعداد»');
-  }, 500);
-}
 
 $('breset').onclick=()=>{ if(!sel)return; paint=null; roof='none'; saveCarLook(sel.id, null, 'none'); pickCar(sel, true); toast('↺ تم استعادة الإعدادات الافتراضية'); };
 
@@ -2471,6 +2462,19 @@ loadConfig().then(()=>{
   renderSwatches();
   restore();
   generateGlbThumbnails();
+  if (initParams.get('coop')) {
+    const mapParam = initParams.get('map');
+    if (mapParam) {
+      const ix = routes.findIndex(r => r.id === mapParam);
+      if (ix >= 0) {
+        route = routes[ix];
+        $('maps').querySelectorAll('.map-tile').forEach((x, idx) => x.classList.toggle('on', idx === ix));
+        refreshLaunch(); saveSel();
+      }
+    }
+    connectCoopRoom(initParams.get('coop'), 'guest');
+    toast('🤝 انضممت للمستودع الثنائي — اختر سيارتك ثم اضغط «استعداد»');
+  }
 });
 
 /* ===== Old Garage Missing Features: Cousin, Klaxon, Duel, Settings, Credits ===== */
