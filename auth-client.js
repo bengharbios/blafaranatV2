@@ -201,7 +201,7 @@
           });
           await refreshAuth();
           renderAuthTab();
-          window.toast?.('✓ تم حفظ الملف الشخصي');
+          window.__blfToast?.('✓ تم حفظ الملف الشخصي');
         } catch (err) {
           alert(err.message);
         }
@@ -262,7 +262,7 @@
           });
           await refreshAuth();
           renderAuthTab();
-          window.toast?.('✓ تم تسجيل الدخول بنجاح');
+          window.__blfToast?.('✓ تم تسجيل الدخول بنجاح');
         } catch (err) {
           alert(err.message);
         }
@@ -279,7 +279,7 @@
           });
           await refreshAuth();
           renderAuthTab();
-          window.toast?.('✓ تم إنشاء الحساب وتخصيص معرّفك التسلسلي!');
+          window.__blfToast?.('✓ تم إنشاء الحساب وتخصيص معرّفك التسلسلي!');
         } catch (err) {
           alert(err.message);
         }
@@ -292,7 +292,7 @@
             method: 'POST',
             body: JSON.stringify({ email, redirectTo: location.href }),
           });
-          window.toast?.('📧 تم إرسال رابط استعادة كلمة المرور');
+          window.__blfToast?.('📧 تم إرسال رابط استعادة كلمة المرور');
         } catch (err) {
           alert(err.message);
         }

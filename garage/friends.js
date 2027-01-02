@@ -59,7 +59,7 @@
         b.onclick = async () => {
           try {
             await api('/api/friends', { method: 'POST', body: JSON.stringify({ action: 'request', targetPublicId: Number(b.dataset.pid) }) });
-            window.toast?.('✓ تم إرسال طلب الصداقة');
+            window.__blfToast?.('✓ تم إرسال طلب الصداقة');
             loadFriends();
           } catch (err) {
             alert(err.message);
@@ -124,7 +124,7 @@
               method: 'POST',
               body: JSON.stringify({ action: 'send', toPublicId: Number(b.dataset.pid), roomCode, mapId: 'n11' }),
             });
-            window.toast?.('📨 تم إرسال الدعوة (صالحة 60 ثانية)');
+            window.__blfToast?.('📨 تم إرسال الدعوة (صالحة 60 ثانية)');
           } catch (err) {
             alert(err.message);
           }
@@ -156,7 +156,7 @@
   window.BLFFriends = {
     open() {
       if (!window.BLFAuth?.getProfile?.()) {
-        window.toast?.('🔒 ميزة الأصدقاء تتطلب تسجيل الدخول');
+        window.__blfToast?.('🔒 ميزة الأصدقاء تتطلب تسجيل الدخول');
         window.BLFAuth?.openModal?.();
         return;
       }

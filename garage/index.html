@@ -1570,6 +1570,7 @@ window.addEventListener('resize', () => {
 
 /* ===== UI & State Logic ===== */
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400);}
+window.__blfToast = toast;
 function readSel(){try{return JSON.parse(localStorage.getItem('__blf_sel')||'null')}catch{return null}}
 function saveSel(){try{localStorage.setItem('__blf_sel',JSON.stringify({car:sel&&sel.i,route:route&&route.id,paint,roof}))}catch{}}
 function applySaves(){
@@ -2189,7 +2190,9 @@ function connectCoopRoom(code, role) {
   });
 
   window.BLFCoop.onMessage((msg) => {
-    if (msg.type === 'lobby' || msg.type === 'ready') {
+    if (msg.type === 'hello') {
+      sendLobbyState();
+    } else if (msg.type === 'lobby' || msg.type === 'ready') {
       window.__coopFriendReady = Boolean(msg.ready);
       const st = $('coopLobbyStatus');
       st.textContent = msg.ready
@@ -2227,6 +2230,14 @@ function connectCoopRoom(code, role) {
       startCoopCountdown();
     }
   });
+
+  const lobbyInterval = setInterval(() => {
+    if (!window.__coopModeActive || window.__coopActiveRoom !== code) {
+      clearInterval(lobbyInterval);
+      return;
+    }
+    sendLobbyState();
+  }, 2500);
 }
 
 async function enterCoopGarage() {
