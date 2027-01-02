@@ -86,14 +86,33 @@
   function updateTopButton() {
     const adminBtn = document.getElementById('btnAdminLink');
     const adminRoles = new Set(['owner', 'admin', 'moderator', 'support', 'content_editor', 'shop_manager']);
+    const isLoggedIn = Boolean(currentProfile?.profile);
     if (adminBtn) {
       const role = currentProfile?.profile?.roleSlug;
       adminBtn.style.display = role && adminRoles.has(role) ? 'inline-flex' : 'none';
     }
+    // Visual lock indicator on features restricted for Guests
+    ['btnCoop', 'dockFriends', 'btnWilaya58'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.opacity = isLoggedIn ? '' : '0.52';
+      if (!isLoggedIn && !el.dataset.origTitle) el.dataset.origTitle = el.title || '';
+      el.title = isLoggedIn ? (el.dataset.origTitle || '') : '🔒 يتطلب تسجيل الدخول';
+    });
+    const xpLvl = document.getElementById('xpLvlTxt');
+    const xpFill = document.getElementById('xpBarFill');
+    if (xpLvl && !isLoggedIn) {
+      xpLvl.textContent = 'زائر 🔒';
+      if (xpFill) xpFill.style.width = '0%';
+    } else if (isLoggedIn) {
+      window.BLFShop?.updateXpBar?.(currentProfile.profile);
+    }
+    window.__blfRenderStrip?.();
+
     const btn = document.getElementById('dockAccount') || document.getElementById('btnAccount');
     if (!btn) return;
     const lbl = btn.querySelector('.btn-txt');
-    if (currentProfile?.profile) {
+    if (isLoggedIn) {
       const p = currentProfile.profile;
       if (lbl) lbl.textContent = `${p.displayName} · #${p.publicId}`;
       btn.title = `المعرف: ${p.publicId} | المستوى: ${p.level}`;

@@ -1622,6 +1622,7 @@ function updateStatsUI(v) {
 
 function renderStrip(){
   const favs = getFavs();
+  const isGuest = !window.BLFAuth?.getProfile?.();
   const q = searchQ.trim().toLowerCase();
   const list = ALL.filter(v => {
     if (activeTab === 'dz' && v.i >= 19) return false;
@@ -1630,16 +1631,29 @@ function renderStrip(){
     if (q && !v.n.toLowerCase().includes(q) && !v.en.toLowerCase().includes(q)) return false;
     return true;
   });
-  $('strip').innerHTML = list.length ? list.map(v=>`
-    <button class="carbtn ${sel && sel.i===v.i ? 'on' : ''}" data-i="${v.i}">
-      <div class="thumb-wrap"><img src="${thumbCache.get(v.i) || staticThumb(v)}" alt="${esc(v.n)}" loading="eager" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 52%22%3E%3Ctext x=%2250%22 y=%2234%22 font-size=%2228%22 text-anchor=%22middle%22%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E'"></div>
+  $('strip').innerHTML = list.length ? list.map(v => {
+    const locked = isGuest && v.i > 2;
+    return `
+    <button class="carbtn ${sel && sel.i===v.i ? 'on' : ''}" data-i="${v.i}" style="${locked ? 'opacity:0.58;' : ''}">
+      <div class="thumb-wrap" style="position:relative;">
+        <img src="${thumbCache.get(v.i) || staticThumb(v)}" alt="${esc(v.n)}" loading="eager" decoding="async" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 52%22%3E%3Ctext x=%2250%22 y=%2234%22 font-size=%2228%22 text-anchor=%22middle%22%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E'">
+        ${locked ? '<span style="position:absolute;top:4px;left:4px;background:rgba(10,16,24,.88);border:1px solid #facc15;border-radius:6px;padding:1px 5px;font-size:10px;">🔒</span>' : ''}
+      </div>
       <span class="nm">${esc(v.n)}</span>
-    </button>`).join('') : '<div style="padding:18px;color:var(--dim);font-size:13px;">لا توجد مركبات مطابقة</div>';
+    </button>`;
+  }).join('') : '<div style="padding:18px;color:var(--dim);font-size:13px;">لا توجد مركبات مطابقة</div>';
   $('strip').querySelectorAll('.carbtn').forEach(b=>b.onclick=()=>{
-    pickCar(ALL.find(v=>v.i===+b.dataset.i), false);
+    const carObj = ALL.find(v=>v.i===+b.dataset.i);
+    if (isGuest && carObj && carObj.i > 2) {
+      toast('🔒 سجّل الدخول لفتح جميع المركبات الـ 27');
+      window.BLFAuth?.openModal?.();
+      return;
+    }
+    pickCar(carObj, false);
     b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   });
 }
+window.__blfRenderStrip = renderStrip;
 
 $('stripSearch').addEventListener('input', e => {
   searchQ = e.target.value;
