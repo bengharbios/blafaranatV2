@@ -1808,8 +1808,10 @@ function launchMapNow() {
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
   let href = getLaunchHref();
   if (window.__coopActiveRoom) {
-    href += (href.includes('?') ? '&' : '?') + `coop=${window.__coopActiveRoom}&role=${window.__coopRole || 'host'}`;
-    window.BLFCoop?.saveSession(window.__coopActiveRoom, window.__coopRole || 'host', route?.id, sel?.n);
+    const ts = window.__coopLinkTs || Date.now();
+    href += (href.includes('?') ? '&' : '?') + `coop=${window.__coopActiveRoom}&role=${window.__coopRole || 'host'}&t=${ts}`;
+    const pName = ($('coopMyName')?.value?.trim()) || (window.__coopRole === 'host' ? 'المضيف' : 'صديقك');
+    window.BLFCoop?.saveSession(window.__coopActiveRoom, window.__coopRole || 'host', route?.id, sel?.n, { playerName: pName, paint });
   }
   window.location.href = href;
 }
@@ -1995,8 +1997,9 @@ function updateCoopLink() {
   const code = ($('coopRoomInput').value || genRoomCode()).toUpperCase();
   $('coopRoomInput').value = code;
   window.__coopActiveRoom = code;
+  if (!window.__coopLinkTs) window.__coopLinkTs = Date.now();
   const mapId = route ? route.id : 'n11';
-  const link = `${location.origin}/garage/?coop=${code}&map=${encodeURIComponent(mapId)}`;
+  const link = `${location.origin}/garage/?coop=${code}&map=${encodeURIComponent(mapId)}&t=${window.__coopLinkTs}`;
   $('coopLinkInput').value = link;
   $('coopRoleInfo').innerHTML = window.__coopRole === 'guest'
     ? `تمت دعوتك إلى الخريطة: <b style="color:#facc15">${route ? route.title : mapId}</b> — اختر سيارتك واضغط «استعداد»`
