@@ -361,8 +361,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <div class="lbl">
     <div class="strip-tools">
       <input class="strip-search" id="stripSearch" type="search" placeholder="ابحث عن مركبة..." />
-      <button class="strip-tab on" data-tab="all">الكل (27)</button>
-      <button class="strip-tab" data-tab="dz">العاصمة (19)</button>
+      <button class="strip-tab on" data-tab="all">الكل (28)</button>
+      <button class="strip-tab" data-tab="dz">العاصمة (20)</button>
       <button class="strip-tab" data-tab="ye">الولايات (8)</button>
       <button class="strip-tab" data-tab="fav">المفضلة</button>
     </div>
@@ -1628,8 +1628,9 @@ function renderStrip(){
   const isGuest = !window.BLFAuth?.getProfile?.();
   const q = searchQ.trim().toLowerCase();
   const list = ALL.filter(v => {
-    if (activeTab === 'dz' && v.i >= 19) return false;
-    if (activeTab === 'ye' && v.i < 19) return false;
+    const isYeCar = v.i >= 19 && v.i <= 26;
+    if (activeTab === 'dz' && isYeCar) return false;
+    if (activeTab === 'ye' && !isYeCar) return false;
     if (activeTab === 'fav' && !favs.includes(v.id)) return false;
     if (q && !v.n.toLowerCase().includes(q) && !v.en.toLowerCase().includes(q)) return false;
     return true;
@@ -1683,11 +1684,12 @@ $('bfav').onclick = () => {
 };
 
 function pickCar(v, keepLooks){
-  sel={...v,kind:v.i>=19?'ye':'dz'};sel.cls=v.cls;
+  const isYeCar = v.i >= 19 && v.i <= 26;
+  sel={...v,kind:isYeCar?'ye':'dz'};sel.cls=v.cls;
   const savedLook = getAllLooks()[v.id];
   if(!keepLooks){
     roof = savedLook ? (savedLook.roof || 'none') : 'none';
-    if(v.i >= 19){
+    if(isYeCar){
       paint = savedLook ? (savedLook.paint ?? null) : null;
     } else {
       /* سيارات الكراج: اللون من متجر المحرك (فهرس في لوحة السيارة نفسها) */
