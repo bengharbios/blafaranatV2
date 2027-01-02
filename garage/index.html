@@ -1727,12 +1727,12 @@ function pickCar(v, keepLooks){
 }
 
 function activePalette(){
-  if(!sel || sel.i >= 19) return PAINTS.filter(p => p.v != null);  /* الولايات: اللوحة العامة (بدون خانة الأصلي الفارغة) */
+  if(!sel || sel.kind === 'ye') return PAINTS.filter(p => p.v != null);  /* الولايات: اللوحة العامة (بدون خانة الأصلي الفارغة) */
   const names = ENGINE_PAINTS[sel.id] || [];           /* سيارات الكراج: لوحة المحرك الحقيقية */
   return names.map(n => ({n: M_ENG[n][1], v: M_ENG[n][0], key: n}));
 }
 function renderSwatches(){
-  const isYe = !sel || sel.i >= 19;
+  const isYe = !sel || sel.kind === 'ye';
   const pal = activePalette();
   let html = (isYe ? `<button class="sw none" data-v="orig" title="الأصلي">↺</button>` : ``) +
     pal.map(p => `<button class="sw" data-v="${p.v}" title="${esc(p.n)}" style="background:#${p.v.toString(16).padStart(6,'0')}"></button>`).join('');
@@ -1788,7 +1788,7 @@ $('upSusp').onclick = () => buyUpgrade('susp', 1000, 'التعليق الريا�
 /* خصائص كراج اللعبة المنقولة: فيلم الزجاج والزينون من متجر المحرك نفسه */
 function buyCarFlag(key, cost, label){
   if(!sel) return;
-  if(sel.i>=19){ toast('🔧 '+label+' متاح لسيارات الكراج في العاصمة ووهران'); return; }
+  if(sel.kind === 'ye'){ toast('🔧 '+label+' متاح لسيارات الكراج في العاصمة ووهران'); return; }
   if(getCarState(sel.id)[key]){ toast('✓ '+label+' مركّب مسبقاً'); return; }
   const purse=getPurse(); if(purse<cost){ toast('⚠️ رصيدك غير كافٍ ('+cost+' دج)'); return; }
   setPurse(purse-cost); setCarState(sel.id, {[key]: true}); updateStatsUI(sel);
