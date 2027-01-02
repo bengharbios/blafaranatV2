@@ -1,1 +1,7 @@
 core
+node_modules/
+.env
+.env.*
+.vercel/
+dist/
+*.log

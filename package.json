@@ -1,0 +1,24 @@
+{
+  "name": "blafaranat-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "@vercel/blob": "^0.27.0",
+    "better-auth": "^1.1.0",
+    "drizzle-orm": "^0.45.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@vercel/node": "^4.0.0",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^5.7.0"
+  }
+}
