@@ -1208,7 +1208,7 @@ function enhanceCarMaterials(root, collectGlobals = true) {
           cloned.side = THREE.DoubleSide;
         } else {
           cloned.side = THREE.DoubleSide;
-          if (collectGlobals && (mn.includes('paint') || mn.includes('body') || mn.includes('carpaint') || (cloned.metalness > 0.3 && cloned.roughness < 0.5 && !mn.includes('wheel') && !mn.includes('chrome')))) {
+          if (collectGlobals && (mn.includes('paint') || mn.includes('body') || mn.includes('carpaint') || (cloned.metalness > 0.3 && cloned.roughness < 0.5 && !mn.includes('wheel') && !mn.includes('rim') && !mn.includes('tire') && !mn.includes('chrome') && !mn.includes('glass')))) {
             paintMaterials.push({ mat: cloned, origColor: cloned.color.clone() });
           }
         }
@@ -1901,13 +1901,25 @@ function makeNameBadgeSprite(name, ready) {
   return spr;
 }
 
-async function loadFriend3DVehicle(carId, friendName, ready) {
+async function loadFriend3DVehicle(carId, friendName, ready, friendPaint) {
   const v = ALL.find(x => x.id === carId) || ALL[1];
   try {
     const gltf = await getLoadedGltf(v.glb);
     if (friendCarGroup) scene.remove(friendCarGroup);
     const root = gltf.scene.clone(true);
     enhanceCarMaterials(root, false);
+    if (friendPaint != null) {
+      root.traverse(o => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(m => {
+          const mn = (m.name || o.name || '').toLowerCase();
+          if (m.color && (mn.includes('paint') || mn.includes('body') || mn.includes('carpaint') || (m.metalness > 0.3 && m.roughness < 0.5 && !mn.includes('wheel') && !mn.includes('rim') && !mn.includes('tire') && !mn.includes('chrome') && !mn.includes('glass')))) {
+            m.color.setHex(friendPaint);
+          }
+        });
+      });
+    }
     const box = new THREE.Box3().setFromObject(root);
     const size = new THREE.Vector3();
     box.getSize(size);
@@ -2008,6 +2020,7 @@ function connectCoopRoom(code, role) {
       type: 'lobby',
       carId: sel?.id,
       carName: sel?.n,
+      paint: paint,
       playerName: $('coopMyName').value.trim() || (role === 'host' ? 'المضيف' : 'صديقك'),
       ready: role === 'host' ? true : window.__coopMyReady,
       mapId: route?.id,
@@ -2038,7 +2051,7 @@ function connectCoopRoom(code, role) {
         : `🟡 ${msg.playerName || 'صديقك'} (${msg.carName || ''}) انضم — في انتظار استعداده`;
       st.style.color = msg.ready ? '#55e6c2' : '#facc15';
       const friendIsLeader = window.__coopLeader !== window.__coopRole;
-      loadFriend3DVehicle(msg.carId, (friendIsLeader ? '★ ' : '') + (msg.playerName || 'صديقك'), Boolean(msg.ready));
+      loadFriend3DVehicle(msg.carId, (friendIsLeader ? '★ ' : '') + (msg.playerName || 'صديقك'), Boolean(msg.ready), msg.paint);
       if (msg.mapId && window.__coopLeader !== window.__coopRole && route?.id !== msg.mapId) {
         const ix = routes.findIndex(r => r.id === msg.mapId);
         if (ix >= 0) $('maps').querySelectorAll('.map-tile')[ix]?.click();

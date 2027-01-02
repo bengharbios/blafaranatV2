@@ -119,10 +119,19 @@
 
     const maybeEnter = (g) => {
       let want = false;
+      const isCoop = Boolean(q.get('coop'));
       if (sessionStorage.getItem('blf_autostart') === '1') { sessionStorage.removeItem('blf_autostart'); want = true; }
-      if (window.__blfUnified()) want = true;
+      if (isCoop || window.__blfUnified()) want = true;
       if (!want) return;
-      try { g.action('enter'); } catch {}
+      try {
+        g.eager = true;
+        if (isCoop && typeof g.drive === 'function') {
+          if (g.sky && typeof g.closeSky === 'function') g.closeSky();
+          g.drive();
+          return;
+        }
+        g.action('enter');
+      } catch {}
     };
 
     let tries = 0;
