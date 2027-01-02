@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>محرر المحتوى ثلاثي الأبعاد | BlaFranat 3D Studio</title>
+  <style>
+    body{margin:0;overflow:hidden;background:#0b121b;color:#f1f5f9;font-family:Cairo,system-ui,sans-serif;display:flex;height:100vh}
+    aside{width:320px;background:#121d2b;border-inline-end:1px solid #26394f;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;z-index:10}
+    main{flex:1;position:relative}
+    canvas{width:100%;height:100%;display:block}
+    h3{margin:0;color:#efb84c;font-size:15px}
+    label{font-size:11.5px;color:#94a3b8;display:block;margin-bottom:2px}
+    input,select,button{width:100%;background:#0c1520;border:1px solid #2a3e55;border-radius:8px;padding:6px 8px;color:#f1f5f9;font:700 12px Cairo,sans-serif}
+    button.btn{background:#efb84c;color:#111827;border:none;cursor:pointer}
+    .row{display:flex;gap:6px}
+    .badge{font-size:11px;background:#1a293a;padding:5px 8px;border-radius:8px;color:#cbd5e1}
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "/garage/vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <aside>
+    <div class="row" style="align-items:center;">
+      <h3 style="flex:1">🎨 محرر 3D</h3>
+      <a href="/admin/" style="color:#efb84c;text-decoration:none;font-size:12px;">← اللوحة</a>
+    </div>
+    <div class="badge" id="meshStats">المجسم: — | المضلعات: 0</div>
+
+    <div>
+      <label>تحميل مجسم من اللعبة</label>
+      <select id="modelPick">
+        <option value="/game/models/cars/golf75r.glb">غولف 7.5 R</option>
+        <option value="/game/models/cars/real/leon-fr.glb">ليون FR</option>
+        <option value="/game/models/cars/yem-hilux.glb">غمارتين</option>
+      </select>
+    </div>
+
+    <div>
+      <label>رفع GLB أو Texture إلى Vercel Blob</label>
+      <input type="file" id="blobFileInput" accept=".glb,.gltf,.png,.jpg,.jpeg,.webp" />
+    </div>
+
+    <div class="row">
+      <button id="modeMove">تحريك</button>
+      <button id="modeRot">تدوير</button>
+      <button id="modeScale">تحجيم</button>
+    </div>
+
+    <div class="row">
+      <button id="btnUndo">↩ تراجع</button>
+      <button id="btnRedo">↪ إعادة</button>
+      <button id="btnHideMesh">إخفاء/إظهار</button>
+    </div>
+
+    <div>
+      <label>لون العنصر المحدد</label>
+      <input type="color" id="meshColor" value="#3b82f6" />
+    </div>
+
+    <div>
+      <label>كتابة نص / شعار عربي داخل المشهد</label>
+      <div class="row">
+        <input id="text3dInput" placeholder="بلا فرانات 🇩🇿" />
+        <button id="addText3dBtn" class="btn" style="width:auto;padding:6px 12px;">إضافة</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="saveDraftBtn">حفظ مسودة</button>
+      <button id="publishSceneBtn" class="btn">نشر التعديلات</button>
+    </div>
+    <div class="badge" id="edStatus">جاهز</div>
+  </aside>
+  <main><canvas id="edCanvas"></canvas></main>
+  <script type="module" src="/admin/editor3d.js"></script>
+</body>
+</html>

@@ -262,6 +262,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill"><svg><use href="#ic-coin"/></svg> <span id="purseVal">5 000</span></div>
       <button class="pill-btn" id="btnAccount" title="حسابي"><svg><use href="#ic-user"/></svg> <span class="btn-txt">حسابي</span></button>
+      <button class="pill-btn" id="btnStore" title="المتجر والاشتراكات"><svg><use href="#ic-trophy"/></svg> <span class="btn-txt">المتجر</span></button>
+      <button class="pill-btn" id="btnFriends" title="الأصدقاء"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">الأصدقاء</span></button>
       <button class="pill-btn" id="btnCoop" title="لعب مع صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
       <button class="pill-btn" id="bhour" title="وقت الانطلاق"><svg><use href="#ic-clock"/></svg> <span class="btn-txt" id="hourTxt">15:30</span></button>
       <button class="pill-btn" id="btnWeather" title="تغيير الأجواء"><svg><use href="#ic-sun"/></svg></button>
@@ -2507,7 +2509,10 @@ $('btnCredits').onclick = () => $('creditsModal').showModal();
   if(p==='showroom' && window.top===window.self) location.replace('/play');
 }catch{}})();
 </script>
+<script defer src="/lib/i18n-client.js"></script>
 <script defer src="/auth-client.js"></script>
+<script defer src="/garage/shop-xp.js"></script>
+<script defer src="/garage/friends.js"></script>
 <script defer src="/customizer.js"></script>
 <script defer src="/coop-sync.js"></script>
 </body>
