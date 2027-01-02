@@ -258,6 +258,7 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <symbol id="ic-passenger" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></symbol>
   <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
   <symbol id="ic-linkcoop" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="ic-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
 </svg>
 <div class="hud-layer">
   <div class="topbar interactive">
@@ -371,26 +372,24 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
 </div>
 
 <div id="dockMoreMenu" class="card-glass interactive drawer-hidden" style="position:fixed;bottom:56px;inset-inline-end:12px;z-index:35;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:248px;">
-  <button class="dock-btn" id="dockMat" title="الماتريكييل" style="justify-content:flex-start;"><svg><use href="#ic-card"/></svg> <span>الماتريكييل</span></button>
   <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج" style="justify-content:flex-start;"><svg><use href="#ic-fuel"/></svg> <span>بنزين</span></button>
   <button class="dock-btn" id="btnRepair" title="صيانة 400 دج" style="justify-content:flex-start;"><svg><use href="#ic-repair"/></svg> <span>صيانة</span></button>
   <button class="dock-btn" id="btnCousin" title="ولد العم / الراكب" style="justify-content:flex-start;"><svg><use href="#ic-passenger"/></svg> <span id="cousinTxt">خالد</span></button>
   <button class="dock-btn" id="btnKlax" title="كلاكسونك" style="justify-content:flex-start;"><svg><use href="#ic-horn"/></svg> <span>كلاكسون</span></button>
   <button class="dock-btn" id="btnDuel" title="تحدّي بكود" style="justify-content:flex-start;"><svg><use href="#ic-swords"/></svg> <span>تحدّي</span></button>
   <button class="dock-btn" id="btnSets" title="الإعدادات" style="justify-content:flex-start;"><svg><use href="#ic-gear"/></svg> <span>الإعدادات</span></button>
-  <button class="dock-btn" id="btnGuideInfo" title="الدليل والأسئلة" style="justify-content:flex-start;"><svg><use href="#ic-map"/></svg> <span>الدليل</span></button>
+  <button class="dock-btn" id="btnGuideInfo" title="الدليل والأسئلة" style="justify-content:flex-start;"><svg><use href="#ic-book"/></svg> <span>الدليل</span></button>
   <button class="dock-btn" id="btnCredits" title="الحقوق" style="justify-content:flex-start;"><svg><use href="#ic-info"/></svg> <span>الحقوق</span></button>
 </div>
 
-<!-- PUBG Bottom Dock Bar (Clean, Distinct Icons Only) -->
+<!-- PUBG Bottom Dock Bar (Zero Duplicate Icons) -->
 <nav class="pubg-dock interactive">
   <div class="pubg-dock-nav">
     <button class="dock-btn" id="dockCars" title="المركبات"><svg><use href="#ic-car"/></svg> <span class="btn-txt">المركبات</span></button>
-    <button class="dock-btn" id="dockMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
+    <button class="dock-btn" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">الورشة</span></button>
     <button class="dock-btn" id="dockStore" title="المتجر"><svg><use href="#ic-shop"/></svg> <span class="btn-txt">المتجر</span></button>
     <button class="dock-btn" id="dockFriends" title="الأصدقاء"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">الأصدقاء</span></button>
     <button class="dock-btn" id="dockAccount" title="حسابي"><svg><use href="#ic-user"/></svg> <span class="btn-txt">حسابي</span></button>
-    <button class="dock-btn portrait-hide" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">الورشة</span></button>
     <button class="dock-btn portrait-hide" id="dockMoreBtn" title="أدوات إضافية"><svg><use href="#ic-more"/></svg> <span class="btn-txt">المزيد</span></button>
   </div>
   <span class="btn-txt" style="font-size:11px;color:var(--dim);margin-inline-start:auto" id="dockStatusTxt">جاهز</span>
@@ -1911,8 +1910,7 @@ function toggleDrawer(which) {
 }
 $('dockCars').onclick = () => toggleDrawer('cars');
 $('dockShop').onclick = () => toggleDrawer('shop');
-$('dockMaps').onclick = $('openMapsQuick').onclick = () => toggleDrawer('maps');
-$('dockMat').onclick = () => $('bmatricule').click();
+$('openMapsQuick').onclick = () => toggleDrawer('maps');
 
 $('golink').addEventListener('click',()=>{
   const iAmLeader = !window.__coopModeActive || window.__coopLeader === window.__coopRole;
