@@ -311,17 +311,30 @@ html[lang=en] #ui:not(.phone) :is(.maps b, .chips, .opts, .setrows) { text-align
 .phone .nav .primary { font-size: 16px; }
 .phone .count { font-size: 11px; }
 .desktop-volume {
-  display: flex; align-items: center; gap: 6px; pointer-events: auto; direction: ltr;
+  position: relative; display: flex; align-items: center; pointer-events: auto; direction: ltr;
   background: #101c2cc9; border: 1px solid #fff3; box-shadow: 0 5px 14px #0002;
-  border-radius: 28px; padding: 3px 12px 3px 4px; height: 42px;
+  border-radius: 50%; padding: 3px; height: 40px; width: 40px; justify-content: center;
 }
 #garage .desktop-volume { position: absolute; top: 19px; left: 210px; }
-.desktop-volume input { width: clamp(74px,8vw,112px); height: 28px; margin: 0; cursor: pointer; }
-.desktop-volume output { min-width: 36px; font-size: 12px; font-weight: 600; text-align: end; }
+.desktop-volume .vol-pop {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 95;
+  display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+  background: #0d171eed; border: 1px solid #ffffff2b; border-radius: 20px;
+  box-shadow: 0 8px 22px #0006; backdrop-filter: blur(10px);
+}
+.desktop-volume .vol-pop[hidden] { display: none; }
+.desktop-volume input { width: 96px; height: 26px; margin: 0; cursor: pointer; }
+.desktop-volume output { min-width: 34px; font-size: 12px; font-weight: 600; text-align: end; }
 #ui .desktop-volume button {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
   padding: 0; background: transparent; border: none;
 }
+.phone .mir {
+  display: block !important; width: 196px; height: 50px; top: 6px;
+  border-width: 3px; border-radius: 11px;
+}
+.phone #drive .desktop-volume { width: 34px; height: 34px; }
+.phone #drive .desktop-volume button { width: 28px; height: 28px; }
 #ui .desktop-volume button:hover { background: #ffffff20; }
 .desktop-volume svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .desktop-volume button:not(.muted) .cross, .desktop-volume .muted .waves { display: none; }

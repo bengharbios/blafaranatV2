@@ -49,25 +49,54 @@ export function controls(ui, game, preferences) {
   const drivingMute = ui.querySelector('#bmute');
   const pauseMute = ui.querySelector('#pause .more button');
 
-  // Keep a direct volume control in both desktop views, independent of the radio popover.
+  // Collapsible volume popover (opens below icon, auto-closes after 3s idle or outside click)
   const desktopLevels = [];
-  if (!ui.classList.contains('phone')) {
-    for (const parent of [ui.querySelector('#garage'), ui.querySelector('#drive .tr')]) {
-      const meter = document.createElement('div');
-      meter.className = 'desktop-volume';
-      meter.innerHTML = `
-        <button type="button" aria-label="Mute"></button>
+  for (const parent of [ui.querySelector('#garage'), ui.querySelector('#drive .tr')]) {
+    if (!parent) continue;
+    const meter = document.createElement('div');
+    meter.className = 'desktop-volume';
+    meter.innerHTML = `
+      <button type="button" aria-label="Volume" aria-expanded="false"></button>
+      <div class="vol-pop" hidden>
         <input type="range" aria-label="Volume" min="0" max="100">
-        <output></output>`;
-      const input = meter.querySelector('input');
-      input.oninput = () => hud.on.volume(Number(input.value) / 100);
-      input.onkeydown = event => event.stopPropagation();
-      const button = meter.querySelector('button');
-      button.append(toggle.querySelector('svg').cloneNode(true));
-      button.onclick = () => hud.on.mute();
-      desktopLevels.push({ button, input, output: meter.querySelector('output') });
-      parent.prepend(meter);
-    }
+        <output></output>
+      </div>`;
+    const pop = meter.querySelector('.vol-pop');
+    const input = meter.querySelector('input');
+    const button = meter.querySelector('button');
+    let autoTimer = null;
+    const bumpAutoClose = () => {
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => {
+        pop.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+      }, 3000);
+    };
+    input.oninput = () => {
+      hud.on.volume(Number(input.value) / 100);
+      bumpAutoClose();
+    };
+    input.onpointerdown = bumpAutoClose;
+    input.onkeydown = event => event.stopPropagation();
+    button.append(toggle.querySelector('svg').cloneNode(true));
+    button.onclick = (e) => {
+      e.stopPropagation();
+      pop.hidden = !pop.hidden;
+      button.setAttribute('aria-expanded', String(!pop.hidden));
+      if (!pop.hidden) bumpAutoClose();
+      else clearTimeout(autoTimer);
+    };
+    document.addEventListener('pointerdown', (e) => {
+      if (!pop.hidden && !meter.contains(e.target)) {
+        pop.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        clearTimeout(autoTimer);
+      }
+    });
+    desktopLevels.push({ button, input, output: meter.querySelector('output') });
+    parent.prepend(meter);
+  }
+  if (!ui.classList.contains('phone')) {
     toggle.textContent = '♫';
     toggle.setAttribute('aria-label', 'Audio settings');
   }

@@ -464,6 +464,7 @@
           local.v += (hc.v - local.v) * 0.5;
           local.lane = hc.lane;
           local.toLane = hc.lane;
+          if (typeof hc.color === 'number') local.color = hc.color;
         } else if (!local && typeof g.sim.place === 'function' && cars.length < (g.sim.maxCars || 46)) {
           g.sim.place(hc.kind, hc.lane, hc.s, hc.v, false, 'calm', 1);
           const added = cars[cars.length - 1];
@@ -471,6 +472,7 @@
             added.id = hc.id;
             added.x = hc.x;
             added.fromX = hc.x;
+            if (typeof hc.color === 'number') added.color = hc.color;
           }
         }
       }
@@ -565,7 +567,8 @@
         friendMesh.visible = false;
         friendMesh.traverse(o => {
           if (o.isMesh) {
-            o.renderOrder = -29;
+            if (!(o.layers.mask & 2)) o.layers.enable(3);
+            o.renderOrder = 0;
             o.frustumCulled = false;
           }
         });
@@ -653,6 +656,16 @@
           }
         }
       }
+
+      // 4. Enable live rearview mirror on phones (!g.glass) as well as desktop
+      if (!g.glass && g.mirror && !g.freeCam && g.view?.root) {
+        try {
+          g.mirror.measure();
+          g.traffic.onlyBehind(() => g.mirror.render(
+            g.renderer, g.scene, g.view.root.position.x, g.view.root.position.y, e => g.bendCamera(e)
+          ));
+        } catch {}
+      }
     }
     requestAnimationFrame(renderLoop);
   }
@@ -681,7 +694,7 @@
         payload.traffic = g.sim.cars
           .filter(c => Math.abs(c.s - snap.s) < 260)
           .slice(0, 24)
-          .map(c => ({ id: c.id, kind: c.kind, s: +c.s.toFixed(2), x: +c.x.toFixed(2), v: +c.v.toFixed(2), lane: c.lane }));
+          .map(c => ({ id: c.id, kind: c.kind, s: +c.s.toFixed(2), x: +c.x.toFixed(2), v: +c.v.toFixed(2), lane: c.lane, color: c.color }));
       }
       window.BLFCoop.send(payload);
       if (snap.state === 'crashed') {
