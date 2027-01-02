@@ -214,12 +214,12 @@
     const mir = document.querySelector('.mir');
     if (mir) {
       const r = mir.getBoundingClientRect();
-      if (r.height > 10 && r.bottom > 10) {
+      if (r.height > 10 && r.height < 140 && r.bottom > 10) {
         hud.style.top = `${Math.round(r.bottom + 5)}px`;
         return;
       }
     }
-    hud.style.top = window.innerWidth <= 960 ? '72px' : '110px';
+    hud.style.top = '10px';
   }
 
   // Shared Loss / Disconnect / Room-Full Modal
@@ -445,20 +445,6 @@
     }, 18000);
   }
 
-  let glassPatched = false;
-  function ensureMirrorEnabled(g) {
-    if (glassPatched || !g) return;
-    glassPatched = true;
-    try {
-      Object.defineProperty(g, 'glass', {
-        get() { return (this.state === 'driving' || this.state === 'paused') && !this.freeCam; },
-        configurable: true,
-      });
-      setTimeout(() => { try { g.mirror?.measure(); } catch {} }, 120);
-      window.addEventListener('resize', () => { try { g.mirror?.measure(); } catch {} });
-    } catch {}
-  }
-
   // 2. Guest traffic reconciliation helper (smooth, non-stuttering)
   function reconcileTrafficFromHost(g, hostCars, hostS) {
     try {
@@ -611,7 +597,6 @@
 
     if (g && g.state === 'driving') {
       ensurePauseExitButton();
-      ensureMirrorEnabled(g);
       positionHudBelowMirror();
 
       // Apply shared traffic seed once
