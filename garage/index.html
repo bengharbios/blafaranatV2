@@ -630,6 +630,7 @@ const DZ = [
  {i:16,id:'mg5',glb:'/game/models/cars/real/mg5.glb',n:'MG 5',en:'MG 5',s:'سيدان أنيقة · 1.5',mass:1330,top:185,br:72,hd:77,eng:'1.5 MPI · 4 سلندر بنزين',yr:'2023',cls:'1',plate:'40733 123 16'},
  {i:17,id:'hatch-ace',glb:'/game/models/traffic/hatch-ace.glb',n:'آس 1.4',en:'Ace 1.4',s:'هاتش شعبية · عصبية',mass:1230,top:202,br:74,hd:79,eng:'1.4 TSI · 4 سلندر بنزين',yr:'2013',cls:'1',plate:'17425 113 16'},
  {i:18,id:'hatch-milano',glb:'/game/models/traffic/hatch-milano.glb',n:'ميلانو 95',en:'Milano 95',s:'كلاسيكية خفيفة · بلا شبك',mass:960,top:176,br:71,hd:75,eng:'1.4 · 4 سلندر بنزين',yr:'1995',cls:'1',plate:'10692 109 16'},
+ {i:27,id:'peugeot-404',glb:'/game/models/cars/real/peugeot-404.glb',n:'بيجو 404',en:'Peugeot 404',s:'كلاسيكية جزائرية أصيلة · 1.6',mass:1070,top:142,br:62,hd:68,eng:'1.6 · 4 سلندر بنزين',yr:'1972',cls:'1',plate:'04041 172 16'},
 ];
 const YE = [
  {i:19,yid:'hilux',id:'yem-hilux',glb:'/game/models/cars/yem-hilux.glb',n:'غمارتين',en:'Double Cab',s:'بيك أب دبل كاب · ديزل يشد على الغمة',mass:1650,top:145,br:80,hd:80,eng:'2.5 D · 4 سلندر ديزل',yr:'2016',cls:'1',plate:'46204 116 16'},
@@ -651,7 +652,7 @@ const ROOF_LABELS = { luggage: 'عفش', rack: 'شبك فقط', none: 'بدون 
 /* لوحة ألوان كل سيارة كراج كما في محرك بلا فرانات — تُكتب بفهرسها في المتجر الموحد
    فيصل اللون المختار هنا إلى العاصمة ووهران فعلياً */
 const M_ENG = {white:[0xe9ebec,'أبيض'],steel:[6252141,'رمادي معدني'],silver:[0x9ea4a8,'فضي'],grey:[3883335,'رمادي غامق'],black:[790032,'أسود'],red:[0x9c1216,'أحمر'],blue:[1723020,'أزرق'],lapiz:[664680,'أزرق لابيز'],yellow:[0xcf9512,'أصفر'],lime:[0xb4b81e,'ليموني'],beige:[0xb6a789,'بيج رملي'],kyalami:[4165419,'أخضر فاتح'],petrol:[2051942,'أزرق بترولي'],sky:[3114669,'سماوي'],green:[4016698,'أخضر زيتوني']};
-const ENGINE_PAINTS = {"golf75r":["lapiz","white","black","grey","silver"],"golf85r":["lime","white","lapiz","black","grey"],"golf7":["white","grey","black","blue","red"],"clio4-gtline":["red","white","black","silver","blue"],"ibiza-fr":["red","white","grey","black","blue"],"peugeot-208-gtline":["yellow","white","blue","black","grey"],"polo-mk6":["grey","white","red","black","blue"],"leon-fr":["blue","white","red","black","silver"],"cupra":["grey","white","black","red","blue"],"audi-rs3":["kyalami","grey","white","black","red"],"audi-a3-8v":["grey","black","white","silver","blue"],"renault-symbol":["white","silver","beige","blue","black"],"picanto-gtline":["white","red","yellow","silver","blue"],"doblo-2025":["petrol","white","silver","grey","green"],"renault-master":["white","silver","grey","blue","yellow"],"geely-coolray":["sky","white","grey","red","black"],"mg5":["white","grey","red","black","silver"],"hatch-ace":["yellow","white","red","black","blue"],"hatch-milano":["green","red","white","grey","black"],"yem-hilux":["white","black","silver","grey","beige"],"yem-bike":["red","black","white","blue","yellow"],"yem-wagon":["white","beige","silver","black","grey"],"yem-alpine":["green","white","black","grey","beige"],"yem-patrol":["white","black","silver","blue","grey"],"yem-hiace":["white","beige","blue","silver","black"],"yem-truck":["blue","white","beige","grey","green"],"yem-shas":["white","black","red","grey","blue"]};
+const ENGINE_PAINTS = {"golf75r":["lapiz","white","black","grey","silver"],"golf85r":["lime","white","lapiz","black","grey"],"golf7":["white","grey","black","blue","red"],"clio4-gtline":["red","white","black","silver","blue"],"ibiza-fr":["red","white","grey","black","blue"],"peugeot-208-gtline":["yellow","white","blue","black","grey"],"polo-mk6":["grey","white","red","black","blue"],"leon-fr":["blue","white","red","black","silver"],"cupra":["grey","white","black","red","blue"],"audi-rs3":["kyalami","grey","white","black","red"],"audi-a3-8v":["grey","black","white","silver","blue"],"renault-symbol":["white","silver","beige","blue","black"],"picanto-gtline":["white","red","yellow","silver","blue"],"doblo-2025":["petrol","white","silver","grey","green"],"renault-master":["white","silver","grey","blue","yellow"],"geely-coolray":["sky","white","grey","red","black"],"mg5":["white","grey","red","black","silver"],"hatch-ace":["yellow","white","red","black","blue"],"hatch-milano":["green","red","white","grey","black"],"peugeot-404":["beige","white","blue","grey","black"],"yem-hilux":["white","black","silver","grey","beige"],"yem-bike":["red","black","white","blue","yellow"],"yem-wagon":["white","beige","silver","black","grey"],"yem-alpine":["green","white","black","grey","beige"],"yem-patrol":["white","black","silver","blue","grey"],"yem-hiace":["white","beige","blue","silver","black"],"yem-truck":["blue","white","beige","grey","green"],"yem-shas":["white","black","red","grey","blue"]};
 const YE_SAVE = 'yemen-simulator-day6-drive-v2';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $ = id => document.getElementById(id);
@@ -1869,7 +1870,8 @@ function getLaunchHref() {
   if (!sel || !route) return '#';
   let href = route.href || '#';
   if (!isYeRoute(route)) {
-    href += (href.includes('?') ? '&' : '?') + 'car=' + sel.i;
+    const carParam = sel.i > 18 ? 18 : sel.i;
+    href += (href.includes('?') ? '&' : '?') + 'car=' + carParam;
   }
   return href;
 }
@@ -1958,7 +1960,7 @@ function launchMapNow() {
   } else {
     window.BLFCoop?.clearSession();
   }
-  window.location.href = href;
+  try { (window.top || window).location.href = href; } catch { window.location.href = href; }
 }
 
 /* ===== Co-op Underground Garage, Leader Star (★), & Countdown ===== */
@@ -1972,6 +1974,7 @@ let countdownTimer = null;
 
 function startCoopCountdown() {
   if (countdownTimer) return;
+  window.__coopCountdownStarted = true;
   let sec = 3;
   const goBtn = $('golink');
   const goStrong = goBtn.querySelector('strong');
@@ -2222,13 +2225,14 @@ function connectCoopRoom(code, role) {
       refreshMyCoopBadge();
       syncCoopButtons();
       toast(window.__coopLeader === window.__coopRole ? '★ أصبحت الآن القائد! يمكنك اختيار الخريطة' : '★ تم نقل القيادة لصديقك');
-    } else if (msg.type === 'countdown' || msg.type === 'start') {
+    } else if (msg.type === 'countdown' || msg.type === 'start' || msg.type === 'state') {
       if (msg.mapId && route?.id !== msg.mapId) {
         const ix = routes.findIndex(r => r.id === msg.mapId);
         if (ix >= 0) { route = routes[ix]; refreshLaunch(); saveSel(); }
       }
       $('coopModal').close();
-      startCoopCountdown();
+      if (msg.type === 'state') launchMapNow();
+      else startCoopCountdown();
     }
   });
 
@@ -2237,7 +2241,11 @@ function connectCoopRoom(code, role) {
       clearInterval(lobbyInterval);
       return;
     }
-    sendLobbyState();
+    if (window.__coopCountdownStarted) {
+      window.BLFCoop?.send({ type: 'countdown', mapId: route?.id });
+    } else {
+      sendLobbyState();
+    }
   }, 2500);
 }
 
