@@ -117,7 +117,14 @@
     const carRaw = q.get('car') ?? (() => { try { return localStorage.getItem('blf.car'); } catch { return null; } })();
     const car = carRaw === null ? null : Math.max(0, Math.min(26, parseInt(carRaw, 10) || 0));
     const isCoop = Boolean(q.get('coop'));
-    const autoStart = sessionStorage.getItem('blf_autostart') === '1';
+    const isShot = q.get('shot') === '1';
+    const autoStart = sessionStorage.getItem('blf_autostart') === '1' || isShot;
+    if (isShot) {
+      try { localStorage.setItem('tekhyat.intro', '1'); } catch {}
+      const st = document.createElement('style');
+      st.textContent = '#ui, #blf-dock, #blf-fast-curtain, .opening, #boot { display: none !important; }';
+      document.head.appendChild(st);
+    }
 
     // Keep the old showroom (#garage) intact in code, but mask it with a clean curtain during direct launches
     let curtain = null;
