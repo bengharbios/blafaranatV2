@@ -262,17 +262,8 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <span id="topCarMini">ليون FR</span>
     </div>
 
-    <div class="pubg-top-tabs">
-      <button class="pubg-tab" id="tabCars" title="المركبات"><svg><use href="#ic-car"/></svg> <span class="btn-txt">المركبات</span></button>
-      <button class="pubg-tab" id="tabShop" title="الورشة"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">الورشة</span></button>
-      <button class="pubg-tab" id="tabMaps" title="الخرائط"><svg><use href="#ic-map"/></svg> <span class="btn-txt">الخرائط</span></button>
-    </div>
-
     <div class="topbar-actions">
       <div class="purse-pill" id="pursePill"><svg><use href="#ic-coin"/></svg> <span id="purseVal">5 000</span></div>
-      <button class="pill-btn" id="btnAccount" title="حسابي"><svg><use href="#ic-user"/></svg> <span class="btn-txt">حسابي</span></button>
-      <button class="pill-btn" id="btnStore" title="المتجر والاشتراكات"><svg><use href="#ic-trophy"/></svg> <span class="btn-txt">المتجر</span></button>
-      <button class="pill-btn" id="btnFriends" title="الأصدقاء"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">الأصدقاء</span></button>
       <button class="pill-btn" id="btnCoop" title="لعب مع صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
       <button class="pill-btn" id="bhour" title="وقت الانطلاق"><svg><use href="#ic-clock"/></svg> <span class="btn-txt" id="hourTxt">15:30</span></button>
       <button class="pill-btn" id="btnWeather" title="تغيير الأجواء"><svg><use href="#ic-sun"/></svg></button>
@@ -384,7 +375,6 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <button class="dock-btn" id="dockAccount" title="حسابي"><svg><use href="#ic-user"/></svg> <span class="btn-txt">حسابي</span></button>
     <button class="dock-btn portrait-hide" id="dockShop" title="ورشة العمل"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">ورشة العمل</span></button>
     <button class="dock-btn portrait-hide" id="dockMat" title="الماتريكييل"><svg><use href="#ic-card"/></svg> <span class="btn-txt">الماتريكييل</span></button>
-    <button class="dock-btn portrait-hide" id="dockCoop" title="دعوة صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
     <button class="dock-btn portrait-hide" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
     <button class="dock-btn portrait-hide" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
     <button class="dock-btn portrait-hide" id="btnCousin" title="ولد العم / الراكب"><svg><use href="#ic-user"/></svg> <span class="btn-txt" id="cousinTxt">خالد</span></button>
@@ -1874,9 +1864,9 @@ function toggleDrawer(which) {
     $('dockMaps')?.classList.add('on');
   }
 }
-$('tabCars').onclick = $('dockCars').onclick = () => toggleDrawer('cars');
-$('tabShop').onclick = $('dockShop').onclick = () => toggleDrawer('shop');
-$('tabMaps').onclick = $('dockMaps').onclick = $('openMapsQuick').onclick = () => toggleDrawer('maps');
+$('dockCars').onclick = () => toggleDrawer('cars');
+$('dockShop').onclick = () => toggleDrawer('shop');
+$('dockMaps').onclick = $('openMapsQuick').onclick = () => toggleDrawer('maps');
 $('dockMat').onclick = () => $('bmatricule').click();
 
 $('golink').addEventListener('click',()=>{
@@ -2204,7 +2194,7 @@ function enterCoopGarage() {
   }
 }
 
-$('btnCoop').onclick = $('dockCoop').onclick = enterCoopModalOrGarage;
+$('btnCoop').onclick = enterCoopModalOrGarage;
 function enterCoopModalOrGarage() {
   enterCoopGarage();
 }

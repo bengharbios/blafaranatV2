@@ -88,7 +88,7 @@
       const role = currentProfile?.profile?.roleSlug;
       adminBtn.style.display = role && adminRoles.has(role) ? 'inline-flex' : 'none';
     }
-    const btn = document.getElementById('btnAccount');
+    const btn = document.getElementById('dockAccount') || document.getElementById('btnAccount');
     if (!btn) return;
     const lbl = btn.querySelector('.btn-txt');
     if (currentProfile?.profile) {
@@ -329,7 +329,7 @@
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('btnAccount');
+    const btn = document.getElementById('dockAccount') || document.getElementById('btnAccount');
     if (btn) btn.onclick = () => window.BLFAuth.openModal();
     refreshAuth();
   });
