@@ -1556,10 +1556,11 @@ async function generateGlbThumbnails() {
 function animate() {
   requestAnimationFrame(animate);
   controls.update();
-  // Keep camera strictly inside the garage walls while orbiting 360° around the selected car
+  // Keep camera inside the garage walls (allow wider Z pullback in Co-op so both cars fit)
+  const maxZ = window.__coopModeActive ? 16.5 : 6.8;
   camera.position.x = Math.max(-9.5, Math.min(9.5, camera.position.x));
   camera.position.y = Math.max(0.45, Math.min(7.0, camera.position.y));
-  camera.position.z = Math.max(-7.2, Math.min(6.8, camera.position.z));
+  camera.position.z = Math.max(-7.2, Math.min(maxZ, camera.position.z));
   renderer.render(scene, camera);
 }
 animate();
@@ -1960,7 +1961,10 @@ function launchMapNow() {
   } else {
     window.BLFCoop?.clearSession();
   }
-  try { (window.top || window).location.href = href; } catch { window.location.href = href; }
+  if (window.parent && window.parent !== window) {
+    try { window.parent.postMessage({ type: 'blf:navigate', href }, '*'); } catch {}
+  }
+  try { (window.top || window).location.assign(href); } catch { window.location.href = href; }
 }
 
 /* ===== Co-op Underground Garage, Leader Star (★), & Countdown ===== */

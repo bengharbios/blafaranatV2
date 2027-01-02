@@ -156,6 +156,8 @@
     window.addEventListener('message', (ev) => {
       if (ev.data && ev.data.type === 'blf:garage-ready') {
         finishReveal();
+      } else if (ev.data && ev.data.type === 'blf:navigate' && ev.data.href) {
+        location.href = ev.data.href;
       }
     });
 
@@ -218,7 +220,11 @@
           document.getElementById('spGuest').style.display = cfg.authUi.guest ? 'inline-flex' : 'none';
         }
       } catch {}
-      if (new URLSearchParams(location.search).get('coop') || localStorage.getItem('blf.entry.done') === '1') {
+      if (new URLSearchParams(location.search).get('coop')) {
+        location.replace('/garage/' + location.search);
+        return;
+      }
+      if (localStorage.getItem('blf.entry.done') === '1') {
         beginResourceLoading();
         return;
       }
