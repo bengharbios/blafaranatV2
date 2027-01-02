@@ -1500,6 +1500,7 @@ async function load3DVehicle(v) {
     console.warn('3D model load failed:', v.glb, err);
   } finally {
     pill.style.display = 'none';
+    try { window.parent.postMessage({ type: 'blf:garage-ready' }, '*'); } catch {}
   }
 }
 

@@ -331,6 +331,11 @@
   window.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('dockAccount') || document.getElementById('btnAccount');
     if (btn) btn.onclick = () => window.BLFAuth.openModal();
-    refreshAuth();
+    refreshAuth().then(() => {
+      if (sessionStorage.getItem('blf_open_account') === '1') {
+        sessionStorage.removeItem('blf_open_account');
+        window.BLFAuth.openModal();
+      }
+    });
   });
 })();

@@ -3,64 +3,101 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
-  <meta name="theme-color" content="#0a1018" />
+  <meta name="theme-color" content="#070c12" />
   <title>BLAFRANAT · بلا فرانات</title>
   <link rel="icon" href="/img/s_6y374h631f472j/icon-96.aeebede68f.png" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     html,body{height:100%;overflow:hidden;background:#070c12;color:#f8fafc;font-family:Cairo,system-ui,sans-serif}
-    .bg-stage{position:fixed;inset:0;z-index:0;overflow:hidden}
+    #garageFrame{position:fixed;inset:0;width:100%;height:100%;border:none;z-index:1;opacity:0;transition:opacity .45s ease}
+    #garageFrame.ready{opacity:1}
+    #splashWrap{position:fixed;inset:0;z-index:10;transition:opacity .45s ease}
+    #splashWrap.done{opacity:0;pointer-events:none}
+    .bg-stage{position:absolute;inset:0;z-index:0;overflow:hidden}
     .bg-slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.06);transition:opacity 1.2s ease,transform 7s ease}
     .bg-slide.on{opacity:1;transform:scale(1)}
-    .vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(circle at 50% 42%,rgba(8,14,22,0.28) 0%,rgba(6,10,16,0.92) 85%)}
-    .hud{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom))}
-    .top-badge{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8}
-    .ver{background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.14);padding:4px 10px;border-radius:999px;backdrop-filter:blur(8px)}
+    .vignette{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,12,18,0.4) 0%,rgba(7,12,18,0.22) 45%,rgba(5,9,14,0.92) 100%)}
+    .hud{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+    .top-row{display:flex;justify-content:space-between;align-items:flex-start}
+    .ver{background:rgba(12,18,28,0.78);border:1px solid rgba(255,255,255,0.14);padding:4px 10px;border-radius:6px;font-size:11.5px;color:#cbd5e1;backdrop-filter:blur(8px)}
+    .side-utils{display:flex;flex-direction:column;gap:8px}
+    .util-btn{width:46px;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(12,18,28,0.82);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}
+    .util-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
     .center-brand{text-align:center;margin:auto;pointer-events:none}
-    .logo{font-size:clamp(34px,7vw,68px);font-weight:900;letter-spacing:2px;text-shadow:0 8px 30px rgba(0,0,0,0.8)}
-    .logo span{color:#efb84c}
-    .sub{margin-top:6px;font-size:clamp(13px,2vw,17px);color:#cbd5e1;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,0.9)}
-    .bottom-load{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-    .status-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#e2e8f0}
-    .bar-wrap{height:9px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.18);border-radius:999px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,0.6)}
-    .bar-fill{height:100%;width:8%;background:linear-gradient(90deg,#f59e0b,#fde047,#38bdf8);border-radius:999px;transition:width .25s ease}
-    .enter-row{display:flex;justify-content:center;margin-top:4px}
-    .enter-btn{border:none;border-radius:10px;padding:11px 28px;background:linear-gradient(180deg,#fde047,#eab308);color:#111827;font:900 15px Cairo,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 26px rgba(234,179,8,0.35);transition:transform .15s}
-    .enter-btn:active{transform:scale(0.97)}
+    .logo-box{display:inline-block;border:3px solid #f8fafc;padding:6px 22px;background:rgba(8,13,20,0.55);backdrop-filter:blur(6px)}
+    .logo-box b{font-size:clamp(30px,6vw,56px);font-weight:900;letter-spacing:3px;color:#fff}
+    .logo-box b span{color:#efb84c}
+    .logo-sub{margin-top:6px;font-size:12.5px;letter-spacing:4px;color:#e2e8f0;font-weight:800}
+
+    /* Stage 1: PUBG Login Bar */
+    .login-stage{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:680px;width:100%;margin:0 auto}
+    .login-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+    .lbtn{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);font:800 13px Cairo,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:136px}
+    .lbtn.fb{background:#1877f2;color:#fff;border-color:#1877f2}
+    .lbtn.gg{background:#fff;color:#111827;border-color:#fff}
+    .lbtn.em{background:linear-gradient(180deg,#fbbf24,#d97706);color:#111827;border-color:#f59e0b}
+    .lbtn.gs{background:rgba(15,23,42,0.88);color:#e2e8f0}
+    .agree-row{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#cbd5e1}
+    .agree-row a{color:#efb84c;text-decoration:none}
+
+    /* Stage 2: PUBG Resource Loading Bar */
+    .load-stage{display:none;flex-direction:column;gap:8px;width:100%;max-width:760px;margin:0 auto}
+    .load-meta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#e2e8f0}
+    .bar-wrap{height:6px;background:rgba(255,255,255,0.18);border-radius:999px;overflow:hidden}
+    .bar-fill{height:100%;width:4%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:999px;transition:width .2s ease}
   </style>
 </head>
 <body>
-  <div class="bg-stage" id="bgStage">
-    <div class="bg-slide on" style="background-image:url('/yemen-simulator/img/road-dhamar.webp')"></div>
-    <div class="bg-slide" style="background-image:url('/yemen-simulator/img/ascent.webp')"></div>
-    <div class="bg-slide" style="background-image:url('/yemen-simulator/img/road-thirah.webp')"></div>
-    <div class="bg-slide" style="background-image:url('/yemen-simulator/img/night.webp')"></div>
+  <iframe id="garageFrame" title="BlaFranat Garage"></iframe>
+
+  <div id="splashWrap">
+    <div class="bg-stage">
+      <div class="bg-slide on" style="background-image:url('/yemen-simulator/img/road-dhamar.webp')"></div>
+      <div class="bg-slide" style="background-image:url('/yemen-simulator/img/ascent.webp')"></div>
+      <div class="bg-slide" style="background-image:url('/yemen-simulator/img/road-thirah.webp')"></div>
+      <div class="bg-slide" style="background-image:url('/yemen-simulator/img/night.webp')"></div>
+    </div>
+    <div class="vignette"></div>
+
+    <div class="hud">
+      <div class="top-row">
+        <span class="ver">الإصدار 2.0 · BLAFRANAT</span>
+        <div class="side-utils">
+          <button class="util-btn" id="btnSplashLang" title="اللغة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>اللغة</span></button>
+          <button class="util-btn" id="btnSplashRepair" title="إصلاح"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>إصلاح</span></button>
+        </div>
+      </div>
+
+      <div class="center-brand">
+        <div class="logo-box"><b>BLA<span>FRANAT</span></b></div>
+        <div class="logo-sub">HIGHWAY SIMULATOR</div>
+      </div>
+
+      <!-- Stage 1: Login -->
+      <div class="login-stage" id="loginStage">
+        <div class="login-btns">
+          <button class="lbtn gg" id="spGoogle">G Google</button>
+          <button class="lbtn fb" id="spFacebook">f Facebook</button>
+          <button class="lbtn em" id="spEmail">✉ البريد</button>
+          <button class="lbtn gs" id="spGuest">👤 دخول كزائر</button>
+        </div>
+        <label class="agree-row">
+          <input type="checkbox" id="spAgree" checked />
+          <span>قرأت وأوافق على <a href="/privacy/" target="_blank">سياسة الخصوصية</a> و<a href="/terms/" target="_blank">اتفاقية المستخدم</a></span>
+        </label>
+      </div>
+
+      <!-- Stage 2: Resource Loading -->
+      <div class="load-stage" id="loadStage">
+        <div class="load-meta">
+          <span id="loadMsg">جاري تحضير الكراج ثلاثي الأبعاد والمجسمات...</span>
+          <span id="loadPct">5%</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+    </div>
   </div>
-  <div class="vignette"></div>
-
-  <main class="hud">
-    <div class="top-badge">
-      <span class="ver">BLAFRANAT · v2.0</span>
-      <span class="ver" id="netState">● جاهز</span>
-    </div>
-
-    <div class="center-brand">
-      <div class="logo">BLA <span>FRANAT</span></div>
-      <div class="sub">طرقات الجزائر واليمن · كراج ثلاثي الأبعاد · سباق مع صديق</div>
-    </div>
-
-    <div class="bottom-load">
-      <div class="status-row">
-        <span id="loadMsg">جاري التحقق من الموارد...</span>
-        <span id="loadPct">0%</span>
-      </div>
-      <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
-      <div class="enter-row">
-        <button class="enter-btn" id="enterBtn">دخول الكراج ↗</button>
-      </div>
-    </div>
-  </main>
 
   <script>
     const slides = [...document.querySelectorAll('.bg-slide')];
@@ -69,32 +106,117 @@
       slides[si].classList.remove('on');
       si = (si + 1) % slides.length;
       slides[si].classList.add('on');
-    }, 3200);
+    }, 3400);
 
-    const bar = document.getElementById('barFill');
-    const pct = document.getElementById('loadPct');
-    const msg = document.getElementById('loadMsg');
-    const go = () => { location.replace('/garage/' + location.search); };
-    document.getElementById('enterBtn').onclick = go;
+    const loginStage = document.getElementById('loginStage');
+    const loadStage = document.getElementById('loadStage');
+    const barFill = document.getElementById('barFill');
+    const loadPct = document.getElementById('loadPct');
+    const loadMsg = document.getElementById('loadMsg');
+    const garageFrame = document.getElementById('garageFrame');
+    const splashWrap = document.getElementById('splashWrap');
 
-    const steps = [
-      { p: 25, t: 'جاري تحميل إعدادات المنصة...', url: '/api/config' },
-      { p: 55, t: 'جاري تحضير الكراج ثلاثي الأبعاد...', url: '/garage/' },
-      { p: 85, t: 'جاري تحميل ملفات التشغيل...', url: '/game/models/cars/golf75r.glb' },
-      { p: 100, t: 'تم التحميل! جاري الدخول...', url: null },
-    ];
+    let pct = 5;
+    let garageStarted = false;
+    let progressTimer = null;
 
-    (async () => {
-      for (const st of steps) {
-        msg.textContent = st.t;
-        bar.style.width = st.p + '%';
-        pct.textContent = st.p + '%';
-        if (st.url) {
-          await fetch(st.url).catch(() => {});
+    function beginResourceLoading() {
+      if (garageStarted) return;
+      garageStarted = true;
+      loginStage.style.display = 'none';
+      loadStage.style.display = 'flex';
+      // Load the real 3D Garage underneath so it's 100% ready before revealing!
+      garageFrame.src = '/garage/' + location.search;
+
+      progressTimer = setInterval(() => {
+        if (pct < 92) {
+          pct += Math.max(1, Math.round((92 - pct) * 0.14));
+          barFill.style.width = pct + '%';
+          loadPct.textContent = pct + '%';
+          if (pct > 35) loadMsg.textContent = 'جاري تحميل مجسم الكراج والسيارة ثلاثية الأبعاد...';
+          if (pct > 70) loadMsg.textContent = 'جاري تهيئة الإضاءة والخامات...';
         }
-        await new Promise(r => setTimeout(r, 260));
+      }, 220);
+
+      // Safety fallback timeout in case slow network takes longer
+      setTimeout(finishReveal, 14000);
+    }
+
+    function finishReveal() {
+      clearInterval(progressTimer);
+      barFill.style.width = '100%';
+      loadPct.textContent = '100%';
+      loadMsg.textContent = 'تم تجهيز الكراج بالكامل!';
+      setTimeout(() => {
+        garageFrame.classList.add('ready');
+        splashWrap.classList.add('done');
+      }, 180);
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'blf:garage-ready') {
+        finishReveal();
       }
-      setTimeout(go, 250);
+    });
+
+    function checkAgree() {
+      if (!document.getElementById('spAgree').checked) {
+        alert('يرجى الموافقة على سياسة الخصوصية واتفاقية المستخدم أولاً.');
+        return false;
+      }
+      return true;
+    }
+
+    async function socialLogin(provider) {
+      if (!checkAgree()) return;
+      try {
+        const res = await fetch('/api/auth/sign-in/social', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, callbackURL: location.href }),
+        });
+        const d = await res.json();
+        if (d.url) location.href = d.url;
+        else alert(d.error || 'مزود تسجيل الدخول غير مفعّل في متغيرات البيئة بعد');
+      } catch {
+        alert('تعذر الاتصال بخدمة تسجيل الدخول');
+      }
+    }
+
+    document.getElementById('spGoogle').onclick = () => socialLogin('google');
+    document.getElementById('spFacebook').onclick = () => socialLogin('facebook');
+    document.getElementById('spEmail').onclick = () => {
+      if (!checkAgree()) return;
+      sessionStorage.setItem('blf_open_account', '1');
+      beginResourceLoading();
+    };
+    document.getElementById('spGuest').onclick = () => {
+      if (!checkAgree()) return;
+      localStorage.setItem('blf.entry.done', '1');
+      beginResourceLoading();
+    };
+    document.getElementById('btnSplashRepair').onclick = () => {
+      if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+      location.reload();
+    };
+    document.getElementById('btnSplashLang').onclick = () => {
+      const cur = localStorage.getItem('tekhyat.language') || 'ar';
+      const next = cur === 'ar' ? 'en' : cur === 'en' ? 'fr' : 'ar';
+      localStorage.setItem('tekhyat.language', next);
+      alert('تم تغيير اللغة إلى: ' + next.toUpperCase());
+    };
+
+    // Auto-skip login stage if already signed in, guest previously chosen, or opened via Co-op link
+    (async () => {
+      if (new URLSearchParams(location.search).get('coop') || localStorage.getItem('blf.entry.done') === '1') {
+        beginResourceLoading();
+        return;
+      }
+      try {
+        const s = await fetch('/api/auth/get-session', { credentials: 'include' }).then(r => r.json());
+        if (s && s.user) beginResourceLoading();
+      } catch {}
     })();
   </script>
 </body>
