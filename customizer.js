@@ -126,20 +126,24 @@
     const CSS_DOCK = `
 #blf-dock{position:fixed;bottom:18px;inset-inline-start:18px;z-index:99990;display:flex;gap:8px;flex-wrap:wrap;
  font:600 13px/1 Cairo,'IBM Plex Sans Arabic',system-ui,sans-serif}
-#blf-dock a{color:#f2ece0;text-decoration:none;background:rgba(18,28,39,.94);border:1px solid #33475a;
- border-radius:22px;padding:10px 16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+#blf-dock a{display:inline-flex;align-items:center;gap:6px;color:#f2ece0;text-decoration:none;background:rgba(18,28,39,.94);border:1px solid #33475a;
+ border-radius:22px;padding:9px 15px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
  box-shadow:0 6px 18px rgba(0,0,0,.42)}
+#blf-dock a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 #blf-dock a:hover{border-color:#efb84c;color:#efb84c}`;
       const s = document.createElement('style');
       s.textContent = CSS_DOCK;
       document.head.append(s);
+      const icHome = '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
+      const icMap = '<svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>';
+      const icCar = '<svg viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7L5 12z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
       const dock = document.createElement('div');
       dock.id = 'blf-dock';
       dock.innerHTML = `
-        <a href="${isEn ? '/en' : '/'}">🏠 ${isEn ? 'BlaFranat' : 'بلا فرانات'}</a>
-        <a href="/maps/">🗺️ ${isEn ? 'All routes' : 'كل الطرق'}</a>
-        <a href="/garage/">🚗 ${isEn ? 'Garage' : 'الكراج'}</a>
-        ${langHref ? `<a href="${esc(langHref)}">${isEn ? '🇩🇿 عربي' : '🇬🇧 English'}</a>` : ''}`;
+        <a href="${isEn ? '/en' : '/'}">${icHome}<span>${isEn ? 'BlaFranat' : 'بلا فرانات'}</span></a>
+        <a href="/maps/">${icMap}<span>${isEn ? 'All routes' : 'كل الطرق'}</span></a>
+        <a href="/garage/">${icCar}<span>${isEn ? 'Garage' : 'الكراج'}</span></a>
+        ${langHref ? `<a href="${esc(langHref)}">${isEn ? 'عربي' : 'EN'}</a>` : ''}`;
       document.body.append(dock);
       if (/^\/game|\/play\/v15/.test(location.pathname)) setInterval(() => {
         const st = window.__tekhyat?.game?.state, sc = document.body.dataset.screen;

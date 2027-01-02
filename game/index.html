@@ -116,16 +116,35 @@
     const map = q.get('map');
     const carRaw = q.get('car') ?? (() => { try { return localStorage.getItem('blf.car'); } catch { return null; } })();
     const car = carRaw === null ? null : Math.max(0, Math.min(26, parseInt(carRaw, 10) || 0));
+    const isCoop = Boolean(q.get('coop'));
+    const autoStart = sessionStorage.getItem('blf_autostart') === '1';
+
+    // Keep the old showroom (#garage) intact in code, but mask it with a clean curtain during direct launches
+    let curtain = null;
+    if (!forcedShowroom && (isCoop || autoStart)) {
+      curtain = document.createElement('div');
+      curtain.id = 'blf-fast-curtain';
+      curtain.style.cssText = 'position:fixed;inset:0;z-index:105;background:#10181f;display:grid;place-content:center;justify-items:center;gap:12px;color:#f3efe6;font:800 18px Cairo,system-ui,sans-serif;';
+      curtain.innerHTML = '<div style="font-size:26px;font-weight:900;">BLA <span style="color:#efb84c">FRANAT</span></div><div style="font-size:14px;color:#cbd5e1;">جاري النزول إلى الطريق...</div>';
+      document.body.appendChild(curtain);
+      const hideCurtain = setInterval(() => {
+        const st = window.__tekhyat?.game?.state;
+        if (st === 'driving' || st === 'crashed') {
+          curtain?.remove();
+          clearInterval(hideCurtain);
+        }
+      }, 60);
+      setTimeout(() => { curtain?.remove(); clearInterval(hideCurtain); }, 12000);
+    }
 
     const maybeEnter = (g) => {
       let want = false;
-      const isCoop = Boolean(q.get('coop'));
       if (sessionStorage.getItem('blf_autostart') === '1') { sessionStorage.removeItem('blf_autostart'); want = true; }
       if (isCoop || window.__blfUnified()) want = true;
       if (!want) return;
       try {
         g.eager = true;
-        if (isCoop && typeof g.drive === 'function') {
+        if ((isCoop || autoStart) && typeof g.drive === 'function') {
           if (g.sky && typeof g.closeSky === 'function') g.closeSky();
           g.drive();
           return;
@@ -139,24 +158,11 @@
       const g = window.__tekhyat?.game;
       if (g && g.state === 'showroom') {
         try { if (map) g.chooseMap(map); } catch {}
-        const applyCar = (n) => {
-          if (n > 12) { maybeEnter(g); return; }
-          try { if (car !== null) g.select(car); } catch {}
-          const name = document.getElementById('cname')?.textContent?.trim();
-          if (name && name !== '') {
-            setTimeout(() => {
-              try { if (car !== null) g.select(car); } catch {}
-              maybeEnter(g);
-            }, 400);
-            return;
-          }
-          setTimeout(() => applyCar(n + 1), 450);
-        };
-        if (car !== null) setTimeout(() => applyCar(0), 1200);
-        else setTimeout(() => maybeEnter(g), 1600);
+        try { if (car !== null) g.select(car); } catch {}
+        maybeEnter(g);
         return;
       }
-      if (++tries < 150) setTimeout(pick, 400);
+      if (++tries < 250) setTimeout(pick, 80);
     };
     pick();
 
