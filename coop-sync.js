@@ -445,28 +445,44 @@
     }, 18000);
   }
 
-  // 2. Guest traffic reconciliation helper (uses sim.place so all required fields exist)
+  let glassPatched = false;
+  function ensureMirrorEnabled(g) {
+    if (glassPatched || !g) return;
+    glassPatched = true;
+    try {
+      Object.defineProperty(g, 'glass', {
+        get() { return (this.state === 'driving' || this.state === 'paused') && !this.freeCam; },
+        configurable: true,
+      });
+      setTimeout(() => { try { g.mirror?.measure(); } catch {} }, 120);
+      window.addEventListener('resize', () => { try { g.mirror?.measure(); } catch {} });
+    } catch {}
+  }
+
+  // 2. Guest traffic reconciliation helper (smooth, non-stuttering)
   function reconcileTrafficFromHost(g, hostCars, hostS) {
     try {
       if (!g?.sim?.cars || !Array.isArray(hostCars)) return;
       const cars = g.sim.cars;
       const byId = new Map(cars.map(c => [c.id, c]));
       const hostIds = new Set();
+      let spawnedThisTick = 0;
 
       for (const hc of hostCars) {
         hostIds.add(hc.id);
         const local = byId.get(hc.id);
         if (local && local.kind === hc.kind) {
           const ds = hc.s - local.s;
-          if (Math.abs(ds) > 8) local.s = hc.s;
-          else local.s += ds * 0.45;
-          local.x += (hc.x - local.x) * 0.5;
-          local.v += (hc.v - local.v) * 0.5;
+          if (Math.abs(ds) > 22) local.s = hc.s;
+          else local.s += ds * 0.25;
+          local.x += (hc.x - local.x) * 0.35;
+          local.v += (hc.v - local.v) * 0.35;
           local.lane = hc.lane;
           local.toLane = hc.lane;
           if (typeof hc.color === 'number') local.color = hc.color;
-        } else if (!local && typeof g.sim.place === 'function' && cars.length < (g.sim.maxCars || 46)) {
+        } else if (!local && spawnedThisTick < 3 && typeof g.sim.place === 'function' && cars.length < (g.sim.maxCars || 46)) {
           g.sim.place(hc.kind, hc.lane, hc.s, hc.v, false, 'calm', 1);
+          spawnedThisTick++;
           const added = cars[cars.length - 1];
           if (added) {
             added.id = hc.id;
@@ -477,10 +493,10 @@
         }
       }
 
-      if (typeof hostS === 'number') {
+      if (typeof hostS === 'number' && hostCars.length < 28) {
         for (let i = cars.length - 1; i >= 0; i--) {
           const c = cars[i];
-          if (Math.abs(c.s - hostS) < 240 && !hostIds.has(c.id)) {
+          if (Math.abs(c.s - hostS) < 160 && !hostIds.has(c.id)) {
             cars.splice(i, 1);
           }
         }
@@ -595,6 +611,7 @@
 
     if (g && g.state === 'driving') {
       ensurePauseExitButton();
+      ensureMirrorEnabled(g);
       positionHudBelowMirror();
 
       // Apply shared traffic seed once
@@ -656,16 +673,6 @@
           }
         }
       }
-
-      // 4. Enable live rearview mirror on phones (!g.glass) as well as desktop
-      if (!g.glass && g.mirror && !g.freeCam && g.view?.root) {
-        try {
-          g.mirror.measure();
-          g.traffic.onlyBehind(() => g.mirror.render(
-            g.renderer, g.scene, g.view.root.position.x, g.view.root.position.y, e => g.bendCamera(e)
-          ));
-        } catch {}
-      }
     }
     requestAnimationFrame(renderLoop);
   }
@@ -692,8 +699,9 @@
       };
       if (role === 'host' && tickCount % 3 === 0 && g?.sim?.cars && g.state === 'driving') {
         payload.traffic = g.sim.cars
-          .filter(c => Math.abs(c.s - snap.s) < 260)
-          .slice(0, 24)
+          .filter(c => Math.abs(c.s - snap.s) < 220)
+          .sort((a, b) => Math.abs(a.s - snap.s) - Math.abs(b.s - snap.s))
+          .slice(0, 28)
           .map(c => ({ id: c.id, kind: c.kind, s: +c.s.toFixed(2), x: +c.x.toFixed(2), v: +c.v.toFixed(2), lane: c.lane, color: c.color }));
       }
       window.BLFCoop.send(payload);
