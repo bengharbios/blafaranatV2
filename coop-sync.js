@@ -27,6 +27,8 @@
       this.connected = false;
       this.listeners = new Set();
       this._retryTimer = null;
+      this._relayTimer = null;
+      this._lastOutbound = null;
       this._destroyed = false;
     }
 
@@ -64,11 +66,21 @@
 
     send(payload) {
       const msg = { ...payload, _from: this.role, _ts: Date.now() };
+      if (msg.type === 'lobby' || msg.type === 'ready' || msg.type === 'state' || msg.type === 'countdown' || msg.type === 'crash' || msg.type === 'host_left') {
+        this._lastOutbound = msg;
+      }
       if (this.bc) {
         try { this.bc.postMessage(msg); } catch {}
       }
       if (this.conn && this.conn.open) {
         try { this.conn.send(msg); } catch {}
+      } else if (this.room && (msg.type === 'countdown' || msg.type === 'ready' || msg.type === 'crash' || msg.type === 'host_left')) {
+        // Immediate server relay push for critical events when WebRTC P2P is not open
+        fetch(`/api/coop/room?code=${encodeURIComponent(this.room)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: this.role, payload: msg }),
+        }).catch(() => {});
       }
     }
 
@@ -135,6 +147,35 @@
       } catch {
         onStatus && onStatus('waiting');
       }
+
+      // 3. Guaranteed Server Relay fallback (works across 4G/NAT when WebRTC P2P is blocked)
+      const relayTick = async () => {
+        if (this._destroyed || !this.room) return;
+        // Skip relay polling if WebRTC P2P is already connected and open
+        if (this.conn && this.conn.open) return;
+        try {
+          const res = await fetch(`/api/coop/room?code=${encodeURIComponent(this.room)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              role: this.role,
+              payload: this._lastOutbound || { type: 'hello', _from: this.role, _ts: Date.now() },
+            }),
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data.peer && data.peer._from !== this.role) {
+            if (!this.connected) {
+              this.connected = true;
+              onStatus && onStatus('connected');
+            }
+            this.emit(data.peer);
+          }
+        } catch {}
+      };
+      clearInterval(this._relayTimer);
+      this._relayTimer = setInterval(relayTick, location.pathname.includes('garage') ? 1100 : 280);
+      setTimeout(relayTick, 150);
     }
 
     tryDial(targetId, onStatus) {
@@ -176,6 +217,7 @@
     disconnect() {
       this._destroyed = true;
       clearTimeout(this._retryTimer);
+      clearInterval(this._relayTimer);
       this.connected = false;
       this.activePeerId = null;
       if (this.bc) { try { this.bc.close(); } catch {} this.bc = null; }

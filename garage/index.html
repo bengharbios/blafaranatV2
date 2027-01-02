@@ -1004,10 +1004,11 @@ async function switchToUndergroundGarage(active) {
     }
   }
 
-  // Wide PUBG-style framing so both cars + lower nameplates fit comfortably
+  // Wide PUBG-style framing so both cars + lower nameplates fit comfortably (portrait & landscape)
   if (active) {
-    controls.maxDistance = 16.0;
-    camera.position.set(0, 2.65, 11.4);
+    const isPortrait = camera.aspect < 1;
+    controls.maxDistance = 18.0;
+    camera.position.set(0, isPortrait ? 3.1 : 2.65, isPortrait ? 14.6 : 11.4);
     controls.target.set(0, 0.9, 0);
   } else {
     controls.maxDistance = 7.4;
