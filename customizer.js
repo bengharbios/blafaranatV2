@@ -64,9 +64,12 @@
       }
     }
 
-    // ---- 3) صفحة اللعبة: العنوان + كاميرا الكراج + الساعة ----
-    if (path === '/game' && c.game?.titleAr && !isEn) {
-      document.title = c.game.titleAr;
+    // ---- 3) صفحة اللعبة: العنوان + كاميرا الكراج + التوجيه الافتراضي + الرجوع للوراء ----
+    if (path === '/game') {
+      try {
+        if (!localStorage.getItem('tekhyat.steering')) localStorage.setItem('tekhyat.steering', 'wheel');
+      } catch {}
+      if (c.game?.titleAr && !isEn) document.title = c.game.titleAr;
       const tune = () => {
         const g = window.__tekhyat?.game;
         if (!g?.showroom) return setTimeout(tune, 250);
@@ -76,6 +79,28 @@
         if (typeof c.game.defaultDist === 'number') s.dist = c.game.defaultDist;
       };
       tune();
+
+      // Enable smooth reverse gear when stopped & holding Brake (with throttle released)
+      let prevRevTs = performance.now();
+      const reverseLoop = (now) => {
+        const dt = Math.min(0.05, (now - prevRevTs) / 1000);
+        prevRevTs = now;
+        const g = window.__tekhyat?.game;
+        if (g && g.state === 'driving' && g.phys) {
+          const p = g.phys;
+          if (p.u <= 0.15 && p.brake > 0.25 && p.throttle < 0.1) {
+            const revSpeed = 6.2 * p.brake;
+            const nextS = Math.max(0.5, p.s - revSpeed * dt);
+            if (nextS !== p.s) {
+              p.s = nextS;
+              p.x = Math.max(-7.2, Math.min(7.2, p.x - Math.sin(p.psi) * revSpeed * dt));
+              if (g.world && typeof g.world.setS === 'function') g.world.setS(p.s);
+            }
+          }
+        }
+        requestAnimationFrame(reverseLoop);
+      };
+      requestAnimationFrame(reverseLoop);
     }
 
     // ---- 4) PWA: manifest ديناميكي عبر blob (البوابة فقط) ----

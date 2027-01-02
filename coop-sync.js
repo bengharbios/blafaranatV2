@@ -190,6 +190,49 @@
   let sharedLost = false;
   let friendState = null;
   let friendMesh = null;
+  let friendPaintApplied = null;
+  let friendCarIdApplied = null;
+  let seedApplied = false;
+  let curFriendS = null;
+  let curFriendX = 0;
+  let curFriendPsi = 0;
+  let lastFrameTs = performance.now();
+
+  function hashRoom(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) || 1337;
+  }
+  const roomSeed = hashRoom(room);
+
+  function getMyPaintHex(g) {
+    try {
+      const carId = g?.spec?.id;
+      const saved = carId ? JSON.parse(localStorage.getItem('blf.carLook.' + carId) || 'null') : null;
+      if (saved && saved.paint) return saved.paint;
+      const p = g?.spec?.paints?.[g?.paint ?? 0];
+      if (typeof p === 'number') return '#' + p.toString(16).padStart(6, '0');
+      if (typeof p === 'string') return p;
+    } catch {}
+    return null;
+  }
+
+  function applyPaintToCarClone(clone, hex) {
+    if (!hex) return;
+    clone.traverse(o => {
+      if (!o.isMesh || !o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m => {
+        const mn = (m.name || o.name || '').toLowerCase();
+        if (m.color && (mn.includes('paint') || mn.includes('body') || mn.includes('carpaint'))) {
+          m.color.set(hex);
+        }
+      });
+    });
+  }
 
   function triggerSharedLoss(who) {
     if (sharedLost) return;
@@ -218,7 +261,12 @@
     if (msg.type === 'hello') {
       document.getElementById('coopStatusDot').textContent = `🟢 متصل مع صديقك (${room})`;
     } else if (msg.type === 'state') {
-      friendState = msg;
+      friendState = { ...msg, _rxTs: performance.now() };
+      if (curFriendS === null && typeof msg.s === 'number') {
+        curFriendS = msg.s;
+        curFriendX = msg.x || 0;
+        curFriendPsi = msg.psi || 0;
+      }
       const info = document.getElementById('coopFriendInfo');
       info.style.display = 'inline';
       const snap = window.__tekhyat?.snapshot?.();
@@ -233,47 +281,85 @@
     }
   });
 
-  // Real 3D Friend Car Mesh inside /game/ Three.js scene (visible ahead & in rearview mirror طروفيزور)
+  // Real 3D Friend Car Mesh inside /game/ Three.js scene (NEVER clones road/barrier/banner!)
   function ensureFriendCarInScene(g) {
-    if (friendMesh) return friendMesh;
-    const scene = Object.values(g || {}).find(v => v && v.isScene);
-    if (!scene) return null;
+    const scene = g?.scene;
+    const template = g?.view?.root;
+    if (!scene || !template) return null;
 
-    // Find an existing car Group in the scene to clone (shares exact Three.js instance!)
-    let template = null;
-    scene.traverse(obj => {
-      if (template) return;
-      if (obj.isGroup && obj.children && obj.children.length >= 2) {
-        const hasMesh = obj.children.some(c => c.isMesh);
-        if (hasMesh && obj.parent === scene) template = obj;
-      }
-    });
-    if (!template) return null;
-
-    const clone = template.clone(true);
-    clone.name = 'blfCoopFriendCar';
-    clone.visible = true;
-    clone.traverse(o => {
-      if (o.isMesh && o.material) {
-        o.visible = true;
-        const m = o.material.clone();
-        if (m.color && (m.name || '').toLowerCase().includes('paint')) {
-          m.color.setHex(0xfacc15);
+    if (!friendMesh) {
+      const clone = template.clone(true);
+      clone.name = 'blfCoopFriendCar';
+      clone.visible = false;
+      clone.traverse(o => {
+        if (o.isMesh) {
+          o.visible = true;
+          o.renderOrder = -29;
+          o.frustumCulled = false;
+          if (o.material) {
+            o.material = Array.isArray(o.material)
+              ? o.material.map(m => m.clone())
+              : o.material.clone();
+          }
         }
-        o.material = m;
-      }
-    });
-    scene.add(clone);
-    friendMesh = clone;
+      });
+      scene.add(clone);
+      friendMesh = clone;
+      friendCarIdApplied = g?.spec?.id || null;
+    }
+
+    if (friendState?.paintHex && friendPaintApplied !== friendState.paintHex) {
+      friendPaintApplied = friendState.paintHex;
+      applyPaintToCarClone(friendMesh, friendState.paintHex);
+    }
     return friendMesh;
   }
 
-  // Sync loop (20Hz)
+  // Smooth 60fps interpolation + deterministic traffic seed sync
+  function renderLoop(now) {
+    const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+    lastFrameTs = now;
+    const tApi = window.__tekhyat;
+    const g = tApi?.game;
+    if (g && g.state === 'driving') {
+      if (!seedApplied && g.sim && typeof g.sim.deal === 'function') {
+        seedApplied = true;
+        g.seed = roomSeed;
+        g.sim.cars.length = 0;
+        g.sim.deal(roomSeed);
+      }
+      if (friendState && typeof friendState.s === 'number') {
+        const mesh = ensureFriendCarInScene(g);
+        if (mesh) {
+          const sinceRx = Math.min(0.35, (now - (friendState._rxTs || now)) / 1000);
+          const estS = friendState.s + ((friendState.kmh || 0) / 3.6) * sinceRx;
+          const alpha = 1 - Math.exp(-14 * dt);
+          if (curFriendS === null) curFriendS = estS;
+          curFriendS += (estS - curFriendS) * alpha;
+          curFriendX += ((friendState.x || 0) - curFriendX) * alpha;
+          curFriendPsi += ((friendState.psi || 0) - curFriendPsi) * alpha;
+
+          const snap = tApi.snapshot();
+          const ds = curFriendS - snap.s;
+          const visibleRange = ds > -65 && ds < 480;
+          mesh.visible = visibleRange;
+          if (visibleRange) {
+            mesh.position.set(curFriendX, 0, ds);
+            mesh.rotation.y = curFriendPsi - (snap.psi || 0);
+          }
+        }
+      }
+    }
+    requestAnimationFrame(renderLoop);
+  }
+  requestAnimationFrame(renderLoop);
+
+  // Network state broadcast (20Hz)
   setInterval(() => {
     if (sharedLost) return;
-    // 1. /game/ (Algiers/Oran)
     if (window.__tekhyat?.snapshot) {
       const snap = window.__tekhyat.snapshot();
+      const g = window.__tekhyat.game;
       window.BLFCoop.send({
         type: 'state',
         s: snap.s,
@@ -281,27 +367,14 @@
         psi: snap.psi,
         kmh: snap.kmh,
         state: snap.state,
+        carId: g?.spec?.id,
+        paintHex: getMyPaintHex(g),
       });
       if (snap.state === 'crashed') {
         window.BLFCoop.send({ type: 'crash' });
         triggerSharedLoss('self');
       }
-      // Position real 3D friend car in player-relative coordinates (ds = +ahead, -behind -> visible in طروفيزور!)
-      const g = window.__tekhyat.game;
-      if (friendState && g && snap.state === 'driving') {
-        const mesh = ensureFriendCarInScene(g);
-        if (mesh && typeof friendState.s === 'number') {
-          const ds = friendState.s - snap.s;
-          const visibleRange = ds > -55 && ds < 450;
-          mesh.visible = visibleRange;
-          if (visibleRange) {
-            mesh.position.set(friendState.x || 0, 0, ds);
-            mesh.rotation.y = (friendState.psi || 0) - (snap.psi || 0);
-          }
-        }
-      }
     } else {
-      // 2. /yemen-simulator/play/
       const scr = document.body?.dataset?.screen;
       const spdTxt = document.querySelector('#speed, .speed')?.textContent || '0';
       const kmh = parseFloat(spdTxt) || 0;
@@ -311,5 +384,5 @@
         triggerSharedLoss('self');
       }
     }
-  }, 55);
+  }, 50);
 })();
