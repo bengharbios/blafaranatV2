@@ -329,6 +329,21 @@ html[lang=en] #ui:not(.phone) :is(.maps b, .chips, .opts, .setrows) { text-align
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
   padding: 0; background: transparent; border: none;
 }
+#ui.phone .mir {
+  display: block !important;
+  position: absolute !important;
+  top: 6px !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 200px !important;
+  height: 52px !important;
+  border: 3px solid #11161b !important;
+  border-radius: 12px !important;
+  box-shadow: 0 3px 12px #00000073, inset 0 0 0 1px #ffffff29 !important;
+  overflow: hidden !important;
+}
 .phone #drive .desktop-volume { width: 34px; height: 34px; }
 .phone #drive .desktop-volume button { width: 28px; height: 28px; }
 #ui .desktop-volume button:hover { background: #ffffff20; }

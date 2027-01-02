@@ -445,6 +445,26 @@
     }, 18000);
   }
 
+  let glassPatched = false;
+  function ensureMirrorEnabled(g) {
+    if (glassPatched || !g) return;
+    glassPatched = true;
+    try {
+      const remeasure = () => { try { g.mirror?.measure(); } catch {} };
+      remeasure();
+      setTimeout(remeasure, 150);
+      window.addEventListener('resize', remeasure);
+      Object.defineProperty(g, 'glass', {
+        get() {
+          if ((this.state !== 'driving' && this.state !== 'paused') || this.freeCam) return false;
+          const b = this.mirror?.box;
+          return Boolean(b && b.w > 40 && b.w <= 420 && b.h > 20 && b.h <= 120);
+        },
+        configurable: true,
+      });
+    } catch {}
+  }
+
   // 2. Guest traffic reconciliation helper (smooth, non-stuttering)
   function reconcileTrafficFromHost(g, hostCars, hostS) {
     try {
@@ -597,6 +617,7 @@
 
     if (g && g.state === 'driving') {
       ensurePauseExitButton();
+      ensureMirrorEnabled(g);
       positionHudBelowMirror();
 
       // Apply shared traffic seed once
