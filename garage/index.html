@@ -239,6 +239,11 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
   <symbol id="ic-light" viewBox="0 0 24 24"><path d="M9 18h6m-5 4h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></symbol>
   <symbol id="ic-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
   <symbol id="ic-coop" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="ic-horn" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></symbol>
+  <symbol id="ic-swords" viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
 </svg>
 <div class="hud-layer">
   <div class="topbar interactive">
@@ -367,6 +372,11 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
     <button class="dock-btn" id="dockCoop" title="دعوة صديق"><svg><use href="#ic-coop"/></svg> <span class="btn-txt">مع صديق</span></button>
     <button class="dock-btn" id="btnRefuel" title="بنزين 500 دج"><svg><use href="#ic-fuel"/></svg> <span class="btn-txt">بنزين</span></button>
     <button class="dock-btn" id="btnRepair" title="صيانة 400 دج"><svg><use href="#ic-wrench"/></svg> <span class="btn-txt">صيانة</span></button>
+    <button class="dock-btn" id="btnCousin" title="ولد العم / الراكب"><svg><use href="#ic-user"/></svg> <span class="btn-txt" id="cousinTxt">خالد</span></button>
+    <button class="dock-btn" id="btnKlax" title="كلاكسونك"><svg><use href="#ic-horn"/></svg> <span class="btn-txt">كلاكسون</span></button>
+    <button class="dock-btn" id="btnDuel" title="تحدّي بكود"><svg><use href="#ic-swords"/></svg> <span class="btn-txt">تحدّي</span></button>
+    <button class="dock-btn" id="btnSets" title="الإعدادات"><svg><use href="#ic-gear"/></svg> <span class="btn-txt">إعدادات</span></button>
+    <button class="dock-btn" id="btnCredits" title="الحقوق"><svg><use href="#ic-info"/></svg> <span class="btn-txt">الحقوق</span></button>
   </div>
   <span class="btn-txt" style="font-size:11px;color:var(--dim);margin-inline-start:auto" id="dockStatusTxt">جاهز</span>
 </nav>
@@ -462,6 +472,89 @@ dialog#matricule::backdrop{background:rgba(5,9,14,.74);backdrop-filter:blur(4px)
       <button class="mat-save" id="coopShareBtn" type="button" style="flex:1;padding:7px 10px;font-size:12px;background:#0284c7;color:#fff;">مشاركة الرابط 🔗</button>
       <button class="mat-save" id="coopReadyBtn" style="display:none;background:#0284c7;color:#fff;padding:7px 10px;font-size:12px;">استعداد ⏳</button>
       <button class="mat-save" id="coopStartTogetherBtn" disabled style="opacity:0.45;cursor:not-allowed;padding:7px 10px;font-size:12px;">في انتظار الصديق...</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="klaxModal" style="border:none;background:none;padding:0;max-width:360px;width:92vw;z-index:85">
+  <div class="carte" style="padding:16px;">
+    <h3>📣 كلاكسونك (نغمة التصفير)</h3>
+    <p class="sub">اختر نغمة جاهزة أو اضغط للتسجيل والعزف مباشرة</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+      <button class="mat-close klax-preset" data-horn='[[0,0.13],[0.2,0.13]]' style="padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">تيت-تيت السريع</button>
+      <button class="mat-close klax-preset" data-horn='[[0,0.12],[0.18,0.12],[0.36,0.28]]' style="padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">نغمة العرس 🎶</button>
+      <button class="mat-close klax-preset" data-horn='[[0,0.45]]' style="padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">كلاكسون طويل</button>
+      <button class="mat-close klax-preset" data-horn='[[0,0.14],[0.24,0.14],[0.48,0.14]]' style="padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--txt);cursor:pointer;">ثلاثي متقطع</button>
+    </div>
+    <button id="klaxTapBtn" type="button" style="width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--gold);background:rgba(250,204,21,.12);color:var(--gold);font:800 14px Cairo,sans-serif;cursor:pointer;margin-bottom:8px;">🔊 اضغط لتجربة الكلاكسون</button>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('klaxModal').close()">إغلاق</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="duelModal" style="border:none;background:none;padding:0;max-width:360px;width:92vw;z-index:85">
+  <div class="carte" style="padding:16px;">
+    <h3>⚔️ تحدّي بكود</h3>
+    <p class="sub">أدخل كود التحدّي لمنافسة أفضل وقت على نفس المسار والسيارة</p>
+    <div class="mat-field" style="margin-bottom:10px;">
+      <label>كود التحدّي</label>
+      <input id="duelCodeInput" type="text" maxlength="16" placeholder="مثال: N11-9421" style="text-transform:uppercase;text-align:center;letter-spacing:1.5px;" />
+    </div>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('duelModal').close()">إغلاق</button>
+      <button class="mat-save" id="duelGoBtn">انطلاق في التحدّي ↗</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="setsModal" style="border:none;background:none;padding:0;max-width:380px;width:92vw;z-index:85">
+  <div class="carte" style="padding:16px;">
+    <h3>⚙️ الإعدادات</h3>
+    <p class="sub">إعدادات القيادة والصوت والجرافيك داخل اللعبة</p>
+    <div class="mat-grid">
+      <div class="mat-field">
+        <label>أسلوب التوجيه (الهاتف)</label>
+        <select id="setSteer">
+          <option value="wheel">المقود (عجلة القيادة)</option>
+          <option value="arrows">أسهم يمين / يسار</option>
+        </select>
+      </div>
+      <div class="mat-field">
+        <label>جودة الرسوميات</label>
+        <select id="setQuality">
+          <option value="high">عالية</option>
+          <option value="medium">متوسطة</option>
+          <option value="low">منخفضة (أداء أسرع)</option>
+        </select>
+      </div>
+      <div class="mat-field">
+        <label>مستوى الصوت (<span id="setVolLbl">60%</span>)</label>
+        <input id="setVol" type="range" min="0" max="100" value="60" />
+      </div>
+      <div class="mat-field">
+        <label>اللغة</label>
+        <select id="setLang">
+          <option value="ar">العربية / الدارجة</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('setsModal').close()">إغلاق</button>
+      <button class="mat-save" id="setsSaveBtn">✓ حفظ الإعدادات</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="creditsModal" style="border:none;background:none;padding:0;max-width:380px;width:92vw;z-index:85">
+  <div class="carte" style="padding:16px;">
+    <h3>ℹ️ الحقوق والتراخيص</h3>
+    <p class="sub">BLAFRANAT · بلا فرانات 2026</p>
+    <div style="font-size:12px;color:var(--dim);line-height:1.7;max-height:200px;overflow-y:auto;">
+      <div>• المحرك والرسوميات: Three.js &amp; Meshoptimizer (MIT) / Draco (Apache 2.0)</div>
+      <div>• الخطوط: Cairo (SIL OFL 1.1) &amp; Space Grotesk</div>
+      <div>• نماذج السيارات: Sketchfab CC-BY-4.0 &amp; نماذج BLAFRANAT المخصصة</div>
+      <div>• المؤثرات الصوتية: BigSoundBank (Joseph Sardin, CC0)</div>
+    </div>
+    <div class="mat-actions">
+      <button class="mat-close" onclick="document.getElementById('creditsModal').close()">إغلاق</button>
     </div>
   </div>
 </dialog>
@@ -2295,6 +2388,115 @@ loadConfig().then(()=>{
   restore();
   generateGlbThumbnails();
 });
+
+/* ===== Old Garage Missing Features: Cousin, Klaxon, Duel, Settings, Credits ===== */
+const COUSINS = [
+  { aboard: '1', who: 'khaled', label: 'خالد الخوّاف' },
+  { aboard: '1', who: 'rami', label: 'رامي الرايق' },
+  { aboard: '1', who: 'ami', label: 'عمي الطاهر' },
+  { aboard: '0', who: 'none', label: 'وحدي (بلا راكب)' },
+];
+let cousinIdx = 0;
+try {
+  const cAboard = localStorage.getItem('tekhyat.cousin');
+  const cWho = localStorage.getItem('tekhyat.who') || 'khaled';
+  if (cAboard === '0') cousinIdx = 3;
+  else {
+    const fi = COUSINS.findIndex(c => c.who === cWho);
+    if (fi >= 0) cousinIdx = fi;
+  }
+} catch {}
+const syncCousinUI = () => {
+  const c = COUSINS[cousinIdx];
+  if ($('cousinTxt')) $('cousinTxt').textContent = c.label.split(' ')[0];
+};
+syncCousinUI();
+$('btnCousin').onclick = () => {
+  cousinIdx = (cousinIdx + 1) % COUSINS.length;
+  const c = COUSINS[cousinIdx];
+  try {
+    localStorage.setItem('tekhyat.cousin', c.aboard);
+    if (c.aboard === '1') localStorage.setItem('tekhyat.who', c.who);
+  } catch {}
+  syncCousinUI();
+  toast('🧑 الراكب: ' + c.label);
+};
+
+// Klaxon studio (Web Audio preview + tekhyat.horn persistence)
+let hornCtx = null;
+function playHornPattern(pattern) {
+  try {
+    hornCtx = hornCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = hornCtx.currentTime;
+    for (const [t, d] of pattern) {
+      const o1 = hornCtx.createOscillator(), o2 = hornCtx.createOscillator(), g = hornCtx.createGain();
+      o1.type = 'sawtooth'; o2.type = 'sawtooth';
+      o1.frequency.value = 392; o2.frequency.value = 493.88;
+      g.gain.setValueAtTime(0.001, now + t);
+      g.gain.exponentialRampToValueAtTime(0.14, now + t + 0.02);
+      g.gain.setValueAtTime(0.14, now + t + Math.max(0.04, d - 0.03));
+      g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+      o1.connect(g); o2.connect(g); g.connect(hornCtx.destination);
+      o1.start(now + t); o2.start(now + t);
+      o1.stop(now + t + d + 0.02); o2.stop(now + t + d + 0.02);
+    }
+  } catch {}
+}
+$('btnKlax').onclick = () => $('klaxModal').showModal();
+document.querySelectorAll('.klax-preset').forEach(btn => {
+  btn.onclick = () => {
+    try {
+      const pat = JSON.parse(btn.dataset.horn);
+      localStorage.setItem('tekhyat.horn', JSON.stringify(pat));
+      playHornPattern(pat);
+      toast('📣 تم حفظ نغمة: ' + btn.textContent);
+    } catch {}
+  };
+});
+$('klaxTapBtn').onclick = () => {
+  let pat = [[0, 0.13], [0.2, 0.13]];
+  try { const s = JSON.parse(localStorage.getItem('tekhyat.horn') || 'null'); if (Array.isArray(s) && s.length) pat = s; } catch {}
+  playHornPattern(pat);
+};
+
+// Duel code
+$('btnDuel').onclick = () => $('duelModal').showModal();
+$('duelGoBtn').onclick = () => {
+  const code = ($('duelCodeInput').value || '').trim().toUpperCase();
+  if (!code) { toast('أدخل كود التحدّي أولاً'); return; }
+  $('duelModal').close();
+  applySaves();
+  try { sessionStorage.setItem('blf_autostart', '1'); } catch {}
+  const href = getLaunchHref();
+  window.location.href = href + (href.includes('?') ? '&' : '?') + 'duel=' + encodeURIComponent(code);
+};
+
+// Settings
+$('btnSets').onclick = () => {
+  try {
+    $('setSteer').value = localStorage.getItem('tekhyat.steering') || 'wheel';
+    $('setQuality').value = localStorage.getItem('tekhyat.quality') || 'medium';
+    const v = localStorage.getItem('tekhyat.volume') || '60';
+    $('setVol').value = v;
+    $('setVolLbl').textContent = v + '%';
+    $('setLang').value = localStorage.getItem('tekhyat.language') || 'ar';
+  } catch {}
+  $('setsModal').showModal();
+};
+$('setVol').oninput = () => { $('setVolLbl').textContent = $('setVol').value + '%'; };
+$('setsSaveBtn').onclick = () => {
+  try {
+    localStorage.setItem('tekhyat.steering', $('setSteer').value);
+    localStorage.setItem('tekhyat.quality', $('setQuality').value);
+    localStorage.setItem('tekhyat.volume', $('setVol').value);
+    localStorage.setItem('tekhyat.language', $('setLang').value);
+  } catch {}
+  $('setsModal').close();
+  toast('✓ تم حفظ الإعدادات');
+};
+
+// Credits
+$('btnCredits').onclick = () => $('creditsModal').showModal();
 </script>
 <script>
 (async()=>{try{
