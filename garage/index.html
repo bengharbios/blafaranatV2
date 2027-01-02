@@ -1914,11 +1914,13 @@ function launchMapNow() {
   try{ sessionStorage.setItem('blf_autostart','1'); }catch{}
   if(route && isYeRoute(route)){try{sessionStorage.setItem('start','1')}catch{}}
   let href = getLaunchHref();
-  if (window.__coopActiveRoom) {
+  if (window.__coopModeActive && window.__coopActiveRoom) {
     const ts = window.__coopLinkTs || Date.now();
     href += (href.includes('?') ? '&' : '?') + `coop=${window.__coopActiveRoom}&role=${window.__coopRole || 'host'}&t=${ts}`;
     const pName = ($('coopMyName')?.value?.trim()) || (window.__coopRole === 'host' ? 'المضيف' : 'صديقك');
     window.BLFCoop?.saveSession(window.__coopActiveRoom, window.__coopRole || 'host', route?.id, sel?.n, { playerName: pName, paint });
+  } else {
+    window.BLFCoop?.clearSession();
   }
   window.location.href = href;
 }

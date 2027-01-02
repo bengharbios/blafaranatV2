@@ -192,11 +192,15 @@
   if (!isDrivingPage) return;
 
   const urlParams = new URLSearchParams(location.search);
+  const room = urlParams.get('coop');
+  if (!room) {
+    // Solo mode: clear any leftover co-op session so solo results/crash screen work normally
+    window.BLFCoop.clearSession();
+    return;
+  }
   const sess = window.BLFCoop.readSession();
-  const room = urlParams.get('coop') || (sess && sess.room);
   const role = urlParams.get('role') || (sess && sess.role) || 'host';
   const linkTs = Number(urlParams.get('t') || 0);
-  if (!room) return;
 
   const myPlayerName = (sess && sess.playerName) || (role === 'host' ? 'المضيف' : 'صديقك');
 
